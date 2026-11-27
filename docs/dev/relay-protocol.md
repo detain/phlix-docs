@@ -118,7 +118,7 @@ Values are the `Phlix\Shared\Relay\RelayFrameType` enum cases (single source of 
 | `0x07` | `DISCONNECTED` | Hub → Client | JSON `{"reason"}` — the server-side tunnel closed; the client should reconnect |
 | `0x08` | `ERROR` | Hub ↔ Server / Client | JSON `{"code","message"}` |
 | `0x09`–`0x0F` | *retired federation wire types* | — | Decode-compat only (`@deprecated` 0.49.1 era) — never emitted on this lane |
-| `0x10` | `HTTP_REQUEST` | Hub → Server | JSON `RelayHttpRequest` envelope (see below) |
+| `0x10` | `HTTP_REQUEST` | Hub → Server | JSON `RelayHttpRequest` envelope, or one tagged chunk: HEAD / BODY / END (see below) |
 | `0x11` | `HTTP_RESPONSE` | Server → Hub | One tagged chunk: HEAD / BODY / END (see below) |
 | `0x12` | `HTTP_CANCEL` | Hub → Server | Empty — same request id as the `HTTP_REQUEST` being abandoned |
 
@@ -136,9 +136,33 @@ Carried by `Phlix\Shared\Relay\RelayHttpRequest`. The body is base64-encoded so 
 }
 ```
 
-The whole envelope must fit inside the 65 535-byte frame cap — this is the
-browse-style small-body envelope; the producer contract is to **reject (413)**
-a request whose encoded form would exceed the limit, never truncate it.
+That single-frame form is the small-request case (empty body, or a whole
+encoded envelope of at most 65 535 bytes). A larger request is **chunked,
+never rejected**: the hub splits it into tagged `HTTP_REQUEST` chunks via
+`Phlix\Shared\Relay\RelayHttpRequestCodec` — the same head/body/end mechanic
+as the response side below. Each chunk is one `HTTP_REQUEST` frame whose
+payload begins with a tag byte, and every chunk of a request shares the one
+request id:
+
+| Tag | Meaning | Chunk data |
+| --- | ------- | ---------- |
+| `0x01` HEAD | exactly one, first | JSON `RelayHttpRequestHead`: `{"method","path","query","headers"}` — no body; `Content-Length` carries the full body size |
+| `0x02` BODY | zero or more | Raw body slice (≤ 65 534 bytes after the tag byte; streamed bodies skip the envelope's base64 encoding) |
+| `0x03` END | exactly one, last | Empty — the request is complete (bytes after the tag are malformed and rejected) |
+
+The 65 535-byte limit is therefore a **per-frame** law (`encode()` throws
+past it, as above), not a bound on the request envelope as a whole. The only
+413 on the relay request path is **consumer-side at the server**:
+`RelayConsumer` reassembles the chunks under a 25 MiB cap
+(`MAX_REASSEMBLED_REQUEST_BODY = 26214400`) — an accumulator that would grow
+past it is discarded and the request answered
+`413 "relay request body too large"`. The producer (hub) has no size-based
+rejection. The trust gate runs on the RECONSTITUTED envelope: the head alone
+is shape-parsed only (`RelayHttpRequestHead::fromJsonGated()` exists for
+consumers holding just a head); the server calls `assertSafe()` when the
+accumulated HEAD+BODY stream is reassembled into `RelayHttpRequest` before
+dispatch.
+
 `HTTP_REQUEST` crosses a trust boundary: the method allowlist, path
 traversal/encoding denylist, control-byte screen, and stripped-header set live
 in `RelayHttpRequest` alone (`fromJson()` ends in `assertSafe()`), and every

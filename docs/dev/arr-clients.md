@@ -3,7 +3,10 @@
 > **Note** — The `Arr/` classes are the sole exception to the `phlix-shared`
 > "Zero I/O" policy. They perform real HTTP calls (via an injectable transport, curl by default) because they model
 > cross-repository integration for media indexers (Sonarr, Radarr, Prowlarr,
-> Bazarr). See [`phlix-shared/AGENTS.md`](https://github.com/detain/phlix-shared/blob/main/AGENTS.md)
+> Bazarr). `TrashGuidesProvider` additionally performs an optional local
+> `config/trash_guides.php` read — a filesystem `include` that resolves inside
+> the package's own root (see its section below). See
+> [`phlix-shared/AGENTS.md`](https://github.com/detain/phlix-shared/blob/main/AGENTS.md)
 > for the full rationale.
 
 ## Overview
@@ -151,14 +154,39 @@ readonly class SyncResult
 
 Fetches and parses TRaSH-Guides quality profiles and custom formats JSON from
 GitHub raw URLs. **This class performs real HTTP I/O** — it is the only other
-I/O class besides the four clients.
+I/O class besides the four clients and the bundled cURL transport.
 
 Features:
-- 24-hour static cache (`CACHE_TTL_SECONDS = 86400`)
-- Graceful fallback defaults pointing at the `main` branch TRaSH-Guides
-  JSON files if `config/trash_guides.php` is absent
+- 24-hour static cache (`CACHE_TTL_SECONDS = 86400`). Known limitation: the
+  three static caches share one timestamp, so worst-case staleness is ~2× the
+  TTL, and `clearCache()` on one instance flushes the statics but not another
+  instance's memo until its next genuinely-expired check.
 - `clearCache()` to force a refresh
 - `getQualityProfiles()`, `getCustomFormats()`, `getVersion()`
+- Optional local override: an `include` of `config/trash_guides.php` resolving
+  inside the package's own root (`vendor/detain/phlix-shared/config/`). The
+  package ships no `config/` directory, so the override is only reachable by
+  creating that file in the vendor tree; otherwise the built-in defaults apply.
+
+**Inert by default — read this before relying on it.** The built-in fallback
+URLs point at two *consolidated* TRaSH-Guides files
+(`radarr-collection-of-custom-formats.json` and
+`radarr-setup-quality-profiles-parent.json`) under a `main` branch that does
+not exist upstream — the repo's default branch has always been `master`, and
+zero commits have ever touched either filename. The provider's fetch also does
+not assert the final HTTP status, so a 404's error body falls through to the
+JSON parser and the data methods throw `RuntimeException`
+(`Invalid JSON response from TRaSH-Guides`). The default posture is fail
+closed, not graceful: consumers who want live data must supply
+`custom_formats_url` / `quality_profiles_url` pointing at files that exist.
+The config default `enabled => false` is read by nothing in the class (a
+phantom knob tracked by finding phlix-shared-009), and neither is
+`auto_sync_interval`; only the two `*_url` keys have behavior in this class.
+Fetch legs enforce https-only at every redirect hop (`MAX_REDIRECT_HOPS = 5`
+manual walk), cap responses at 32 MiB, and attach wrapper warnings via a
+restored error handler. The full forensics — probed refs and the upstream
+per-file layout — live in the class header docblock, which ships in the
+Composer dist (see the distribution note at the end of this guide).
 
 ---
 
@@ -191,9 +219,16 @@ is the only bundled implementation and is blocking.
 
 **Async-injection posture.** Event-loop consumers (Workerman/Webman) should inject
 a non-blocking transport (for example one backed by `workerman/http-client`) so a
-slow *arr instance cannot stall the worker. Exception: phlix-hub keeps the default
-`CurlArrTransport` (adjudicated at S425) because its Swoole worker start enables
-`SWOOLE_HOOK_NATIVE_CURL`, which makes curl calls coroutine-friendly.
+slow *arr instance cannot stall the worker. The one exception is phlix-hub, which
+keeps the default `CurlArrTransport`: its Swoole worker start installs a *curated*
+runtime-hook mask that **drops the curl hooks**, so on hub workers `curl_exec` is
+an ordinary blocking syscall. Running the default transport there is an
+adjudicated, tolerated worker stall (bounded by the request timeout, several calls
+deep on the admin approve chain) — not a coroutine-friendly property; the
+async-injection law above stands everywhere else. The bundled default serializes
+on one process-wide shared cURL handle and fail-louds if a transfer is already in
+flight, because an overlapping call would corrupt the live transfer on a
+curl-hooked runtime.
 `TrashGuidesProvider` is outside this seam: it does its own blocking stream fetches
 and has nothing to inject.
 
@@ -250,9 +285,22 @@ return [
 ```
 
 Pass this array to `ArrClientFactory`, then call the factory methods to
-obtain client instances. All clients accept an optional
-`Psr\Log\LoggerInterface` as the last constructor argument for error/warning
-logging.
+obtain client instances. All four clients share one constructor shape:
+
+```php
+public function __construct(
+    string $baseUrl,
+    string $apiKey,
+    ?LoggerInterface $logger = null,                 // optional, 3rd position
+    int $timeout = 30,
+    ?ArrTransportInterface $transport = null,        // null → bundled CurlArrTransport
+    int $connectTimeout = 5
+)
+```
+
+`$timeout` and `$connectTimeout` are forwarded to the default transport only —
+an injected transport owns its own timing. An `http://` base URL is accepted
+but logs a warning: the `X-Api-Key` header then travels in clear text.
 
 ```php
 $factory = new ArrClientFactory($config['arr'] ?? []);
@@ -265,36 +313,74 @@ if ($sonarr !== null) {
 
 ### TRaSH-Guides configuration
 
-`TrashGuidesProvider` reads `config/trash_guides.php` if present. Without it,
-it uses built-in defaults pointing at the current `main` branch:
+`TrashGuidesProvider` reads `config/trash_guides.php` if present — the path
+resolves inside the package's own root (`vendor/detain/phlix-shared/config/`),
+which the package does not ship, so in practice the built-in defaults apply
+unless you create that file in the vendor tree. An included file must return
+an array or construction fails loud with a `RuntimeException` naming the path
+and the actual type. Only two keys are read by the class —
+`custom_formats_url` and `quality_profiles_url`:
 
 ```php
-// config/trash_guides.php
+// config/trash_guides.php — shape of the override
 return [
-    'enabled'              => true,
-    'auto_sync_interval'   => 86400,               // 24 h
-    'custom_formats_url'   => 'https://raw.githubusercontent.com/TRaSH-'
-                               . '/Guides/main/docs/json/radarr/'
-                               . 'radarr-collection-of-custom-formats.json',
-    'quality_profiles_url' => 'https://raw.githubusercontent.com/TRaSH-'
-                               . '/Guides/main/docs/json/radarr/'
-                               . 'radarr-setup-quality-profiles-parent.json',
+    // Read by NOTHING in TrashGuidesProvider (server-side contract surface;
+    // the built-in default is `false` and acts as a phantom knob — finding
+    // phlix-shared-009):
+    'enabled'            => true,
+    'auto_sync_interval' => 86400,             // 24 h — likewise unread here
+    // The two keys the class consumes. Point these at files that exist:
+    // the built-in defaults name consolidated `main`-branch JSONs that do
+    // not exist upstream (see the provider section above), and every hop of
+    // a fetched URL must be https://.
+    'custom_formats_url'   => 'https://example.org/radarr-collection-of-custom-formats.json',
+    'quality_profiles_url' => 'https://example.org/radarr-setup-quality-profiles-parent.json',
 ];
 ```
+
+Without the file, the built-in defaults are
+`https://raw.githubusercontent.com/TRaSH-Guides/Guides/main/docs/json/radarr/radarr-collection-of-custom-formats.json`
+and
+`https://raw.githubusercontent.com/TRaSH-Guides/Guides/main/docs/json/radarr/radarr-setup-quality-profiles-parent.json`
+— inert, as documented above.
 
 ---
 
 ## Error Handling
 
-All four clients throw `RuntimeException` on:
+All four clients throw `RuntimeException` in three bands.
+
+**Construction-time** (`AbstractArrClient::__construct`):
 
 | Condition | Message pattern |
 |-----------|----------------|
-| Transport failure (default CurlArrTransport: `cURL error: {message}`) | `cURL error: {message}` |
+| `baseUrl` scheme is not `http`/`https` | `Invalid baseUrl scheme "{scheme}": must be http or https` |
+| API key contains CR or LF | `API key must not contain CR or LF — it would inject a malformed X-Api-Key header.` |
+| `ext-curl` missing and no transport injected | `The bundled default *arr transport requires the PHP curl extension (ext-curl): install it or inject an ArrTransportInterface implementation.` |
+
+**Request-time** — a non-empty 2xx body must decode to a JSON array; an
+empty body returns `[]`:
+
+| Condition | Message pattern |
+|-----------|----------------|
 | HTTP 401 | `{App} API authentication failed (401)` |
 | HTTP 404 | `{App} API resource not found (404): {path}` |
-| HTTP ≥ 400 | `{App} API error: HTTP {code}` |
-| Empty or invalid JSON response | `Invalid JSON response from {App}` |
+| HTTP ≥ 400 | `{App} API error: HTTP {code}` plus a capped single-line body excerpt, `SecretRedactor`-redacted before the cap |
+| HTTP ≥ 300 (redirects are never followed) | `{App} API redirect not followed (HTTP {code}): {path}` |
+| Body decodes to a non-array | `Invalid JSON response from {App}` |
+| Request body `json_encode` fails | `json_encode failed for {App} request body` |
+
+**Default-transport failures** (`CurlArrTransport`), which surface through the
+request path. An injected transport must return non-2xx statuses without
+throwing and may throw only on genuine transport failure:
+
+| Condition | Message pattern |
+|-----------|----------------|
+| Genuine cURL error | `cURL error: {message}` (libcurl errno carried as the exception code) |
+| Empty URL / empty method passed to the transport | `CurlArrTransport: empty request URL` / `CurlArrTransport: empty request method` |
+| A second transfer attempted while one is in flight on the process-wide handle | `CurlArrTransport: refusing to start a transfer — one is already in flight on the process-wide shared handle ...` (shared-handle law) |
+| `curl_init()` fails | `curl_init() failed` |
+| Response exceeds the byte cap | `cURL response exceeded the {maxResponseBytes}-byte cap` |
 
 `testConnection()` and `triggerDownload()` / `triggerReindexerCheck()` are
 the only methods that swallow exceptions — they return `false` instead.
@@ -318,6 +404,18 @@ try {
 ```
 
 ---
+
+## Distribution note — forensics visibility {#distribution-note-forensics-visibility}
+
+`phlix-shared`'s `composer.json` excludes `AGENTS.md`, `CHANGELOG.md`, and
+`CALIBER_LEARNINGS.md` from the Composer archive, so a
+`composer require detain/phlix-shared` consumer never receives them — they
+exist in the git checkout only. That is deliberate, and it carries a duty:
+consumer-facing operational forensics (the TRaSH-Guides inert-defaults
+posture above, the shared-handle law, the hub runtime-hook truth) must live
+in **shipped surfaces** — the class docblocks under `src/` and this published
+guide — not only in the excluded files. When you correct or extend a note
+like those, write it where a dist consumer can actually read it.
 
 ## Architecture note — why I/O in phlix-shared {#architecture-note-why-i-o-in-phlix-shared}
 

@@ -17,11 +17,11 @@ share a **single source of truth** instead of duplicating constants:
 
 | File | Kind | Purpose | Consumers |
 |------|------|---------|-----------|
-| `schemas/server-settings.schema.json` | JSON Schema (draft 2020-12) | Describes the editable server settings (84 keys) exposed by `/api/v1/admin/settings`. | phlix-server `AdminSettingsController`, admin settings UI |
-| `schemas/hub-settings.schema.json` | JSON Schema | Describes the Hub's editable settings (18 keys). | phlix-hub `HubSettingsController` |
+| `schemas/server-settings.schema.json` | JSON Schema (draft 2020-12) | Describes the editable server settings (87 keys) exposed by `/api/v1/admin/settings`. | phlix-server `AdminSettingsController`, admin settings UI |
+| `schemas/hub-settings.schema.json` | JSON Schema | Describes the Hub's editable settings (20 keys). | phlix-hub `HubSettingsController` |
 | `schemas/media-item.schema.json` | JSON Schema | Canonical wire shape of a media item (23 properties). | phlix-server shapers, `phlix-contracts` `media.ts` |
 | `schemas/library-query.schema.json` | JSON Schema | Library query parameters (13 properties). | phlix-server `ItemRepository` / browse routes, `phlix-contracts` `library.ts` |
-| `schemas/manifest.schema.json` | JSON Schema | Plugin `plugin.json` manifest shape. | `Phlix\Shared\Plugin\ManifestType` (in-package validation) |
+| `schemas/manifest.schema.json` | JSON Schema | Plugin `plugin.json` manifest shape. | Bundled here with the `Manifest` VO and `ManifestType`; the validator kernel is phlix-server `Phlix\Plugins\Manifest\ManifestSchema` (see `src/Plugin/Manifest.php`) |
 | `schemas/webhook-events.json` | Plain JSON data catalog | Enumerates the supported webhook event types a subscription may select. | admin SPA picker, server webhook layer |
 
 The original two (`server-settings.schema.json`, `webhook-events.json`) were
@@ -44,6 +44,7 @@ SchemaPaths::hubSettings();     // /…/phlix-shared/schemas/hub-settings.schema
 SchemaPaths::webhookEvents();   // /…/phlix-shared/schemas/webhook-events.json
 SchemaPaths::mediaItem();       // /…/phlix-shared/schemas/media-item.schema.json
 SchemaPaths::libraryQuery();    // /…/phlix-shared/schemas/library-query.schema.json
+SchemaPaths::manifest();        // /…/phlix-shared/schemas/manifest.schema.json
 ```
 
 The depth is `dirname(__DIR__, 2) . '/schemas'`: `SchemaPaths.php` lives at
@@ -66,14 +67,14 @@ Runtime **default values are intentionally NOT declared** here — defaults live
 in phlix-server's `config/*.php` and are returned by the GET endpoint. The
 schema describes the writable allow-list and its shape, not the live values.
 
-### The 84 settings (namespace summary)
+### The 87 settings (namespace summary)
 
 The schema has grown well past the original 15 keys — it currently defines
-**84 properties** across these namespaces (count per namespace prefix):
+**87 properties** across these namespaces (count per namespace prefix):
 
 | Namespace | Keys | Namespace | Keys |
 |-----------|------|-----------|------|
-| `server.*` | 16 | `auth.*` | 10 |
+| `server.*` | 16 | `auth.*` | 13 |
 | `transcoding.*` | 7 | `dlna.*` | 5 |
 | `metadata.*` | 5 | `process.*` | 5 |
 | `casting.*` | 3 | `ffmpeg.*` | 3 |
@@ -115,8 +116,8 @@ allow-list from the vendored schema:
    | `string` | `string` |
    | `array` / `object` | `json` |
 
-   The current schema exercises all of them (31 `boolean`, 30 `integer`,
-   17 `string`, 4 `array`, 1 `object`, 1 `number`) — the `array`/`object` →
+   The current schema exercises all of them (33 `boolean`, 30 `integer`,
+   18 `string`, 4 `array`, 1 `object`, 1 `number`) — the `array`/`object` →
    `json` mapping that began as forward compatibility is now live.
 
 The result is exposed through `AdminSettingsController::allowedKeys()` (cached in
@@ -142,10 +143,11 @@ same schema (keys, types, groups, descriptions, constraints).
 A plain JSON **data catalog** — note it deliberately has **no `$schema` meta key**
 (it is not itself a JSON Schema). It carries `$id`, `title`, `description`, an
 `events` array, and a `reserved` array. It is the canonical vocabulary a webhook
-subscription's `events[]` may select, intended for the admin SPA webhook picker
-and for future server-side validation of submitted `events[]`.
+subscription's `events[]` may select — used by the admin SPA webhook picker and
+enforced server-side at the subscription boundary (see
+[Honest emission reality](#honest-emission-reality)).
 
-### The 7 supported event types
+### The 10 supported event types
 
 | `type` | `group` | `label` |
 |--------|---------|---------|
@@ -156,6 +158,9 @@ and for future server-side validation of submitted `events[]`.
 | `recording.started` | recordings | Recording started |
 | `recording.stopped` | recordings | Recording stopped |
 | `alert` | system | Alert |
+| `user.login` | users | User signed in |
+| `user.logout` | users | User signed out |
+| `user.created` | users | User created |
 
 The `reserved` array holds a single internal entry, `webhook.test`
 (`"internal": true`) — fired only by the admin "Test webhook" action and **not**
@@ -163,20 +168,25 @@ user-subscribable; it is excluded from the picker list.
 
 ### Honest emission reality
 
-::: warning Supported vocabulary — not yet emitted
-These 7 types are the **supported and styled** webhook vocabulary (they appear in
-the notification plugins' `match($event->eventType)` arms, and the picker will
-offer them). However, **most are not actually emitted by the server yet**: the
-only `WebhookEvent` constructed anywhere in phlix-server today is `webhook.test`
-(from the admin Test action). Wiring real event emission for the 7 supported types
-is an unfinished **backend gap deferred to Phase 1.4**. The catalog gives the SPA
-picker and future `events[]` validation a real, agreed-upon list now; it does not
-imply the events fire today.
-
-Today the webhook `create` endpoint accepts arbitrary `events[]` strings with no
-validation against this catalog — that validation is part of the same Phase-1.4
-carry-over.
+::: warning Supported vocabulary — partially emitted
+All 10 types are the **supported** webhook vocabulary, but only **6 are emitted
+by the server today**: `Phlix\Webhooks\WebhookEventSubscriber` (phlix-server)
+constructs and dispatches `playback.started`, `playback.ended`,
+`library.updated`, `user.login`, `user.logout` and `user.created`. The remaining
+4 — `download.complete`, `recording.started`, `recording.stopped` and `alert` —
+are accepted vocabulary whose emission points are **not yet wired**.
 :::
+
+Submitted `events[]` is **no longer accepted unvalidated**: the admin webhook
+endpoints check each name against `Phlix\Webhooks\WebhookEventCatalog`
+(phlix-server) — unknown names are rejected, and the catalog's legacy `media.*`
+aliases (`media.started`, `media.played`, `media.stopped`, `media.added`) are
+accepted on input and stored in their canonical `playback.*` / `library.updated`
+form. The catalog is itself pinned against this vendored schema by
+`WebhookEventVocabularyTest` on phlix-server's CI: it re-reads
+`schemas/webhook-events.json` at test time and requires the catalog to lead with
+the schema's event types, in schema order — so growing one side without the
+other fails loudly.
 
 ## Three distinct event taxonomies
 
@@ -186,7 +196,7 @@ Phlix has **three** separate event vocabularies. They are intentionally distinct
 | Taxonomy | Where it lives | Audience / channel | In this catalog? |
 |----------|----------------|--------------------|------------------|
 | **Plugin events** | `Phlix\Shared\Events\*` + `Phlix\Shared\Plugin\EventNameMap` (12 `phlix.*` aliases) | In-process PSR-14 subscriptions by plugins | No — see [Event reference](./event-reference) |
-| **Webhook events** | `schemas/webhook-events.json` (this catalog, 7 types) | Outbound signed HTTP POST to external services | **Yes** — see [Webhooks](../admin/webhooks) |
+| **Webhook events** | `schemas/webhook-events.json` (this catalog, 10 types) | Outbound signed HTTP POST to external services | **Yes** — see [Webhooks](../admin/webhooks) |
 | **WebSocket events** | `WebSocketEvents` constants (phlix-server) | Real-time push to the user's own browser/app clients | No — by design |
 
 Key points:

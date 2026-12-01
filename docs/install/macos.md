@@ -10,13 +10,21 @@ phlix-server is a PHP 8.3+ media server with HLS streaming, WebSocket real-time 
 
 ```bash
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)" && \\
-  brew install php@8.3 mysql@8.0 ffmpeg git curl && \\
+  brew install php@8.3 mysql@8.0 ffmpeg git curl composer && \\
   sudo mkdir -p /opt/phlix && sudo chown $USER /opt/phlix && \\
   git clone https://github.com/detain/phlix-server.git /opt/phlix && cd /opt/phlix && \\
   composer install --no-dev --optimize-autoloader && \\
+  brew services start mysql@8.0 && sleep 5 && \\
   export JWT_SECRET="$(openssl rand -hex 32)" && php scripts/run-migrations.php && \\
-  brew services start mysql@8.0 && php start.php start
+  php start.php start
 ```
+
+**MySQL readiness:** the server does not accept connections until a few seconds after
+`brew services start mysql@8.0` returns, so the one-liner starts MySQL (before the
+migrations that need it) and waits with `sleep 5`. If `run-migrations.php` still fails
+with a connection error (e.g. `SQLSTATE[HY000] [2002] No such file or directory`), the
+server was not ready yet — wait a moment and re-run it; the migration runner is
+idempotent, so re-runs are safe.
 
 Then open `http://localhost:8096` in your browser.
 
@@ -57,7 +65,7 @@ Download the installer from [macports.org](https://www.macports.org/install.php)
 ### 3a. Homebrew
 
 ```bash
-brew install php@8.3 mysql@8.0 ffmpeg git curl
+brew install php@8.3 mysql@8.0 ffmpeg git curl composer
 ```
 
 ### 3b. MacPorts
@@ -96,6 +104,13 @@ php-fpm -t  # test config
 ```bash
 # Start MySQL via Homebrew services
 brew services start mysql@8.0
+
+# MySQL is not ready the instant the service starts; wait until it accepts
+# connections before touching the database (it answers `mysqladmin ping` once
+# the socket is up). The wait is bounded, so a service that never starts fails
+# loudly instead of hanging the install.
+for _ in $(seq 30); do mysqladmin ping --silent 2>/dev/null && break; sleep 1; done
+mysqladmin ping --silent
 
 # Secure installation (first run)
 mysql_secure_installation
@@ -148,9 +163,16 @@ export JWT_SECRET="$(openssl rand -hex 32)"
 
 ## 8. Database migrations
 
+MySQL must already be started and ready (see *Database setup* above) — running
+migrations against a stopped or still-booting server fails with
+`SQLSTATE[HY000] [2002] No such file or directory`.
+
 ```bash
 php scripts/run-migrations.php
 ```
+
+The runner is idempotent (a `schema_migrations` ledger skips files already applied),
+so if it failed only because MySQL was not up yet, wait for it and simply re-run.
 
 ---
 

@@ -154,7 +154,13 @@ describe('VitePress Configuration', () => {
   it('sidebar has libraries section', () => {
     const configContent = readFileSync(configPath, 'utf-8')
     expect(configContent).toContain("'/libraries/'")
-    expect(configContent).toContain("text: 'Libraries'")
+    // The /libraries landing page (docs/libraries.md) does not match the
+    // trailing-slash '/libraries/' key, so per the section-landing rule in
+    // config.ts it needs its own bare '/libraries' key. Pin the key form
+    // (regex, not the substring "'/libraries'") because the existing
+    // link: '/libraries' row already contains that bare substring.
+    expect(configContent).toMatch(/'\/libraries':\s*\[/)
+    expect(configContent).toMatch(/text: 'Libraries',\s*\n\s*link: '\/libraries'/)
     expect(configContent).toContain("text: 'Movies Library'")
     expect(configContent).toContain("text: 'TV Shows'")
     expect(configContent).toContain("text: 'Music Library'")

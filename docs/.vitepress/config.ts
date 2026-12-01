@@ -167,6 +167,12 @@ export default defineConfig({
           link: '/faq'
         }
       ],
+      '/libraries': [
+        {
+          text: 'Libraries',
+          link: '/libraries'
+        }
+      ],
       '/libraries/': [
         {
           text: 'Libraries',

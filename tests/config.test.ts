@@ -7,7 +7,7 @@
 import { describe, it, expect } from 'vitest'
 import { fileURLToPath } from 'url'
 import { dirname, join } from 'path'
-import { readFileSync } from 'fs'
+import { existsSync, readFileSync } from 'fs'
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = dirname(__filename)
@@ -279,5 +279,19 @@ describe('VitePress Configuration', () => {
     expect(configContent).toContain('head:')
     expect(configContent).toContain('rel:')
     expect(configContent).toContain('icon')
+  })
+
+  it('head ships base-prefixed raster favicon and apple-touch-icon hrefs with matching files', () => {
+    // The emoji SVG data-URI favicon alone is a Safari/iOS gap: raster
+    // fallbacks must be listed and the PNGs must actually exist under
+    // docs/public/ (VitePress copies that directory verbatim, and does not
+    // base-prefix head hrefs, so the /phlix-docs/ prefix is written by hand).
+    const configContent = readFileSync(configPath, 'utf-8')
+    expect(configContent).toContain("type: 'image/png'")
+    expect(configContent).toContain("href: '/phlix-docs/favicon.png'")
+    expect(configContent).toContain("rel: 'apple-touch-icon'")
+    expect(configContent).toContain("href: '/phlix-docs/apple-touch-icon.png'")
+    expect(existsSync(join(__dirname, '../docs/public/favicon.png'))).toBe(true)
+    expect(existsSync(join(__dirname, '../docs/public/apple-touch-icon.png'))).toBe(true)
   })
 })

@@ -49,7 +49,16 @@ export default defineConfig({
   base: '/phlix-docs/',
   lastUpdated: true,
   appearance: true, // light/dark toggle (VitePress default; replaces the non-existent themeConfig.darkModeSwitch)
-  head: [['link', { rel: 'icon', type: 'image/svg+xml', href: 'data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><text y=%2224%22 font-size=%2224%22>📺</text></svg>' }]],
+  // The inline SVG data-URI entry renders in Chrome/Firefox, but Safari
+  // (macOS and iOS) has no reliable SVG-favicon support and iOS home-screen
+  // icons are only ever taken from a raster rel="apple-touch-icon" link.
+  // VitePress does NOT base-prefix `head` hrefs, so these paths repeat the
+  // `base` literal by hand — keep them in sync if base ever moves.
+  head: [
+    ['link', { rel: 'icon', type: 'image/svg+xml', href: 'data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><text y=%2224%22 font-size=%2224%22>📺</text></svg>' }],
+    ['link', { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/phlix-docs/favicon.png' }],
+    ['link', { rel: 'apple-touch-icon', sizes: '180x180', href: '/phlix-docs/apple-touch-icon.png' }],
+  ],
   themeConfig: {
     lastUpdated: { text: 'Last updated' },
     // Thirteen direct entries plus one "Help" dropdown = fourteen top-level

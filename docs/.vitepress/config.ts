@@ -477,8 +477,9 @@ export default defineConfig({
   },
   cleanUrls: false,
   // `docs/old/` is a scratch archive of superseded planning notes. It is
-  // gitignored (.gitignore:9) and untracked, so `actions/checkout` never
-  // materialises it and the PUBLISHED site has never contained those pages —
+  // gitignored (the `docs/old/` entry at .gitignore:16) and untracked, so
+  // `actions/checkout` never materialises it and the PUBLISHED site has never
+  // contained those pages —
   // this exclusion is therefore not a fix to what ships.
   //
   // What it does fix is the local-vs-CI divergence. On a developer checkout the

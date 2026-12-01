@@ -79,8 +79,8 @@ To see a page's real anchor targets:
 grep -oE '<h[1-6] id="[^"]+"' docs/.vitepress/dist/reference/api.html
 ```
 
-Both gates run in CI on every push, pull request and manual dispatch, in the
-`Docs / Build Docs` job, which runs `npm test` before `npm run docs:build`.
+Both gates run in CI on every push to master, every PR, and manual dispatch, in
+the `Docs / Build Docs` job, which runs `npm test` before `npm run docs:build`.
 Note that this repository has **no branch protection**, so a red check is
 *advisory*: it is visible on the pull request but does not by itself block a
 merge.
@@ -105,5 +105,5 @@ tracked under `archive/` were removed for exactly that reason. Route future
 transcripts to the ignored tree (`docs/old/` is gitignored) or to a private
 repo — never into public history.
 
-For developer docs, see the [Developer Documentation](https://detain.github.io/phlix-docs/dev/architecture-server).
-For hub admin guides, see the [Hub Admin Documentation](https://detain.github.io/phlix-docs/hub-admin/install).
+For developer docs, see the [Developer Documentation](https://detain.github.io/phlix-docs/dev/architecture-server.html).
+For hub admin guides, see the [Hub Admin Documentation](https://detain.github.io/phlix-docs/hub-admin/install.html).

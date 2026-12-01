@@ -87,10 +87,10 @@ every inbound link — give the target heading an explicit ASCII anchor:
 
 ### Enforcement is advisory
 
-Both gates run in CI as `Docs / Build Docs` on every push, pull request and
-manual dispatch (that job deliberately carries no `if:`, because a skipped job
-reports `skipped`, which counts as success). That job runs `npm test` before
-`npm run docs:build`, so the gate script's own coverage in
+Both gates run in CI on every push to master, every PR, and manual dispatch as
+the `Docs / Build Docs` job (that job deliberately carries no `if:`, because a
+skipped job reports `skipped`, which counts as success). That job runs
+`npm test` before `npm run docs:build`, so the gate script's own coverage in
 `tests/anchor-gate.test.ts` fails first — see `.claude/rules/repo-tests.md`.
 This repository has **no branch protection**, so a red check is visible on the
 pull request but does not by itself block a merge.

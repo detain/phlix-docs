@@ -98,5 +98,12 @@ test suite's conventions in
 tracked deliberately: they are repo knowledge, not per-machine agent config.
 The rest of `.claude/` stays ignored.
 
+Internal planning artifacts — AI coordinator transcripts, prompt dumps, and
+open-defect lists — stay out of the tracked tree as well. This repo is public,
+and such files publish unfixed-issue intelligence; the seven files that were
+tracked under `archive/` were removed for exactly that reason. Route future
+transcripts to the ignored tree (`docs/old/` is gitignored) or to a private
+repo — never into public history.
+
 For developer docs, see the [Developer Documentation](https://detain.github.io/phlix-docs/dev/architecture-server).
 For hub admin guides, see the [Hub Admin Documentation](https://detain.github.io/phlix-docs/hub-admin/install).

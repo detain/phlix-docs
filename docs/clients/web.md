@@ -226,12 +226,14 @@ so tabs and history entries are easy to tell apart.
 
 ## Hub Connection
 
-1. Click **Sign in with Hub** on the login screen.
-2. Enter your Hub URL → authenticate → select a server.
-3. The Hub relay provides remote access automatically — no router port forwarding or VPN required.
-4. When signed in with Hub, switch between your Hub-linked servers from the user menu in the top-right corner.
+There is no Hub sign-in option on your server's login screen — the page you open talks only to the host that served it (see [Open the Web Portal](#open-the-web-portal)). To reach your media through the Hub instead:
 
-Hub login is the recommended way to access your server remotely because the Hub relay handles the connection without exposing your server directly to the internet.
+1. Open your **Hub's** web address in the browser and sign in with your **Hub** account — the flow described under [Sign In to the Hub Portal](#sign-in-to-the-hub-portal).
+2. On the Hub's **My Servers** home, click **Browse** on the server you want. Its libraries open right there in the Hub portal, routed over the relay proxy.
+3. The relay handles the connection automatically — no router port forwarding or VPN required — and it works even for servers you have never exposed to the internet.
+4. To switch servers, return to **My Servers** and pick a different row (or **Manage** to open that server's own portal in a new tab); the server list lives in the Hub portal, not in a menu inside the player.
+
+Using the Hub is the recommended way to access your server remotely, because the relay proxies the connection instead of exposing your server directly to the internet. See [What is the Hub?](../hub/what-is-the-hub.md).
 
 ## What Can Go Wrong
 

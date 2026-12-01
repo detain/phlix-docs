@@ -12,7 +12,7 @@ Phlix exposes a REST API at `/api/v1/` returning JSON. Authentication uses JWT B
 
 Machine-readable **OpenAPI specs exist and are kept current**:
 
-- `phlix-server/openapi.yaml` — the server API (412 operations), machine-checked
+- `phlix-server/openapi.yaml` — the server API (418 operations), machine-checked
   against the live router by `OpenapiSpecCurrencyTest` in CI, so it cannot
   silently drift.
 - `phlix-hub/openapi.yaml` — the Hub API, linted with Redocly in hub CI.
@@ -1977,10 +1977,10 @@ results**, which is indistinguishable from a working filter until you check the 
   `GET /api/v1/music/albums` (and on `GET /api/v1/music/albums/{album_title}` for
   disambiguation).
 
-Verified against `phlix-server` `96dbb3a4`:
-`src/Server/Http/Controllers/MusicController.php:632-647` (`formatArtist()` — emits no
-`mbid`), `:667-683` (`formatAlbum()`), `:709-737` (`formatTrack()`),
-`src/Server/Core/Application.php:1925-1933` (the live route table).
+Verified against `phlix-server` tip `aca4c6b`: `MusicController::formatArtist()` — emits no
+`mbid` — plus `formatAlbum()` and `formatTrack()` in
+`src/Server/Http/Controllers/MusicController.php`, and the live route table in
+`Application::loadMusicRoutes()` (`src/Server/Core/Application.php`).
 :::
 
 ### Paging applies to all three listings
@@ -1997,14 +1997,15 @@ return a real `total`.
 `offset + limit < total` is the correct "there is another page" test.
 
 The ceiling is `PageLimit::MAX` (`src/Common/Http/PageLimit.php:51`), applied by
-`Request::queryPageSize()` / `queryOffset()` (`src/Server/Http/Request.php:545-563`);
+`Request::queryPageSize()` / `queryOffset()` (`src/Server/Http/Request.php:714-732`);
 the controllers pass `PageLimit::MAX` as the default at
-`MusicController.php:119-120`, `:258-259` and `:398-399`. The ceiling exists because
+`MusicController.php:119`, `:306` and `:494`. The ceiling exists because
 the server is a **resident Workerman process** — an unclamped `limit` is a
 memory-exhaustion vector against a worker that is concurrently serving everyone else.
 
 **Auth:** every route in this section is registered inside an `AuthMiddleware` group
-(`Application.php:1923-1934`), so all of them require a signed-in user.
+(`Application::loadMusicRoutes()` in `src/Server/Core/Application.php`), so all of them
+require a signed-in user.
 
 ---
 
@@ -2271,7 +2272,7 @@ Get the current music playback state for the signed-in user.
 ::: danger This endpoint always answers `{"now_playing": null}` today
 The handler reads `current_media_id`, `position_ticks` and `playback_state` off a row
 from the **`sessions`** table (`MusicController::nowPlaying()` at
-`MusicController.php:487-501`, via `SessionManager::getUserSessions()` →
+`MusicController.php:569`, via `SessionManager::getUserSessions()` →
 `SELECT * FROM sessions`). The `sessions` table has **none of those three columns** —
 it is `id`, `user_id`, `profile_id`, `device_id`, `device_name`, `device_type`,
 `last_activity`, `created_at` (`migrations/001_initial_schema.sql:73-84`, plus
@@ -2279,7 +2280,7 @@ it is `id`, `user_id`, `profile_id`, `device_id`, `device_name`, `device_type`,
 later migration alters it). Live playback position lives in the separate
 `playback_state` table, which this handler never reads.
 
-So the `current_media_id === null` early return at `MusicController.php:497-501` fires
+So the `current_media_id === null` early return at `MusicController.php:594-598` fires
 unconditionally and **no other branch is reachable**. Do not build against a non-null
 response from this route. Use the session/playback endpoints instead.
 :::

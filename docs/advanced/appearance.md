@@ -27,7 +27,23 @@ The new look applies the moment you click. There is no Save or Apply button to p
 If a card click appears to do nothing, check that the theme is enabled in the plugin list, then reload the page.
 :::
 
-## 3. Themes follow your account
+## 3. Header toggle and command palette (built-in themes only)
+
+The web portal offers two shortcuts for switching themes, and **both know only the three built-in themes** — Nocturne, Daylight, and Midnight:
+
+- **The header theme toggle** (the icon in the top bar) cycles Nocturne → Daylight → Midnight.
+- **The command palette** (`⌘K` on Mac, `Ctrl+K` elsewhere) registers exactly three theme commands — one per built-in theme.
+
+### What happens under a plugin theme
+
+A theme registered by a theme plugin (anything from [Install from the Catalog](../plugins/install-from-catalog.md)) is not in either list. This is deliberate: a one-tap shortcut must never silently clobber a theme you chose on purpose. So while a plugin theme is active:
+
+- **The header toggle stops cycling.** The control never disappears: the icon stays visible so you can always tell which theme is active, and on apps with a Settings page it turns into a direct link to it. Where there is no Settings route, it shows dimmed and does nothing.
+- **The palette's theme commands still work** — but running one *replaces* your plugin theme with that built-in. Re-pick the plugin theme in the gallery to undo it.
+
+Neither shortcut can *select* a plugin theme. To apply one (or return to it), use **Settings → Appearance** and click its card, as described in section 2.
+
+## 4. Themes follow your account
 
 The selected theme is saved to your user settings on the server, not in the browser. That means:
 

@@ -274,7 +274,7 @@ hostname -I | awk '{print $1}'
 
 2. Sign in to your router (typically `http://192.168.1.1` or `http://192.168.0.1`)
 3. Find the port forwarding / NAT / firewall section
-4. Add a forward: external port `8096` → `<your-server-lan-ip>:8096` (TCP)
+4. Add a forward: external port `443` → `<your-server-lan-ip>:443` (TCP) — the HTTPS port of the TLS front you set up per the danger box above ([Reverse Proxy](reverse-proxy.md) has the proxy listen on `443` and proxy to the local `8096`). Never add an external `8096` forward aimed at the server's raw plaintext listener: that is the exact publishing the box above forbids.
 5. Save and apply
 
 ### Method C: Dynamic DNS (for Changing Public IPs)
@@ -299,9 +299,10 @@ curl ifconfig.me
 curl icanhazip.com
 ```
 
-Users outside your network then access the raw listener at `http://<your-public-ip>:8096` —
-the plaintext form the danger box above forbids publishing on its own. With the TLS front in
-place, they instead visit `https://<your-hostname>/` and the proxy forwards to `8096` locally.
+Users outside your network then visit `https://<your-public-ip>/` (or your Dynamic DNS hostname
+from Method C) — the TLS front answers on the forwarded `443` and proxies to `8096` locally.
+The raw `http://<your-public-ip>:8096` form only exists if you break the danger box above and
+publish the plaintext listener on its own.
 
 ---
 

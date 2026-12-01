@@ -14,7 +14,7 @@
 
 Each row is one *login*: one time you signed in on one device. A row carries the device name (or *Unknown device* when the app that signed in did not report one), when it was signed in, and when it was last used. The row for the device you are holding is marked **This device**.
 
-The list shows at most the 200 most recently used logins. If you have more, the header reads "200+ active sessions" rather than an exact total.
+The list shows at most the 200 most recently used logins. If you have more, the header reads the full string "{count}+ active sessions (showing the {count} most recently used)" — with the cap filled in, "200+ active sessions (showing the 200 most recently used)" — rather than an exact total.
 
 ## 2. Signing out one device
 

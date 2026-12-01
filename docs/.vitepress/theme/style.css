@@ -1,26 +1,30 @@
 :root {
-  --vp-c-brand-1: #646cff;
-  --vp-c-brand-2: #535bf2;
-  --vp-c-brand-3: #454bc2;
+  /* Brand ramp (Phlix indigo), AA-compliant in light mode: every stop keeps
+     >= 4.5:1 as link text on white and under white button text. VitePress
+     role mapping: brand-1 = text/active, brand-2 = hover, brand-3 = solid
+     button background (measured ratios in the comment). */
+  --vp-c-brand-1: #454bc2; /* 6.91:1 on #ffffff */
+  --vp-c-brand-2: #4f56d9; /* 5.73:1 on #ffffff */
+  --vp-c-brand-3: #535bf2; /* 5.06:1 on #ffffff */
   --vp-c-brand-soft: rgba(100, 108, 255, 0.14);
 
   --vp-font-family-base: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
   --vp-font-family-mono: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
 }
 
+.dark {
+  /* Dark twin of the brand ramp (per the default theme's indigo pairing):
+     bright text stop, original #646cff accent as hover (4.62:1 on #0d1117),
+     deeper solid button background carrying white text at 5.73:1. */
+  --vp-c-brand-1: #a8b1ff; /* 9.37:1 on #0d1117 */
+  --vp-c-brand-2: #646cff; /* 4.62:1 on #0d1117 */
+  --vp-c-brand-3: #4f56d9; /* white text on it: 5.73:1 */
+  --vp-c-brand-soft: rgba(100, 108, 255, 0.16);
+}
+
 .VPNavBarTitle .title {
   font-weight: 700;
   letter-spacing: -0.02em;
-}
-
-.VPButton.medium.brand {
-  background: var(--vp-c-brand-1);
-  border-color: var(--vp-c-brand-1);
-}
-
-.VPButton.medium.brand:hover {
-  background: var(--vp-c-brand-2);
-  border-color: var(--vp-c-brand-2);
 }
 
 :root {

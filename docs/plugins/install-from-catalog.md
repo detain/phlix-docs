@@ -9,8 +9,8 @@ description: Browsing and installing curated plugins from the git-backed plugins
 
 ## TL;DR
 
-The plugin catalog is a browsable list of installable plugins, sourced from a
-`plugins.json` document in a git repo. The **default catalog** is
+The plugin catalog is a browsable list of installable plugins and themes,
+sourced from a `plugins.json` document in a git repo. The **default catalog** is
 [`detain/phlix-plugins`](https://github.com/detain/phlix-plugins) and ships
 configured. Browse to **Settings → Plugins**, find a plugin card, and click
 **Install** — the catalog browser hands the plugin's `repo` URL to the same
@@ -23,19 +23,22 @@ catalog view.
 ## 1. What Is the Plugin Catalog
 
 A catalog is a `plugins.json` document hosted in a git repository, listing
-installable plugins. The server fetches every configured catalog
+installable plugins and themes. The server fetches every configured catalog
 **server-side** (not from the browser) so the admin UI is not blocked by
 GitHub-raw CORS, and so every fetch goes through one auditable egress path. The
 admin Plugins section then renders each catalog's plugins as cards.
 
-The default catalog, `detain/phlix-plugins`, lists the first-party plugins —
-`phlix-plugin-anidb`, `phlix-plugin-myanimelist`, and `phlix-plugin-trakt`. The
-catalog replaces manual URL pasting for operators who prefer a curated list,
-but URL-pasting still works for anything not in a catalog (see
-[Install from URL](install-from-url.md)).
+The default catalog, `detain/phlix-plugins`, is the curated list of the
+first-party plugins and themes published by the Phlix project. Its
+`plugins.json` currently carries 42 entries covering 21 unique plugins/themes —
+each first-party plugin and UI theme is listed twice, once per release channel
+(`stable` and `dev`). The catalog replaces manual URL pasting for operators who
+prefer a curated list, but URL-pasting still works for anything not in a
+catalog (see [Install from URL](install-from-url.md)).
 
-For the `plugins.json` format and the full plugin list, see the
-[Plugin Catalog reference](plugin-catalog.md).
+The authoritative inventory lives in the catalog document itself, so individual
+names are not duplicated here: for the `plugins.json` format and the full,
+current plugin list, see the [Plugin Catalog reference](plugin-catalog.md).
 
 ---
 

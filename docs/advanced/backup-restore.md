@@ -41,7 +41,7 @@ head -5 phlix-db-20250601.sql
 
 ### 2. Config Files
 
-**What:** `config/` directory — `server.php`, `database.php`, `ffmpeg.php`, `backups.php` (if present). These carry the server settings; the actual secrets they consume (`JWT_SECRET`, `DB_PASSWORD`) are **environment variables**, not literals in these files. On a systemd install they live in `/etc/phlix/env` (root/`phlix`-readable, mode 600) and the config files only read them from there — **back up that file too**, or a restored `config/` boots with no signing key and the server refuses to start. On Docker the signing key is instead persisted at `/var/phlix/config/jwt_secret` inside the `phlix_config` volume, so the config-volume backup already carries it.
+**What:** `config/` directory — `server.php`, `database.php`, `ffmpeg.php`, `backups.php` (if present). These carry the server settings; the actual secrets they consume (`JWT_SECRET`, `DB_PASSWORD`) are **environment variables**, not literals in these files. On a systemd install they live in `/etc/phlix/env` (installed as `root:phlix`, mode 640; the manual install path in docs/install/linux.md leaves it mode 600, root-readable only) and the config files only read them from there — **back up that file too**, or a restored `config/` boots with no signing key and the server refuses to start. On Docker the signing key is instead persisted at `/var/phlix/config/jwt_secret` inside the `phlix_config` volume, so the config-volume backup already carries it.
 
 ```bash
 tar czf phlix-config-$(date +%Y%m%d).tar.gz -C /path/to/phlix config/

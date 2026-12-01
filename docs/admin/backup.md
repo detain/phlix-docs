@@ -269,6 +269,29 @@ return [
 ];
 ```
 
+::: danger S3 offload is credential-equivalent — lock the bucket down before enabling it
+A backup archive contains the full MySQL dump, **every `config/*.php`** (database
+passwords, API keys, OAuth tokens), all of `data/`, and any SSL certificates found —
+see [Backup Contents](#backup-contents). Anyone who can read the bucket can rebuild a
+working copy of this server, and the restore path re-imports such an archive into a
+live install. The `access_key`/`secret_key` pair above is therefore **equivalent to
+full control of the server** — and it sits in plain text in `config/backup.php`, so
+file permissions are the only local line of defense.
+
+- **Restricted bucket**: use a bucket dedicated to backups, and scope the key pair to
+  that bucket and the `prefix` (put/get/delete objects on the prefix only — no
+  account-wide read, no other buckets). Turn on Block Public Access.
+- **Enforced encryption**: the server's `S3Client` sends no server-side-encryption
+  header, so objects are stored with whatever the bucket defaults to. Enable default
+  bucket encryption (SSE-S3 or SSE-KMS) and a bucket policy that denies unencrypted
+  uploads; S3-compatible endpoints (MinIO, R2, B2) have their own equivalents — set
+  them too.
+- **Secret rotation on leak**: treat any suspected exposure of the key pair, or of one
+  uploaded archive, as a whole-server compromise — rotate the S3 secrets immediately,
+  re-issue every credential the archived configs carry, and delete the exposed object:
+  restoring a leaked archive re-imports its secrets, valid as of the backup date.
+:::
+
 ::: warning `enabled` is required, and the schedule is only read at boot
 Automatic backups need an explicit truthy `enabled`. The boot-time check reads it as
 `empty($backupConfig['enabled'])`, so a `config/backup.php` that **omits** the key

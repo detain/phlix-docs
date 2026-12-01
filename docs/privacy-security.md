@@ -87,14 +87,17 @@ Phlix does **not** ship a usable `JWT_SECRET` — the server refuses to boot on 
 Never put a command substitution on an `Environment=` line — systemd performs no shell expansion, so the unit would hand the server the 23-character literal `$(openssl rand -hex 32)` as its HMAC key. Use the two-step pre-generate + sed idiom instead (full env file: [Linux install §7](/install/linux)):
 
 ```bash
-# Step 1 — pre-generate: ensure an empty placeholder line exists in the
-# environment file the unit loads (EnvironmentFile=/etc/phlix/env).
-# Quoted pattern — nothing expands at this step.
+# Step 1 — pre-generate: if the environment file the unit loads
+# (EnvironmentFile=/etc/phlix/env) has no JWT_SECRET line yet, append an
+# empty placeholder. Quoted pattern — nothing expands at this step.
 sudo grep -q '^JWT_SECRET=' /etc/phlix/env || echo 'JWT_SECRET=' | sudo tee -a /etc/phlix/env >/dev/null
 
 # Step 2 — inject: the command substitution runs in YOUR shell, and sed
-# writes the generated literal hex into the file.
-sudo sed -i "s|^JWT_SECRET=$|JWT_SECRET=$(openssl rand -hex 32)|" /etc/phlix/env
+# writes the generated literal hex into the file. The `.*` pattern replaces
+# an existing value, so re-running the idiom rotates the secret — on a live
+# server that invalidates every issued JWT and signed media URL on restart
+# (exactly what you want when retiring a leaked or published example key).
+sudo sed -i "s|^JWT_SECRET=.*|JWT_SECRET=$(openssl rand -hex 32)|" /etc/phlix/env
 sudo chmod 600 /etc/phlix/env
 ```
 
@@ -194,7 +197,7 @@ Phlix ships no VPN of its own; the documented no-port-forward options are **Clou
 
 **Cause:** Production deployment left `JWT_SECRET` unset, at the shipped default, or at an example value published in docs or scripts.
 
-**Fix:** Generate a unique secret with the two-step idiom in the Security Hardening Checklist §1 above and restart. Where a published literal was ever in use, treat every token as compromised: rotating the secret invalidates all existing sessions; enable audit logging to identify any unauthorized access that may have occurred.
+**Fix:** Generate a unique secret with the two-step idiom in the Security Hardening Checklist §1 above and restart. Step 2 overwrites the line's existing value, so the idiom works as-is even when `/etc/phlix/env` already carries the published literal — no manual edit of the old line is needed. Where a published literal was ever in use, treat every token as compromised: rotating the secret invalidates all existing sessions; enable audit logging to identify any unauthorized access that may have occurred.
 
 ---
 

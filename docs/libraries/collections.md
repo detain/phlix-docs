@@ -35,21 +35,24 @@ playlist and make a new one — the titles inside are unaffected.
 
 ## Using and managing playlists
 
-One honest quirk of today's app: nothing in the sidebar links to the playlist list
-page. The only door in the app is in the **Add to playlist** picker: its footer carries
-a "Manage playlists →" link that opens it. (Or type the address directly into your
-browser: `http(s)://your-server/app/playlists`.) It lists all of yours; pick any playlist
-to open it:
+The playlist list page is reachable several ways: a **Playlists** link in the sidebar,
+a **Playlists** item in the user menu, a **Playlists** command in the command palette,
+and a "Manage playlists →" link in the footer of the **Add to playlist** picker. (Or
+type the address directly into your browser: `http(s)://your-server/app/playlists`.)
+It lists all of yours; pick any playlist to open it:
 
+- **Play** starts the list at its first title (the button appears once the list has
+  titles in it). It goes through the exact same path as pressing play on any card — a
+  series tile opens its next-up/resume episode, not blindly episode 1 — and the
+  player's own up-next chain continues from there. Playing from a playlist doesn't
+  mark the playlist "in progress" — watch history is tracked per title as always.
 - **Remove** takes one title out of the list (it stays in your library, obviously).
 - **Delete playlist** asks for confirmation first, then removes the list — never the
   media files or library entries, just the playlist itself.
-- Start a title from the list like any other item; playing from a playlist doesn't mark
-  the playlist "in progress" — watch history is tracked per title as always.
 
-There is no play-button for the whole list, and no sharing a playlist with one
-specific person. (Sharing that reaches other households works at the level of a whole
-library on the Hub — see [Sharing a library with friends](../hub/share-with-friends.md).)
+There is no sharing a playlist with one specific person. (Sharing that reaches other
+households works at the level of a whole library on the Hub — see
+[Sharing a library with friends](../hub/share-with-friends.md).)
 
 Rules-based **smart collections** exist on the server — a saved media query that can be
 attached to a collection — but nothing updates them by itself: the contents are
@@ -69,6 +72,11 @@ Only you — with one historical footnote: playlists created before the server s
 recording owners (a legacy of early versions) have no owner stamped on them, and the
 server treats ownerless lists as shared heritage that signed-in members may still see.
 Anything you create today is private to your account.
+
+Heritage lists carry a visible consequence in the **Add to playlist** picker: they are
+readable by every member but editable only by an admin, so those rows appear greyed
+out, labelled "(shared, read-only)" — you can open and watch such a list, but adding
+titles to one is not offered.
 
 ## Related Pages
 

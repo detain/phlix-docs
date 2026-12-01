@@ -90,8 +90,9 @@ you've already heard?
 - **First-party clients, not just a web page.** Besides the web portal, first-party
   apps ship for Windows and as a full-window terminal client. Builds also exist for
   Samsung Tizen and Roku TVs and for iOS and Android, but their TV and mobile store
-  listings are not published yet — today those install by GitHub release download or
-  sideload ([Clients](/clients/overview) has each platform's availability).
+  listings are not published yet — today Tizen, Roku, and Android install via GitHub
+  release download or sideload, and iOS is built from source
+  ([Clients](/clients/overview) has each platform's availability).
 
 In short: Plex is the polished commercial option, but much of it routes through the
 vendor's cloud and account; Jellyfin shares Phlix's fully-local philosophy; Emby sits

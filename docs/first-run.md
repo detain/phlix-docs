@@ -1,6 +1,6 @@
 ---
 title: First Run
-description: From a freshly installed Phlix server to your first playing title
+description: From a freshly installed Phlix Server to your first playing title
 ---
 
 # First Run

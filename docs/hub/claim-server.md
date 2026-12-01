@@ -1,6 +1,6 @@
 ---
 title: Hub Claim Guide
-description: Connect your Phlix server to a Phlix Hub for remote access and multi-server management.
+description: Connect your Phlix Server to a Phlix Hub for remote access and multi-server management.
 ---
 
 # Hub Claim Guide

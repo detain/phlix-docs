@@ -221,6 +221,41 @@ LDAP credentials; the plugin maps LDAP attributes to Phlix user fields.
    - **Admin Group**: Optional group DN for admin promotion
 3. Save settings and use "Test Connection" to verify, then flip the **Enable** toggle
 
+### Securing the LDAP connection
+
+Phlix speaks LDAP over one of two transports, chosen by the **SSL** toggle:
+
+- **SSL on, port 636 (LDAPS)** — TLS from the first byte. This is the
+  production-recommended mode.
+- **SSL off, port 389 (StartTLS)** — the session starts in the clear and is
+  encrypted only **if** the server accepts the upgrade. An on-path attacker
+  who suppresses the upgrade sees the service bind password and every user
+  password in cleartext. Use it only where LDAP traffic never leaves a
+  network you control end to end.
+
+**Certificate validation happens outside Phlix.** The plugin exposes no CA,
+fingerprint, or certificate setting — the LDAP client library defers entirely
+to the host's OpenLDAP configuration, so server-certificate trust is
+established the standard system way:
+
+- Put the directory's CA certificate in the OS trust store
+  (`update-ca-certificates` on Debian/Ubuntu, `update-ca-trust` on
+  RHEL/Fedora), or point the OpenLDAP client at it explicitly with
+  `TLS_CACERT` (a CA bundle file) or `TLS_CACERTDIR` (a hashed CA directory)
+  in `/etc/ldap/ldap.conf` (Debian/Ubuntu) or `/etc/openldap/ldap.conf`
+  (RHEL/Fedora). The per-process `LDAPTLS_CACERT` / `LDAPTLS_REQCERT`
+  environment variables are honored the same way.
+- Current OpenLDAP clients **validate the server certificate by default**
+  (`tls_reqcert demand`): if the CA is not trusted, the TLS handshake fails
+  and no bind is ever attempted. With a directory secured by a public-CA
+  certificate, keeping the OS CA bundle current is all that is needed.
+- Do **not** "fix" a trust error by setting `tls_reqcert allow` or `never` —
+  that turns off exactly the check that stops an interceptor from harvesting
+  LDAP credentials. Import the CA instead.
+
+If Phlix ever grows an in-app CA/trust setting for this provider, this section
+is where it should be documented.
+
 ### OpenLDAP Configuration
 
 ```yaml
@@ -228,7 +263,10 @@ LDAP credentials; the plugin maps LDAP attributes to Phlix user fields.
 database mdb
 suffix "dc=example,dc=com"
 rootdn "cn=admin,dc=example,dc=com"
-rootpw secret
+# Example only — this is a generated placeholder, not a usable password.
+# Run `slappasswd` yourself and paste ITS output here; never reuse a value
+# copied from documentation.
+rootpw {SSHA512}DGln3wmbeI4FhislA5YWG0vLFHi1P72j30JvZ105xVJjlvJ15OqPb6wGFxBqdrm6
 ```
 
 Recommended user filter: `(uid={{username}})`
@@ -256,7 +294,9 @@ Recommended settings:
 
 - LDAP passwords are never stored locally; they are only used to bind
   at authentication time.
-- SSL/TLS is strongly recommended for production deployments.
+- SSL/TLS is strongly recommended for production deployments. How the
+  connection is encrypted, and how its server certificate is trusted, is
+  covered in [Securing the LDAP connection](#securing-the-ldap-connection).
 - The service-account bind password (if configured) is stored in the
   `plugin_settings` database row for the `ldap` provider. It is **write-only over
   the API** — the read endpoint never returns it, and saving with the field blank

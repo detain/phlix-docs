@@ -200,6 +200,31 @@ The LDAP form also has a **Test connection** button
 (`POST /api/v1/admin/auth-providers/ldap/test`) that dry-runs a bind with the
 current form values before you save.
 
+#### Securing the LDAP connection
+
+Encryption mode is only half the story — the server certificate must also be
+**trusted**, and that happens outside Phlix. The LDAP provider exposes no CA,
+fingerprint, or certificate setting; the LDAP client library defers entirely
+to the host's OpenLDAP configuration:
+
+- Put the directory's CA certificate in the OS trust store
+  (`update-ca-certificates` on Debian/Ubuntu, `update-ca-trust` on
+  RHEL/Fedora), or point the OpenLDAP client at it with `TLS_CACERT` (a CA
+  bundle file) or `TLS_CACERTDIR` (a hashed CA directory) in
+  `/etc/ldap/ldap.conf` (Debian/Ubuntu) or `/etc/openldap/ldap.conf`
+  (RHEL/Fedora); the `LDAPTLS_CACERT` / `LDAPTLS_REQCERT` environment
+  variables are honored the same way.
+- Current OpenLDAP clients **validate the server certificate by default**
+  (`tls_reqcert demand`): if the CA is not trusted, the TLS handshake fails
+  and the bind is never attempted. A directory using a public-CA certificate
+  then needs no per-host action beyond keeping the OS CA bundle current.
+- Do **not** silence a trust error with `tls_reqcert allow` or `never` — that
+  disables exactly the check that stops an interceptor from harvesting the
+  `bind_dn` / `bind_pw` and user credentials. Import the CA instead.
+
+See also [Securing the LDAP connection](/plugins/auth-providers#securing-the-ldap-connection)
+in the plugin guide.
+
 ## Callback URLs and PHLIX_DOMAIN
 
 This section applies to the two **browser** flows (OIDC and GitHub). LDAP has no

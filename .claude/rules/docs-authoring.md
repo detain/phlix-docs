@@ -19,6 +19,27 @@ add a matching entry to the sidebar array in `docs/.vitepress/config.ts`:
 
 Links are site-root-relative and omit the `.md` extension.
 
+### Exception: redirect stubs are exempt from sidebar registration
+
+When a guide moves, the old path sometimes survives as a redirect stub — a page
+whose only job is to point at its canonical replacement, like `docs/dlna.md`
+after the DLNA restructure. Such a stub is **exempt** from the rule above: do
+not add a nav entry for it. The decision was weighed register-vs-exempt and
+landed on **exempt**, deliberately — navigation should offer the canonical
+page, never the tombstone, while the stub itself stays reachable for links
+that were saved before the move. The exemption carries one obligation: search
+engines must not index a page with no content of its own, so every redirect
+stub must carry a `robots: noindex` head entry in its front-matter, and only
+pages that follow this exact shape may use the exemption:
+
+```yaml
+---
+head:
+  - - meta
+    - { name: robots, content: noindex }
+---
+```
+
 ## Section landing pages need their own sidebar key
 
 A `docs/<section>.md` landing page serves `/<section>` with no trailing slash, so

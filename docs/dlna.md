@@ -1,6 +1,9 @@
 ---
 title: DLNA / Digital Living Network Alliance
 description: This guide has moved — see the authoritative DLNA Server page under Advanced.
+head:
+  - - meta
+    - { name: robots, content: noindex }
 ---
 
 # DLNA

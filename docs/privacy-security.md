@@ -26,7 +26,7 @@ iptables -A OUTPUT -j DROP
 ### Server logs (local file)
 
 - Written to `.logs/` directory on the local filesystem.
-- Rotated via Monolog's rotating file handler (30 files retained by default).
+- Rotated by the `size_rotating` handler (`config/logger.php`): each log file is size-capped and rolled into numbered shards, with per-channel retention — 14 shards for `app.log`, 10 for `error.log`, 7 for `events.log` and `plugins.log` — so the on-disk footprint stays bounded (~392 MB worst case estate-wide) instead of growing without limit.
 - Not sent to any external log aggregator by default.
 
 ### What is NOT collected
@@ -80,16 +80,22 @@ Be aware of the trade-offs this makes:
 
 ## Security Hardening Checklist
 
-### 1. Change JWT_SECRET immediately
+### 1. Set a strong JWT_SECRET
 
-Phlix ships with a default `JWT_SECRET` value (`default-secret-change-me`). Anyone who knows the default can forge valid JWTs and access the server.
+Phlix does **not** ship a usable `JWT_SECRET` — the server refuses to boot on a weak key: `AuthServicesProvider::assertSecretConfigured()` runs in `start.php` before the workers start and aborts on an empty value, the shipped sentinel (`default-secret-change-me`), or a publicly-known placeholder (`change_me_generate_with_openssl`, `change-me`, `secret`, …) in every environment, and on anything shorter than 32 bytes outside development. The guard checks *weakness*, not *secrecy*: a published example literal passes it, and anyone who knows your signing key can still forge JWTs — and stream URLs, since the media signed-URL HMAC derives from `JWT_SECRET` unless `PHLIX_SIGNED_URL_SECRET` is set. Production must therefore still generate its own unique secret.
+
+Never put a command substitution on an `Environment=` line — systemd performs no shell expansion, so the unit would hand the server the 23-character literal `$(openssl rand -hex 32)` as its HMAC key. Use the two-step pre-generate + sed idiom instead (full env file: [Linux install §7](/install/linux)):
 
 ```bash
-# Generate a cryptographically secure secret
-openssl rand -hex 32
+# Step 1 — pre-generate: ensure an empty placeholder line exists in the
+# environment file the unit loads (EnvironmentFile=/etc/phlix/env).
+# Quoted pattern — nothing expands at this step.
+sudo grep -q '^JWT_SECRET=' /etc/phlix/env || echo 'JWT_SECRET=' | sudo tee -a /etc/phlix/env >/dev/null
 
-# Add to systemd unit or environment file:
-Environment=JWT_SECRET=$(openssl rand -hex 32)
+# Step 2 — inject: the command substitution runs in YOUR shell, and sed
+# writes the generated literal hex into the file.
+sudo sed -i "s|^JWT_SECRET=$|JWT_SECRET=$(openssl rand -hex 32)|" /etc/phlix/env
+sudo chmod 600 /etc/phlix/env
 ```
 
 ### 2. Use TLS (reverse proxy with a valid cert)
@@ -184,11 +190,11 @@ Phlix ships no VPN of its own; the documented no-port-forward options are **Clou
 
 ### 1. JWT_SECRET left at default in production
 
-**Symptom:** Unauthorized users can create valid JWT tokens and access all API endpoints, including admin functions.
+**Symptom:** The server refuses to start with a fatal boot-guard error — `assertSecretConfigured()` aborts on the shipped sentinel or another publicly-known placeholder, so a default never serves traffic. The residual risk is a deployment that copied a *published example* secret — one long enough and absent from the placeholder list, so it passes the guard — leaving tokens forgeable by anyone who knows it.
 
-**Cause:** Production deployment left the default `JWT_SECRET` value unchanged.
+**Cause:** Production deployment left `JWT_SECRET` unset, at the shipped default, or at an example value published in docs or scripts.
 
-**Fix:** Immediately set a strong random secret. Restart the server to invalidate all existing sessions. Enable audit logging to identify any unauthorized access that may have occurred.
+**Fix:** Generate a unique secret with the two-step idiom in the Security Hardening Checklist §1 above and restart. Where a published literal was ever in use, treat every token as compromised: rotating the secret invalidates all existing sessions; enable audit logging to identify any unauthorized access that may have occurred.
 
 ---
 

@@ -34,7 +34,7 @@ features:
 
   - icon: 📱
     title: Clients
-    details: "Native apps for Samsung Tizen, Roku, Windows, iOS, Android, and web browser"
+    details: "Web portal plus first-party apps shipping for Windows and the terminal — iOS, Android, Samsung Tizen, and Roku builds are ready but their store listings are not published yet; see each client page for today's install path"
     link: /clients/overview
     linkText: View clients
 
@@ -87,9 +87,11 @@ you've already heard?
 - **Watch parties, built in.** Play/pause kept in sync across browsers, TVs, and phones
   in one shared room — a core feature, not a bolt-on plugin
   ([Watch Together (SyncPlay)](/advanced/syncplay)).
-- **First-party clients, not just a web page.** Native apps ship for Samsung Tizen and
-  Roku TVs, Windows, iOS and Android, and even a full-window terminal client, beside
-  the web portal ([Clients](/clients/overview)).
+- **First-party clients, not just a web page.** Besides the web portal, first-party
+  apps ship for Windows and as a full-window terminal client. Builds also exist for
+  Samsung Tizen and Roku TVs and for iOS and Android, but their TV and mobile store
+  listings are not published yet — today those install by GitHub release download or
+  sideload ([Clients](/clients/overview) has each platform's availability).
 
 In short: Plex is the polished commercial option, but much of it routes through the
 vendor's cloud and account; Jellyfin shares Phlix's fully-local philosophy; Emby sits

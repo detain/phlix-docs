@@ -50,7 +50,10 @@ Press the sign-up link and fill in:
 
 - **Email** — a valid address; this is also a login name.
 - **Username** — at least 3 characters.
-- **Password** — at least 8 characters.
+- **Password** — at least 8 characters, but that figure is the *enforced floor*, not the
+  norm. This first account is your administrator, so choose a long, unique password: the
+  [Hardening Checklist](security/hardening.md) §8 recommends at least 12 characters for it
+  (an owner can raise the floor itself with the `auth.password.min_length` setting).
 
 Normally sign-ups on a Phlix server wait for admin approval (the default
 signup mode — see [Adding people](adding-people.md)). The **first account ever**

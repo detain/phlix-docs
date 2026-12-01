@@ -2280,7 +2280,7 @@ it is `id`, `user_id`, `profile_id`, `device_id`, `device_name`, `device_type`,
 later migration alters it). Live playback position lives in the separate
 `playback_state` table, which this handler never reads.
 
-So the `current_media_id === null` early return at `MusicController.php:594-598` fires
+So the `current_media_id === null` early return at `MusicController.php:593-597` fires
 unconditionally and **no other branch is reachable**. Do not build against a non-null
 response from this route. Use the session/playback endpoints instead.
 :::

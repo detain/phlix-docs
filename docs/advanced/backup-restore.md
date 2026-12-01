@@ -41,7 +41,7 @@ head -5 phlix-db-20250601.sql
 
 ### 2. Config Files
 
-**What:** `config/` directory — `server.php`, `database.php`, `ffmpeg.php`, `backups.php` (if present). These contain your JWT_SECRET, DB credentials, and all server settings.
+**What:** `config/` directory — `server.php`, `database.php`, `ffmpeg.php`, `backups.php` (if present). These carry the server settings; the actual secrets they consume (`JWT_SECRET`, `DB_PASSWORD`) are **environment variables**, not literals in these files. On a systemd install they live in `/etc/phlix/env` (root/`phlix`-readable, mode 600) and the config files only read them from there — **back up that file too**, or a restored `config/` boots with no signing key and the server refuses to start. On Docker the signing key is instead persisted at `/var/phlix/config/jwt_secret` inside the `phlix_config` volume, so the config-volume backup already carries it.
 
 ```bash
 tar czf phlix-config-$(date +%Y%m%d).tar.gz -C /path/to/phlix config/
@@ -191,7 +191,7 @@ rclone copy phlix-backup-$(date +%Y%m%d).tar.gz b2:my-bucket/phlix/
 
 ## 3. Restore Process
 
-> **Critical:** Always restore the database and config from the same backup point. Mixing configs from different points can cause JWT_SECRET mismatches (see Failure 2 below).
+> **Critical:** Always restore the database, the `config/` directory and the environment file (`/etc/phlix/env` on systemd) from the same backup point. Mixing any of them from different points can cause JWT_SECRET mismatches (see Failure 2 below).
 
 ### Step-by-step
 
@@ -266,9 +266,14 @@ Run `mysqldump` from the **mysql container**, where the client is guaranteed to 
 (the app image is not documented to ship one):
 
 ```bash
-# Database dump straight to your terminal's shell (-T keeps stdout clean for the redirect)
+# Database dump straight to your terminal's shell (-T keeps stdout clean for the redirect).
+# Same law as the cron section above: the password never goes on argv (a process listing
+# shows it to every user on the host) — it is read from a 0600 option file written
+# inside the container from the environment compose already set.
 docker compose exec -T mysql sh -c \
-  'exec mysqldump -u phlix -p"$MYSQL_PASSWORD" --single-transaction phlix' \
+  'umask 077 && printf "[mysqldump]\nuser=phlix\npassword=%s\n" "$MYSQL_PASSWORD" > /tmp/phlix-backup.cnf; \
+   mysqldump --defaults-extra-file=/tmp/phlix-backup.cnf --single-transaction phlix; \
+   rc=$?; rm -f /tmp/phlix-backup.cnf; exit $rc' \
   > phlix-db-$(date +%Y%m%d).sql
 
 # File backup (config + metadata), landing in the mounted backups volume
@@ -336,13 +341,13 @@ Test restores periodically (e.g. monthly) in a staging environment. A backup tha
 
 **Symptom:** Database restored, but all login attempts fail with auth errors.
 
-**Cause:** `JWT_SECRET` in `config/server.php` was not restored, or the backup config used a different secret than the one the server is currently using.
+**Cause:** the server is signing with a different `JWT_SECRET` than the one that minted the tokens in the restored database. The secret is **not** stored in `config/server.php` — that file only reads it from the environment. On a systemd install the value lives in `/etc/phlix/env`; a restore that replaced the config but not the env file (or an env file edited since the backup point) silently swaps the signing key. On Docker the key is persisted at `/var/phlix/config/jwt_secret` inside the config volume.
 
-**Fix:** Restore `config/server.php` from the same backup as the database. Never rotate `JWT_SECRET` without also backing up the old value and all existing refresh tokens (stored hashed in the DB).
+**Fix:** restore `/etc/phlix/env` (systemd — or the Docker config volume) from the same backup as the database, then restart the service; resident workers keep signing and verifying with the pre-fork secret until they do. If logins died after a **deliberate rotation**, there is nothing to repair: rotating `JWT_SECRET` invalidates every token issued under the old secret by design — all clients simply re-authenticate (see [Rotating JWT secrets](../security/hardening.md#rotating-jwt-secrets)). Plan for that forced re-login; do not restore a superseded secret just to rescue stale sessions.
 
 ```bash
 # Verify JWT_SECRET is consistent between backup and running config
-grep JWT_SECRET /path/to/phlix/config/server.php
+grep JWT_SECRET /etc/phlix/env
 ```
 
 ---

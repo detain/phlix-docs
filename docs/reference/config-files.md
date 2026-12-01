@@ -2,7 +2,7 @@
 
 **Since:** 0.18.0
 
-Reference for every `config/*.php` file in phlix-server and what each key controls. All connection parameters in `database.php` are environment-variable-driven — see the [Database](#config-database-php) section for the full list.
+Reference for the core `config/*.php` files in phlix-server and what each key controls. phlix-server ships several more specialized config files (arr, auth, casting, metrics, and similar) that this page does not enumerate — it covers the ones an operator is most likely to tune. All connection parameters in `database.php` are environment-variable-driven — see the [Database](#config-database-php) section for the full list.
 
 For environment variables that control runtime behavior, see [/reference/env-vars](/reference/env-vars).
 
@@ -165,10 +165,11 @@ Rotating file log handlers. All paths are relative to the phlix-server root.
 
 | Handler | Path key | Level | Purpose |
 |---------|----------|-------|---------|
-| `file` | `path` | `debug` | General application log — **all** channels, every level (`.logs/app.log`) |
+| `file` | `path` | `info` | General application log — **all** channels, INFO and above (`.logs/app.log`) |
 | `error` | `path` | `error` | Error aggregation — **all** channels, error-and-above (`.logs/error.log`) |
 | `events` | `path` | `debug` | PSR-14 event dispatch trace — **only** the `EVENTS` channel, and **only** when `PHLIX_DEBUG_EVENTS` is truthy (`.logs/events.log`) |
 | `plugins` | `path` | `debug` | Plugin lifecycle events (install / enable / disable / uninstall) — **only** the `PLUGINS` channel (`.logs/plugins.log`) |
+| `stdout` | `path` (`php://stdout`) | `info` | Container/journal sink — **all** channels, INFO and above, to `php://stdout`, and **only** when `PHLIX_LOG_STDOUT` is truthy (adds a sink; the file handlers keep working) |
 
 Each handler may declare two optional gates that decide whether it attaches to a
 given per-channel logger: `channels` (a list of channel names it serves; absent
@@ -182,10 +183,11 @@ lost.
 
 ```php
 'file' => [
-    'type'       => 'rotating_file',
-    'path'       => __DIR__ . '/../.logs/app.log',
-    'max_files'  => 30,      // Keep 30 rotated files
-    'level'      => 'debug',
+    'type'             => 'size_rotating',
+    'path'             => __DIR__ . '/../.logs/app.log',
+    'max_files'        => 14,        // Keep 14 rotated shards
+    'max_file_size_mb' => 16,        // 16 MB each → 240 MB worst-case on-disk bound
+    'level'            => 'info',    // deliberate production floor (S130); raise to 'debug' only when needed
 ],
 ```
 

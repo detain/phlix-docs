@@ -1,13 +1,13 @@
 ---
-title: Plugin manifest (plugin.json) — A.3 reference
-description: Every field of a plugin plugin.json and how the loader, admin UI, and signature verifier read them
+title: Plugin manifest (plugin.json)
+description: Every field of a plugin's plugin.json and how the loader, admin UI, and signature verifier read them
 ---
 
-# Plugin manifest (`plugin.json`) — A.3 reference
+# Plugin manifest (`plugin.json`)
 
 Every Phlix plugin ships a `plugin.json` at the root of its package.
-This file is the source of truth for the loader (A.4), the admin UI
-(A.5), and the signature verifier (A.7+). A.3 defines:
+This file is the source of truth for the plugin loader, the admin UI,
+and the signature verifier. It defines:
 
 - **The schema** —
   [`schemas/manifest.schema.json` in `detain/phlix-shared`](https://github.com/detain/phlix-shared/blob/master/schemas/manifest.schema.json)
@@ -21,11 +21,18 @@ This file is the source of truth for the loader (A.4), the admin UI
   (`Phlix\Plugins\Manifest\ManifestSchema`) stays in `phlix-server` and
   emits `Phlix\Shared\Plugin\ManifestValidationError` instances. The
   legacy `Phlix\Plugins\Manifest` and `Phlix\Plugins\ManifestValidationError`
-  FQCNs remain available as deprecated aliases through 0.11.x.
+  FQCNs still resolve on current `phlix-server` releases as deprecated
+  compatibility aliases (deprecated since server 0.11.0 — `Manifest` via
+  a thin wrapper class, `ManifestValidationError` via the autoloaded
+  `Phlix\Plugins\AliasCompatShim`). The removal once announced for a
+  `0.12.0` release never shipped — the server version line went from 0.11
+  straight to 1.0 — so no removal release is currently committed; new
+  code should use the `Phlix\Shared\Plugin\…` FQCNs directly.
 
-> **Scope reminder.** A.3 ships the spec and the parser only. The
-> loader, sandbox, signature verification, and event-alias→FQCN
-> resolution all live in **A.4**.
+> **Scope reminder.** This page covers the manifest spec and the parser
+> only. The loader, sandbox, signature verification, and
+> event-alias→FQCN resolution are documented in the
+> [plugin developer guide](developer-guide.md).
 
 ## Canonical example
 
@@ -90,7 +97,7 @@ An array of **manifest aliases**. Each alias is a dotted string of the
 form `phlix.<area>.<verb>(.<sub>)*` (regex
 `^phlix\.[a-z]+(?:\.[a-z_]+)+$`; segments after `<area>` may contain
 underscores, e.g. `phlix.user.logged_in`). The canonical alias list lives in
-[`docs/dev/event-reference.md`](../dev/event-reference.md). The A.4
+[`docs/dev/event-reference.md`](../dev/event-reference.md). The plugin
 loader resolves these aliases to event FQCNs at install time.
 
 #### `settings`

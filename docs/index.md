@@ -64,7 +64,14 @@ server), `phlix-hub` (the optional hub and relay service), the `phlix-ui` web
 portal, and the shared contract packages (`phlix-shared`, `@phlix/contracts`).
 The estate moves continuously, so the docs carry their own currency markers:
 feature pages open with a **Since:** stamp, and every page shows a
-**Last updated** date drawn from the source file's git history. If a page's
+**Last updated** date drawn from the source file's git history. A **Since:**
+stamp always names the project whose version line it belongs to — e.g.
+**Since:** `phlix-ui 0.18.0` or **Since:** `phlix-shared 0.59.0` — never a bare
+version number, because the components (`phlix-server`, `phlix-hub`, `phlix-ui`,
+`phlix-shared`, `@phlix/contracts`) release on independent version lines and a
+bare `0.18.0` would not say which one the feature shipped in. These user-facing
+feature pages are written against a `phlix-ui` (web portal) release unless the
+stamp names another component. If a page's
 stamp predates a feature you're looking for in the project changelogs
 ([phlix-server](https://github.com/detain/phlix-server),
 [phlix-hub](https://github.com/detain/phlix-hub)), trust the changelog and

@@ -5,7 +5,7 @@ description: Connect your Phlix Server to a Phlix Hub for remote access and mult
 
 # Hub Claim Guide
 
-**Since:** 0.18.0
+**Since:** phlix-ui 0.18.0
 
 ## TL;DR
 

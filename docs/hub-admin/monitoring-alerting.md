@@ -2,12 +2,16 @@
 
 ## TL;DR
 
-Phlix Hub exposes a single liveness endpoint, `GET /health`, that returns a small static JSON payload (status, service, version, phlixShared, timestamp). It does **not** ship a Prometheus `/metrics` endpoint. Monitor the Hub by polling `/health` from an external uptime monitor, tailing the systemd journal (`journalctl -u phlix-hub`), querying the Hub's MySQL/MariaDB tables, and reading fleet/relay/request/user counts from the admin dashboard summary (`GET /api/v1/admin/dashboard/summary`). Keep an audit trail of logins, server claims, suspensions, and deletions, and ship structured logs to Loki or your ELK stack.
+Phlix Hub exposes a liveness endpoint, `GET /health`, that returns a small static JSON payload (status, service, version, phlixShared, timestamp), and a **shipped admin metrics API** under `GET /api/v1/admin/metrics/*` that serves traffic, latency, live-connection, and per-route rollups as JSON. It does **not** ship a Prometheus `/metrics` scrape endpoint — there is nothing for a Prometheus server to scrape directly. Monitor the Hub by polling `/health` from an external uptime monitor, tailing the systemd journal (`journalctl -u phlix-hub`), reading request/latency/connection metrics from the admin metrics API, reading fleet/relay/request/user counts from the admin dashboard summary (`GET /api/v1/admin/dashboard/summary`), and querying the Hub's MySQL/MariaDB tables for what those APIs do not expose (audit-trail detail, server-registry state, relay observability counters). Ship structured logs to Loki or your ELK stack.
 
 ```bash
 # Verify hub is healthy (static liveness JSON, no DB query)
 curl https://hub.example.com/health
 # {"status":"ok","service":"phlix-hub","version":"x.y.z","phlixShared":"x.y.z","timestamp":1700000000}
+
+# Read current traffic/latency/connection metrics (requires an admin JWT)
+curl -H "Authorization: Bearer $ADMIN_JWT" \
+  "https://hub.example.com/api/v1/admin/metrics/snapshot?window=60"
 
 # Read fleet/relay/request/user counts (requires an admin JWT)
 curl -H "Authorization: Bearer $ADMIN_JWT" \
@@ -18,7 +22,7 @@ curl -H "Authorization: Bearer $ADMIN_JWT" \
 
 ## What You Can Monitor
 
-The Hub does **not** expose a Prometheus `/metrics` endpoint and has no Prometheus instrumentation. There are four practical signals you can monitor today:
+The Hub does **not** expose a Prometheus `/metrics` endpoint and has no Prometheus instrumentation. There are five practical signals you can monitor today:
 
 ### 1. `/health` liveness probe
 
@@ -40,18 +44,21 @@ Ship these logs to Loki or ELK for retention and alerting (see [Log Aggregation]
 
 ### 3. MySQL/MariaDB queries
 
-The Hub stores all persistent state (users, server registry, grants, relay session records, audit logs) in MySQL/MariaDB. Query the Hub database directly for ad-hoc operational checks, for example:
+The Hub stores all persistent state (users, server registry, grants, relay session records, audit logs, metrics rollups) in MySQL/MariaDB. The admin metrics API (section 5) and the dashboard summary (section 4) already expose traffic, latency, route, connection, and fleet counts, so reach for direct SQL for what those APIs do **not** return: audit-trail detail, server-registry state, and the relay-observability counters that live in `metrics_rollup` (the API's four endpoints cover HTTP traffic/latency, routes, and live connections — not the relay-proxy columns). Query the Hub database directly for ad-hoc operational checks, for example:
 
 ```sql
 -- Enrolled servers and how recently each checked in
-SELECT id, name, last_seen_at FROM servers ORDER BY last_seen_at DESC;
+SELECT id, server_name, status, last_seen_at FROM servers ORDER BY last_seen_at DESC;
 
--- Recent failed logins (brute-force signal)
-SELECT ip, COUNT(*) AS failures
+-- Recent failed logins (brute-force signal). Password failures land as
+-- event='login' rows with success=0 and a reason tag; they carry the
+-- attempted user_id/device_id, not a client IP (ip_address is null on
+-- this path — check the `reason`/`context_json` columns for detail).
+SELECT user_id, device_id, COUNT(*) AS failures
 FROM audit_logs
-WHERE action = 'user.login' AND success = 0
+WHERE event = 'login' AND success = 0
   AND created_at > NOW() - INTERVAL 5 MINUTE
-GROUP BY ip ORDER BY failures DESC;
+GROUP BY user_id, device_id ORDER BY failures DESC;
 ```
 
 (Adjust column/table names to your schema; inspect with `SHOW TABLES;` / `DESCRIBE <table>;`.)
@@ -66,14 +73,50 @@ The admin console aggregates fleet, relay, request, and user counts. Read them p
 Both require an authenticated admin JWT (`[AuthMiddleware, AdminMiddleware]`) and back the `/app/admin/dashboard` page. Poll the summary endpoint on an interval and alert on threshold crossings (for example, online server count dropping) from your own tooling.
 
 ::: tip In-process relay state
-Relay tunnel/session state lives in the in-process Workerman managers (`RelaySessionManager`, `TunnelManager`) on each hub instance, so the relay-session count returned by the dashboard summary reflects the instance that answered the request. With multiple hub instances behind a load balancer, query each instance to see the full picture.
+Relay tunnel/session state lives in the in-process Workerman managers (`RelaySessionManager`, `TunnelManager`) on each hub instance, so the relay-session count returned by the dashboard summary reflects the instance that answered the request. With multiple hub instances behind a load balancer, query each instance to see the full picture. (The admin metrics API in section 5 is not affected by this caveat: its connection and traffic reads come from the shared MySQL rollups, not from the answering process's memory.)
 :::
+
+### 5. Admin metrics API
+
+The Hub ships a built-in metrics collector that accumulates HTTP traffic, latency, per-route, and per-connection counters in-process and flushes them into the MySQL rollup tables (`metrics_rollup`, `metrics_route_rollup`, `metrics_connections`; see `migrations/033_metrics_schema.sql`). Four read-only JSON endpoints expose that data, all under `/api/v1/admin/metrics` and all gated by `[AuthMiddleware, AdminMiddleware]` (admin JWT), returning `{"success":true,"data":...}`:
+
+| Endpoint | Query parameters (defaults) | `data` |
+|---|---|---|
+| `GET /api/v1/admin/metrics/snapshot` | `window` — seconds to look back (60) | Object: `requests_per_sec`, `error_rate` (errors ÷ requests over the window), `bytes_in_per_sec`, `bytes_out_per_sec`, `active_connections` (connections seen within the TTL window), `p50_ms`, `p95_ms`, `p99_ms` |
+| `GET /api/v1/admin/metrics/history` | `minutes` (60), `resolution` — bucket width in seconds (60) | Array, oldest bucket first: `bucket`, `bytes_in`, `bytes_out`, `requests`, `errors`, `p50_ms`, `p95_ms` |
+| `GET /api/v1/admin/metrics/connections` | `ttl` — seconds since last byte to count as live (15) | Array, highest `bytes_out_rate` first: `connection_id`, `kind` (`http` \| `websocket` \| `stream`), `user_id`, `remote_ip`, `session_id`, `media_item_id`, `bytes_in`, `bytes_out`, `bytes_in_rate`, `bytes_out_rate`, `opened_at`, `last_seen_at` |
+| `GET /api/v1/admin/metrics/routes` | `minutes` (15), `limit` (20) | Array, busiest first: `method`, `route`, `request_count`, `error_count`, `avg_ms`, `max_ms` |
+
+```bash
+# Current traffic + latency over the last 60 s (requires an admin JWT)
+curl -s -H "Authorization: Bearer $ADMIN_JWT" \
+  "https://hub.example.com/api/v1/admin/metrics/snapshot?window=60"
+
+# 6 hours of 1-minute buckets for a bandwidth graph
+curl -s -H "Authorization: Bearer $ADMIN_JWT" \
+  "https://hub.example.com/api/v1/admin/metrics/history?minutes=360&resolution=60"
+
+# Top routes by traffic in the last 15 minutes
+curl -s -H "Authorization: Bearer $ADMIN_JWT" \
+  "https://hub.example.com/api/v1/admin/metrics/routes?minutes=15&limit=20"
+```
+
+Because every hub process that arms a flush timer (HTTP workers, the relay worker, and the client-relay workers) flushes additively into the same shared rollup rows — keyed by the fixed `worker_id` label `hub-relay` — a single read of these endpoints covers all processes flushing to that database. That makes the metrics API the right source for fleet-wide traffic dashboards, while the dashboard summary's relay-session count stays per-instance (see the tip above).
+
+Caveats that matter when building panels and alerts on these:
+
+- **Not Prometheus scrape output.** These are authenticated admin JSON endpoints; a Prometheus server cannot scrape them directly. Poll them from your own exporter/alert tooling (see [Dashboards & Alerting](#dashboards-alerting)).
+- **Percentiles are coarse upper-bound estimates.** Latencies are kept as a fixed histogram (buckets `≤10/50/100/250/500/1000/2500/5000 ms` plus `>5000`), and a reported percentile is the upper bound of the bucket containing it (the overflow bucket reports 5000 as a floor). Good enough for admin traffic graphs — not SLA-grade.
+- **Retention and route cardinality.** Rollup rows are pruned after `server.metrics.retention_days` (live setting, clamped; env default `PHLIX_HUB_METRICS_RETENTION_DAYS=7`), so history queries reach back at most that far. Route rows are capped at `PHLIX_HUB_METRICS_ROUTE_CAP=200` distinct routes per bucket; anything beyond folds into a single `__other__` route.
+- **The enabled toggle is a boot-time read.** `server.metrics.enabled` resolves per worker at first use (a live flip mid-flight would orphan in-RAM counters), so after changing it, apply it to running workers with the graceful restart endpoint (`POST /api/v1/admin/restart`) or a service restart. While disabled, the collector no-ops and the endpoints return zeros/empty arrays rather than errors — check `/health` and send a request before trusting an empty panel.
+
+Tunables (`config/metrics.php`, all env-overridable): `PHLIX_HUB_METRICS_ENABLED` (true), `PHLIX_HUB_METRICS_FLUSH_INTERVAL` (5 s), `PHLIX_HUB_METRICS_BUCKET_SECONDS` (10 s), `PHLIX_HUB_METRICS_RETENTION_DAYS` (7), `PHLIX_HUB_METRICS_CONNECTION_TTL` (15 s), `PHLIX_HUB_METRICS_ROUTE_CAP` (200).
 
 ---
 
 ## Dashboards & Alerting
 
-The Hub ships no Grafana dashboards and no Prometheus metrics, so there are no PromQL panels or `phlix_hub_*` alert rules to import. Build dashboards and alerts on the real signals instead: the admin dashboard summary endpoint, the Hub's MySQL/MariaDB tables, the structured logs, and host-level metrics from a generic exporter such as `node_exporter`.
+The Hub ships no Grafana dashboards and no Prometheus `/metrics` scrape endpoint, so there are no PromQL panels or `phlix_hub_*` alert rules to import. Build dashboards and alerts on the real signals instead: the admin metrics API (`/api/v1/admin/metrics/*`, section 5), the admin dashboard summary endpoint, the Hub's MySQL/MariaDB tables, the structured logs, and host-level metrics from a generic exporter such as `node_exporter`.
 
 ### Fleet & relay status
 
@@ -86,17 +129,36 @@ curl -s -H "Authorization: Bearer $ADMIN_JWT" \
 # -> servers (total/online/offline), active relay sessions, pending requests, user count
 ```
 
-Because relay session state is held in-process per hub instance (`RelaySessionManager`/`TunnelManager`), poll each instance to total relay sessions across a multi-instance deployment.
+Because relay session state is held in-process per hub instance (`RelaySessionManager`/`TunnelManager`), poll each instance to total relay sessions across a multi-instance deployment. For fleet-wide traffic and live-connection counts this is not needed — the admin metrics API reads from the shared MySQL rollups, so one response covers every hub process flushing to that database.
+
+### Traffic & latency
+
+For request rates, error rates, bandwidth, latency, top routes, and live connections, poll the admin metrics API endpoints from section 5 on an interval:
+
+```bash
+# Instantaneous traffic/latency snapshot for alerting
+curl -s -H "Authorization: Bearer $ADMIN_JWT" \
+  "https://hub.example.com/api/v1/admin/metrics/snapshot?window=60" | jq .data
+# -> requests_per_sec, error_rate, bytes_in_per_sec, bytes_out_per_sec,
+#    active_connections, p50_ms, p95_ms, p99_ms
+
+# Time-series history for graphing (1-minute buckets, last hour)
+curl -s -H "Authorization: Bearer $ADMIN_JWT" \
+  "https://hub.example.com/api/v1/admin/metrics/history?minutes=60&resolution=60" | jq .data
+```
 
 ### Suggested alert conditions
 
-You can express these conditions in any scheduler/alerting tool by querying the database or the summary endpoint; the Hub does not evaluate them for you.
+You can express these conditions in any scheduler/alerting tool by querying the metrics API, the database, or the summary endpoint; the Hub does not evaluate them for you.
 
 | Condition | Source signal | Threshold idea |
 |---|---|---|
 | Servers offline | `summary` online vs. total, or `last_seen_at` age in the `servers` table | > 20% offline for 10 min |
-| Relay sessions high | `summary` active relay sessions (per instance) | Approaching your configured relay cap |
-| Brute-force attempts | failed-login rows in `audit_logs` grouped by IP | > 10 failures from one IP in 5 min |
+| Relay sessions high | `summary` active relay sessions (per instance), or `metrics/connections` row count (fleet-wide, TTL window) | Approaching your configured relay cap |
+| Error rate high | `metrics/snapshot` `error_rate` over a polling window | e.g. > 5% errors for 5 min |
+| Latency regressed | `metrics/snapshot` `p95_ms`, or a `history` bucket spike | e.g. p95 > 1000 ms for 10 min |
+| Traffic anomaly | `metrics/snapshot` `requests_per_sec` / `bytes_out_per_sec` vs. your baseline | Order-of-magnitude swings |
+| Brute-force attempts | failed-login rows in `audit_logs` (`event='login' AND success=0`) grouped by `user_id`/`device_id` | > 10 failures per account/device in 5 min |
 | Disk space low | host `node_exporter` (filesystem free), not the Hub itself | < 20% free on `/` |
 | Hub process down | `/health` not returning HTTP 200 | Any failed probe (see [Uptime Monitoring](#uptime-monitoring)) |
 
@@ -144,18 +206,21 @@ All hub logs are JSON-lines (one JSON object per line) to each service type:
 
 ```json
 {"level":"info","service":"hub","ts":"2026-01-15T10:30:00Z","msg":"Server claimed","server_id":"srv_abc123","owner_id":"usr_xyz"}
-{"level":"warn","service":"hub","ts":"2026-01-15T10:31:00Z","msg":"Auth failure","reason":"invalid_password","ip":"1.2.3.4","user_id":"usr_xyz"}
+{"level":"warn","service":"hub","ts":"2026-01-15T10:31:00Z","msg":"Auth failure","reason":"bad_password","ip":"1.2.3.4","user_id":"usr_xyz"}
 ```
 
 ### Two Log Streams
 
-**1. Hub audit log** — high-value admin and security events:
-- `user.login` — user_id, ip, user_agent, success/failure
-- `user.logout` — user_id, session_id
-- `server.claim` — server_id, owner_id, claim_code
-- `server.suspend` — server_id, reason, admin_id
-- `user.delete` — user_id, deleted_by
-- `admin.config_change` — changed_by, config_key, old_value, new_value
+**1. Hub audit log** — high-value admin and security events, persisted in the `audit_logs` table (columns: `event`, `user_id`, `session_id`, `device_id`, `resource`, `action`, `success`, `reason`, `ip_address`, `context_json`, `created_at`). The `event` values written today include:
+- `login` — user_id, device_id, success (0 = failed password; a `reason` tag like `bad_password` accompanies failures — note the client `ip_address` is not populated on the password-login path)
+- `logout` — user_id, session_id
+- `auth_failure` — reason tag, context_json
+- `permission_denied` — user_id, resource, action
+- `signup` — user_id, username/email in context
+- `server_claim` — user_id, server_id, claim-code fingerprint in context
+- `admin_action` — admin user_id plus dot-style `action` (e.g. `request.approve`) and `resource`
+- `hub_connect` / `hub_disconnect` — federation peer_id/peer_url/success
+- `admin_delegation` / `library_share_cross_hub` — cross-hub administration and sharing
 
 **2. Access log** — every API request:
 ```json
@@ -299,9 +364,9 @@ openssl s_client -connect hub.example.com:443 \
 
 **Symptom:** Prometheus scrape of the Hub fails; Grafana panels show "No data"; `curl .../metrics` returns 404.
 
-**Cause:** The Hub has no Prometheus instrumentation and no `/metrics` endpoint — only the static `/health` liveness route.
+**Cause:** The Hub has no Prometheus instrumentation and no `/metrics` endpoint — only the static `/health` liveness route. The admin metrics API (`/api/v1/admin/metrics/*`) is an authenticated JSON read surface, not a scrape target.
 
-**Fix:** Don't scrape the Hub for metrics. Drive dashboards and alerts off the real signals instead: the admin dashboard summary (`/api/v1/admin/dashboard/summary`), MySQL/MariaDB queries, structured logs, and host-level `node_exporter`. See [Dashboards & Alerting](#dashboards-alerting).
+**Fix:** Don't scrape the Hub for metrics. Drive dashboards and alerts off the real signals instead: the admin metrics API (snapshot/history/connections/routes), the admin dashboard summary (`/api/v1/admin/dashboard/summary`), MySQL/MariaDB queries for what the APIs lack, structured logs, and host-level `node_exporter`. If you want the numbers inside Prometheus, poll the metrics API from a textfile/JSON exporter of your own. See [Admin metrics API](#5-admin-metrics-api) and [Dashboards & Alerting](#dashboards-alerting).
 
 ### Health Check Treated as a Health Verdict (false confidence)
 
@@ -317,7 +382,23 @@ openssl s_client -connect hub.example.com:443 \
 
 **Cause:** `/api/v1/admin/dashboard/summary` is gated by `[AuthMiddleware, AdminMiddleware]`; an anonymous or non-admin request is rejected.
 
-**Fix:** Authenticate the poller with an admin JWT (`Authorization: Bearer <token>`) belonging to an admin account; confirm the token has not expired.
+**Fix:** Authenticate the poller with an admin JWT (`Authorization: Bearer <token>`) belonging to an admin account; confirm the token has not expired. This applies equally to the `/api/v1/admin/metrics/*` endpoints — they sit behind the same `[AuthMiddleware, AdminMiddleware]` pair as the dashboard summary.
+
+### Metrics API Returns Zeros / Empty Arrays (collector disabled or data pruned)
+
+**Symptom:** `snapshot` reports all-zero rates and empty histograms, or `history`/`connections` return empty arrays even though `/health` is green and traffic is flowing.
+
+**Cause:** Three common culprits: (1) `server.metrics.enabled` is off (or was off since boot — the flag is read once per worker at startup, so toggling it does not retro-apply to workers that are already running); (2) the hub was restarted / the database pruned and the retention window (`server.metrics.retention_days`) has already aged out the older buckets you are querying; (3) `connections` only reports rows seen within its TTL (default 15 s), so an idle hub legitimately returns an empty list.
+
+**Fix:** Check the setting and then apply it to live workers with `POST /api/v1/admin/restart` (or a service restart). Confirm the collector is flushing by checking `metrics_rollup` has recent buckets (`SELECT MAX(bucket_started_at) FROM metrics_rollup;`). Verify panel time ranges are inside the retention window.
+
+### Percentile Graphs Look Clamped (histogram upper bounds)
+
+**Symptom:** `p50_ms`/`p95_ms`/`p99_ms` jump between fixed values (10, 50, …, 5000) and large requests all report the same number.
+
+**Cause:** The metrics API stores latencies as a fixed histogram, and percentiles are reported as the **upper bound** of the bucket containing them (the `>5000` overflow bucket reports 5000 as a floor). These are coarse estimates, not exact measurements.
+
+**Fix:** Treat the values as bucket bounds for trend/graphing, not SLA numbers. For exact per-request latency, sample the access log (`duration_ms`) or query `metrics_rollup` directly.
 
 ### Relay Session Count Looks Wrong Across Instances (per-instance state)
 

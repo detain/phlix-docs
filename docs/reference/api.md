@@ -720,10 +720,9 @@ Set the current user's **thumbs** value for the item.
   **separate axis** from `favorite` (boolean) and `rating` (1-10).
 
 **Response 200:** `{ "message": "Love level saved" }`
-**Response 400:** two distinct bodies — a missing/non-integer `level` returns
-`{"error": "level must be an integer between -2 and 2"}`; an integer outside
-`-2..2` passes that guard and is rejected by the repository with
-`{"error": "like_level must be between -2 and 2 (inclusive), got 3"}`
+**Response 400:** a missing, non-integer, or out-of-range `level` all return the
+same body `{"error": "Level must be an integer between -2 and 2"}` — the
+repository's developer-register prose is translated at the controller boundary.
 **Response 401:** unauthenticated
 **Response 404:** media item not found
 
@@ -973,8 +972,9 @@ the multi-variant ABR HLS ladder (played via hls.js, or native HLS on
 Safari/iOS) **and** a real MPEG-DASH manifest from the same shared `.m4s`
 segments (updates.md #57 / S56-S60). `dash_url` — removed in S11 and **restored
 in S59** — is the job's `manifest.mpd` URL and is **populated for every job** on
-an untouched install, because `fmp4` is the shipped default since S60 (see
-`transcoding.segment_format` in [config files](./config-files.md#dash-streaming)).
+an untouched install, because `fmp4` is the shipped default since S60 (the key
+is `transcoding.segment_format`, defaulted in `config/transcoding.php` in the
+phlix-server repo).
 It is `null` only for `mpegts` jobs — the deliberate rollback path (`PUT
 /api/v1/admin/settings {"transcoding.segment_format":"mpegts"}`) — and for jobs
 created before the S60 flip; neither publishes a manifest. Clients that branch
@@ -1102,7 +1102,7 @@ Top Users watch time and the [Most Watched](#get-api-v1-media-most-watched) rail
 }
 ```
 
-**Response 400:** `{"error": "Missing required field: media_item_id"}`
+**Response 400:** `{"error": "Media item ID is required"}`
 **Response 403:** `{"error": "Forbidden"}` — the session belongs to another user
 **Response 404:** `{"error": "Session not found"}`
 
@@ -1620,7 +1620,7 @@ A `{"error": {"code": ..., "message": ...}}` nesting is **not** the wire shape a
 > **Legacy half-envelope (`Response::errorPlain()` on the server; bare
 > `json(['error' => …])` chains on either host).** Surfaces that predate the
 > registry answer `{ "error": <message> }` with **no `code` key** — optionally
-> plus additive top-level keys. Examples appear throughout this reference: `{"error": "Missing required field: media_item_id"}` (400), `{"error": "level must be an integer between -2 and 2"}` (400 on `PUT /api/v1/media/{id}/like`), and `{"error":"That email address is already in use","field_errors":{"email":"..."}}` (400, admin user create). Branch on the HTTP status first and treat `code` as present only when it is actually there.
+> plus additive top-level keys. Examples appear throughout this reference: `{"error": "Media item ID is required"}` (400 on `POST /api/v1/sessions/{id}/complete`), `{"error": "Level must be an integer between -2 and 2"}` (400 on `PUT /api/v1/media/{id}/like`), and `{"error":"That email address is already in use","field_errors":{"email":"..."}}` (400, admin user create). Branch on the HTTP status first and treat `code` as present only when it is actually there.
 
 ---
 

@@ -294,4 +294,55 @@ describe('VitePress Configuration', () => {
     expect(existsSync(join(__dirname, '../docs/public/favicon.png'))).toBe(true)
     expect(existsSync(join(__dirname, '../docs/public/apple-touch-icon.png'))).toBe(true)
   })
+
+  // Sidebar census (phlix-docs-054). This is the ONE authority on which sidebar
+  // keys must exist, asserted against the RESOLVED config object. The per-
+  // section pins above text-grep config.ts, and a text-grep is false-green
+  // prone by the same reasoning the srcExclude note in config.import.test.ts
+  // records: a key deleted from the sidebar object but surviving as a string
+  // anywhere in the file (a comment, a nav row, a leaf link) keeps those greps
+  // green. Before this census nothing pinned the full key set at all — the
+  // '/first-run', '/adding-people', '/player/' and '/glossary' trees were
+  // deletable without reddening CI.
+  //
+  // Roster measured from Object.keys(themeConfig.sidebar) of the live import at
+  // tip 9e7b7ac (2026-12-01): 26 keys, including the post-fix set the sidebar
+  // steps landed (the section-landing bare keys and the Getting Started pair).
+  // Compared as a SET (both sides sorted): VitePress picks each page's tree by
+  // longest-prefix match, so the authoring order of the keys in config.ts
+  // carries no meaning — the membership is the contract. Adding, renaming or
+  // deleting a sidebar key therefore must update this list deliberately; that
+  // forced deliberation is the entire point of freezing it.
+  it('resolved sidebar keys deep-equal the frozen roster', async () => {
+    const configModule = (await import('../docs/.vitepress/config.ts')) as any
+    const sidebarKeys: string[] = Object.keys(configModule.default.themeConfig.sidebar)
+    expect(sidebarKeys.sort()).toEqual([
+      '/adding-people',
+      '/admin/',
+      '/advanced/',
+      '/clients/',
+      '/dev',
+      '/dev/',
+      '/developers',
+      '/developers/',
+      '/faq',
+      '/first-run',
+      '/glossary',
+      '/hub',
+      '/hub-admin',
+      '/hub-admin/',
+      '/hub/',
+      '/install/',
+      '/integrations/',
+      '/libraries',
+      '/libraries/',
+      '/player/',
+      '/plugins/',
+      '/privacy-security',
+      '/reference',
+      '/reference/',
+      '/security/',
+      '/troubleshooting',
+    ])
+  })
 })

@@ -138,18 +138,11 @@ describe('Config Module Loading', () => {
     }
   })
 
-  it('should have valid sidebar sections', async () => {
-    const configModule = (await import('../docs/.vitepress/config.ts')) as any
-    const sidebar = configModule.default.themeConfig.sidebar
-
-    // Verify sidebar has expected section keys
-    expect(sidebar).toHaveProperty('/install/')
-    expect(sidebar).toHaveProperty('/libraries/')
-    expect(sidebar).toHaveProperty('/clients/')
-    expect(sidebar).toHaveProperty('/advanced/')
-    expect(sidebar).toHaveProperty('/reference/')
-    expect(sidebar).toHaveProperty('/dev/')
-  })
+  // The sidebar-key existence check used to live here as six toHaveProperty
+  // lines covering a quarter of the trees. Deduped (S-docs-39 / phlix-docs-054):
+  // the frozen 26-key roster census at the end of config.test.ts is now the one
+  // authority on sidebar membership, asserted against this same resolved
+  // export — a partial hand-list here could only ever lag it.
 
   it('should have valid footer copyright', async () => {
     const configModule = (await import('../docs/.vitepress/config.ts')) as any

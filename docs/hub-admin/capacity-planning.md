@@ -109,8 +109,8 @@ client mount and the browser HTTP-over-relay proxy):
 | Mechanism | Storage | Default | Enforced |
 | --- | --- | --- | --- |
 | Sustained rate **throttle** | `relay_user_settings.throttle_bps` (migration `043`) | **3 Mbps** per user; fixed levels Unlimited / 1 / 3 / 5 / 10 / 20 / 50 Mbps | Token bucket per connection/channel; `0` = Unlimited bypasses pacing entirely. One throttled viewer never slows other users multiplexed on the same tunnel. |
-| Monthly byte **quota** | `relay_user_quotas.quota_bytes_in/_out` (migrations `035`/`038`) | 0 = unlimited | Over cap → 503 `quota.exceeded` at proxy admission. Resets per calendar-month period row. |
-| Concurrent-stream cap | `relay_user_quotas.max_concurrent_streams` | 0 = unlimited | **Per HTTP worker** — effective soft-global is `cap × HUB_WORKERS`. Over cap → 503 `stream.limit`. |
+| Monthly byte **quota** | `relay_user_quotas.quota_bytes_in/_out` (migrations `035`/`038`) | 0 = unlimited | Over cap → 429 `quota.exceeded` at proxy admission, with a `Retry-After`/`retry_at` recovery epoch at the monthly period roll. Resets per calendar-month period row. |
+| Concurrent-stream cap | `relay_user_quotas.max_concurrent_streams` | 0 = unlimited | **Per HTTP worker** — effective soft-global is `cap × HUB_WORKERS`. Over cap → 429 `stream.limit` (no `Retry-After` — the next free slot is not derivable). |
 
 API: `GET /api/v1/me/bandwidth` (own usage), `GET /api/v1/admin/users/{id}/bandwidth`,
 `PUT /api/v1/admin/users/{id}/quota`, `PUT /api/v1/admin/users/{id}/throttle`. Full semantics in

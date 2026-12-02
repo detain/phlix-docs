@@ -15,6 +15,14 @@ The Hub is not required to run Phlix — your media server works fully on the
 local network on its own. The Hub only adds remote-access and sharing
 convenience.
 
+## Getting a Hub
+
+The easiest way to get one is the hosted Hub: create an account at
+**https://hub.phlix.app**, then [claim your server](claim-server.md) to it. If
+you would rather run the Hub yourself — for full control over where your
+account data lives — see [Self-host the Hub](self-host-the-hub.md); everything
+in these docs works the same against your own hub URL.
+
 ## What the Hub Provides
 
 - **Remote access** to your server via the Hub relay, so clients can connect

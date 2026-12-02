@@ -408,6 +408,11 @@ export default defineConfig({
         {
           text: 'Hub',
           items: [
+            // The account decision point (phlix-docs-015): readers land in this
+            // tree to wire up the Hub, so the "where do I get one" answer sits
+            // at the top as an external link to the hosted instance — the same
+            // URL what-is-the-hub.md and claim-server.md name.
+            { text: 'Sign up for the hosted Hub', link: 'https://hub.phlix.app' },
             { text: 'What is the Hub', link: '/hub/what-is-the-hub' },
             { text: 'Claim Server', link: '/hub/claim-server' },
             { text: 'Server Detail', link: '/hub/server-detail' },

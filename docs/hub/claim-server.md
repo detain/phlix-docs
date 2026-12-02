@@ -38,9 +38,10 @@ Record the code and switch to your Hub dashboard. Complete the Hub dashboard ste
 
 ### 3 — Hub Dashboard: Claim the Server
 
-Open the Hub web portal at `https://hub.phlix.example.com` (replace with your Hub's
-actual URL). The Hub opens on **My Servers** (`/app/servers`) — claiming happens
-right here.
+Open the Hub web portal at `https://hub.phlix.app` (replace with your Hub's
+actual URL if you self-host). If you do not have a Hub account yet, create one
+there first — see [What Is the Hub?](./what-is-the-hub.md). The Hub opens on
+**My Servers** (`/app/servers`) — claiming happens right here.
 
 Enter the claim code from step 2 into the **Claim Code** field and click **Claim**.
 (The legacy `/claim-server` page still works, but `/app/servers` is the current
@@ -66,20 +67,22 @@ requests a claim code from the Hub, prints it for you to enter on the Hub
 dashboard, and polls automatically until the claim completes:
 
 ```bash
-php scripts/pair-with-hub.php https://hub.phlix.example.com "Living Room Server"
+php scripts/pair-with-hub.php https://hub.phlix.app "Living Room Server"
 ```
 
 - First argument — your Hub's base URL
 - Second argument — a friendly server name shown in the Hub dashboard
 
 The script initiates pairing, prints a claim code, and polls the Hub until you
-enter that code at `https://hub.phlix.example.com/claim-server`. On success it
-prints the server ID, stores the enrollment, and starts the heartbeat loop:
+enter that code at `https://hub.phlix.app/claim-server` (the `/claim-server`
+page the script itself prints; the dashboard entry point is `/app/servers`).
+On success it prints the server ID, stores the enrollment, and starts the
+heartbeat loop:
 
 ```text
 Pairing initiated.
 Claim code: W7QK-4ZRB
-Enter this code at https://hub.phlix.example.com/claim-server
+Enter this code at https://hub.phlix.app/claim-server
 Claimed! Server ID: <uuid>
 Pairing complete. Server is now connected to the hub.
 ```
@@ -125,5 +128,5 @@ inaccessible to Hub users immediately.
 ## Next Steps
 
 - [Hub remote access](./remote-access.md) — Access your server from outside your home network using the Hub relay
-- [Hub administration](https://hub.phlix.example.com/app/admin/dashboard) — Manage users, logs, and settings from the Hub admin console (admins only)
+- [Hub administration](https://hub.phlix.app/app/admin/dashboard) — Manage users, logs, and settings from the Hub admin console (admins only; on a self-hosted hub, the same `/app/admin/dashboard` path on your hub URL)
 - [Libraries overview](../libraries/overview.md) — Add or manage media libraries after your server is connected

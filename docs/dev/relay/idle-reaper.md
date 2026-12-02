@@ -78,7 +78,7 @@ $reapedCount = $reaper->tick();
 > **Note:** Tunnels are collected first to avoid concurrent modification during iteration when `closeTunnel()` modifies the tunnel collection.
 
 ```php
-// Manual trigger (e.g., from a test)
+// Manual trigger (e.g. from a test)
 $reaper = new IdleReaper($manager, $logger, 60, 90);
 $reaper->tick();
 ```
@@ -86,8 +86,8 @@ $reaper->tick();
 ### Getters
 
 ```php
-$reaper->getIntervalSeconds();         // e.g., 60
-$reaper->getStaleThresholdSeconds(); // e.g., 90
+$reaper->getIntervalSeconds();         // e.g. 60
+$reaper->getStaleThresholdSeconds(); // e.g. 90
 ```
 
 ## Integration with TunnelManager

@@ -26,7 +26,7 @@ description: The terminal (TUI) client — browse poster grids and play media in
 
 ### PHAR (recommended for end users)
 
-```sh
+```bash
 # Download the latest release PHAR
 curl -fsSL https://github.com/detain/phlix-console-client/releases/latest/download/phlix.phar -o phlix.phar
 
@@ -42,7 +42,7 @@ phlix run
 ```
 
 **Verify the download** (recommended):
-```sh
+```bash
 # Fetch the checksums file
 curl -fsSL https://github.com/detain/phlix-console-client/releases/latest/download/SHA256SUMS.txt
 
@@ -53,7 +53,7 @@ sha256sum phlix.phar
 
 ### Composer (developers)
 
-```sh
+```bash
 composer install
 bin/phlix run
 ```
@@ -74,13 +74,13 @@ On first run, the client prompts for your Phlix server URL. This is saved to `~/
 
 Set `PHLIX_SERVER_URL` in your environment to override the saved config:
 
-```sh
+```bash
 PHLIX_SERVER_URL=https://your-server:8096 phlix run
 ```
 
 ## Usage
 
-```sh
+```bash
 phlix run                    # Launch the full-window app (needs a real TTY)
 phlix doctor                 # Report terminal capabilities and server diagnostics
 phlix poster <image> [w] [h] # Render an image at a cell size
@@ -139,7 +139,7 @@ The `--mode` flag controls how media is rendered:
 | `truecolor` | cell | 24-bit color character ramp |
 | `auto` | mixed | Half-block by default; pass `--mode=sixel` for graphics |
 
-```sh
+```bash
 # Force sixel mode
 phlix run --mode=sixel
 
@@ -153,7 +153,7 @@ phlix poster /path/to/poster.jpg 40 --mode=halfblock
 
 Ensure PHP 8.3+ is installed and in your PATH:
 
-```sh
+```bash
 php --version  # Should show 8.3 or higher
 ```
 

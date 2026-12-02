@@ -220,7 +220,7 @@ it so a future caller can't accidentally try.
 `LIBRARY_TYPES` is an `as const` tuple of exactly the **five** values the DB ENUM
 accepts:
 
-```ts
+```typescript
 export const LIBRARY_TYPES = ['movie', 'series', 'music', 'photo', 'video'] as const;
 ```
 
@@ -258,7 +258,7 @@ A few details worth knowing if you touch this code:
 The page uses the shared `useToast()` context to surface success/error toasts. A
 subtle gotcha bit the first implementation:
 
-```ts
+```typescript
 // WRONG — re-runs loadLibraries on every toast push
 const toast = useToast();
 const loadLibraries = useCallback(async () => { /* …toast.push(…)… */ }, [api, toast]);
@@ -275,7 +275,7 @@ The fix is to destructure the **stable** `push` callback (the provider wraps it 
 `useCallback`, so its reference is stable across renders) and depend on `push` instead
 of the whole context value:
 
-```ts
+```typescript
 // RIGHT — push is reference-stable
 const { push: pushToast } = useToast();
 const loadLibraries = useCallback(async () => { /* …pushToast(…)… */ }, [api, pushToast]);

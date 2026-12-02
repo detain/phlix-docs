@@ -141,15 +141,15 @@ They are removed in 0.12.0.
 
 ## See Also
 
-- `src/Common/Container/ContainerFactory.php` – the factory itself
-- `src/Common/Container/Providers/` – all default providers
-- `docs/reference/env-vars.md` – environment variables that influence the
+- `src/Common/Container/ContainerFactory.php` — the factory itself
+- `src/Common/Container/Providers/` — all default providers
+- `docs/reference/env-vars.md` — environment variables that influence the
   container (`PHLIX_CONTAINER_COMPILE`, `JWT_SECRET`)
-- `plans/expansion/a.1-di-container.md` – the plan that introduced the
+- `plans/expansion/a.1-di-container.md` — the plan that introduced the
   container
-- [`detain/phlix-shared`](https://github.com/detain/phlix-shared) –
+- [`detain/phlix-shared`](https://github.com/detain/phlix-shared) —
   the shared Composer package consumed since 0.11.0.
-- [`arr-clients.md`](arr-clients.md) – Sonarr / Radarr / Prowlarr / Bazarr
+- [`arr-clients.md`](arr-clients.md) — Sonarr / Radarr / Prowlarr / Bazarr
   client classes, configuration, and error handling.
 
 ---

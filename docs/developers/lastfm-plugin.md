@@ -145,7 +145,7 @@ the user's Last.fm profile as "now playing".
 
 ## 3. Scrobble Threshold
 
-The `scrobble_threshold` setting (0.0 – 1.0) controls when a
+The `scrobble_threshold` setting (0.0–1.0) controls when a
 scrobble is actually submitted on `playback.stopped`.
 
 ```text

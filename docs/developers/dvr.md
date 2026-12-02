@@ -96,7 +96,7 @@ $ruleManager->createRule('series_tms_id', 'channel_id', [
 ### Scheduling Recordings from Rules
 
 ```php
-// Called periodically (e.g., every hour via Workerman timer)
+// Called periodically (e.g. every hour via Workerman timer)
 $guideManager = $container->get(GuideManager::class);
 $stats = $ruleManager->matchAndSchedule($guideManager);
 

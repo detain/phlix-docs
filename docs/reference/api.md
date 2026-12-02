@@ -962,17 +962,23 @@ second FFmpeg. The encode runs detached, so this returns immediately.
   "job_id": "1f2e3d4c-....",
   "master_url": "/hls/1f2e3d4c-..../master.m3u8",
   "hls_url": "/hls/1f2e3d4c-..../master.m3u8",
+  "dash_url": "/dash/1f2e3d4c-..../manifest.mpd",
   "status": "running",
   "reused": false
 }
 ```
 
-The on-demand pipeline currently produces **HLS only** — a multi-variant ABR
-ladder played via hls.js (or native HLS on Safari/iOS). It does **not** emit a
-DASH manifest, so the response no longer includes a `dash_url` (removed in
-updates.md #11 / S11: the advertised `/dash/{job}/manifest.mpd` is never written
-and always 404'd). Real DASH output is tracked for a later milestone
-(updates.md #57 / S56-S60).
+The on-demand pipeline emits **CMAF**: one fragmented-MP4 encode produces both
+the multi-variant ABR HLS ladder (played via hls.js, or native HLS on
+Safari/iOS) **and** a real MPEG-DASH manifest from the same shared `.m4s`
+segments (updates.md #57 / S56-S60). `dash_url` — removed in S11 and **restored
+in S59** — is the job's `manifest.mpd` URL and is **populated for every job** on
+an untouched install, because `fmp4` is the shipped default since S60 (see
+`transcoding.segment_format` in [config files](./config-files.md#dash-streaming)).
+It is `null` only for `mpegts` jobs — the deliberate rollback path (`PUT
+/api/v1/admin/settings {"transcoding.segment_format":"mpegts"}`) — and for jobs
+created before the S60 flip; neither publishes a manifest. Clients that branch
+on `dash_url != null` should treat a URL as the normal case now.
 
 **Response 404:** Media item not found
 **Response 503:** Maximum concurrent transcodes reached (retry shortly)
@@ -993,12 +999,15 @@ HLS segments exist, then start playback.
   "segments": 3,
   "playlist_ready": true,
   "progress": 3.0,
-  "master_url": "/hls/1f2e3d4c-..../master.m3u8"
+  "master_url": "/hls/1f2e3d4c-..../master.m3u8",
+  "dash_url": "/dash/1f2e3d4c-..../manifest.mpd"
 }
 ```
 
 `status` is one of `running`, `completed`, `failed`, `cancelled`. Begin playback
-once `playlist_ready` is `true` (or `status` is `completed`).
+once `playlist_ready` is `true` (or `status` is `completed`). `dash_url` is
+gated exactly as in `start()`: populated for `fmp4` jobs (the shipped default),
+`null` for `mpegts`/pre-S60 jobs that published no manifest.
 
 **Response 404:** Job not found
 
@@ -1009,14 +1018,19 @@ mirroring direct play, so a `<video>` / hls.js request works):
 
 | Endpoint | Description |
 |----------|-------------|
+| `GET /hls/{jobId}/playlist` | JSON info pointer for the HLS job |
 | `GET /hls/{jobId}/master.m3u8` | HLS master playlist (multi-variant ABR ladder) |
-| `GET /hls/{jobId}/{file}` | HLS media playlist / segment (`media_v{rung}.m3u8`, `seg-v{rung}-NNNNN.ts`) |
+| `GET /hls/{jobId}/{file}` | HLS media playlist / segment. On the shipped `fmp4` default: `media_v{rung}.m3u8`, `init-v{rung}.m4s`, `seg-v{rung}-NNNNN.m4s`. On an `mpegts` rollback or pre-S60 job: `seg-v{rung}-NNNNN.ts` |
+| `GET /dash/{jobId}/manifest` | JSON info endpoint — returns `{"manifest_url":"/dash/{jobId}/manifest.mpd","job_id":...,"protocol":"DASH"}` |
+| `GET /dash/{jobId}/{file}` | DASH manifest and segments — `manifest.mpd` plus the shared `init-v{rung}.m4s` / `seg-v{rung}-NNNNN.m4s` |
 
-> **DASH is not currently available.** The `/dash/{jobId}/manifest.mpd` and
-> `/dash/{jobId}/{file}` routes are registered but the on-demand transcode
-> pipeline does not populate a DASH job directory (it emits HLS only), so those
-> routes return `404` today. The DASH server code is reserved for real DASH
-> support tracked as updates.md #57 / S56-S60. Do not rely on a DASH manifest URL.
+> **DASH is live (S56-S60).** The CMAF pipeline publishes a real
+> `manifest.mpd` (S58) beside the HLS playlists for every `fmp4` job — the
+> shipped default since S60 — over the same on-demand `.m4s` segments HLS
+> references (S56/S57). The `/dash/{jobId}/manifest.mpd` and
+> `/dash/{jobId}/{file}` routes produce-or-serve these files exactly like the
+> HLS file route; they are not 404 stubs. An `mpegts` job (the rollback) writes
+> no `manifest.mpd`, so its `/dash/...` routes 404 and its `dash_url` is `null`.
 
 ## Playback Endpoints
 
@@ -1592,15 +1606,21 @@ All endpoints may return these standard error codes:
 | `422` | Validation error — request body fails validation |
 | `500` | Internal server error |
 
-Error response body:
+Error response body — the canonical envelope (server `Response::error()` and hub `Response::error()`) is **flat**: `error` carries the human-readable message and `code` is a top-level sibling machine token, never a nested object. `code` values come from the `@phlix/contracts` error-code registry (dotted names such as `auth.invalid_credentials`; a few legacy SCREAMING tokens remain registered). Additive keys (e.g. `field_errors`) ride at the top level as well.
+
 ```json
 {
-  "error": {
-    "code": "VALIDATION_ERROR",
-    "message": "Email address is already in use"
-  }
+  "error": "Invalid credentials",
+  "code": "auth.invalid_credentials"
 }
 ```
+
+A `{"error": {"code": ..., "message": ...}}` nesting is **not** the wire shape anywhere on the REST surface — do not parse for it.
+
+> **Legacy half-envelope (`Response::errorPlain()` on the server; bare
+> `json(['error' => …])` chains on either host).** Surfaces that predate the
+> registry answer `{ "error": <message> }` with **no `code` key** — optionally
+> plus additive top-level keys. Examples appear throughout this reference: `{"error": "Missing required field: media_item_id"}` (400), `{"error": "level must be an integer between -2 and 2"}` (400 on `PUT /api/v1/media/{id}/like`), and `{"error":"That email address is already in use","field_errors":{"email":"..."}}` (400, admin user create). Branch on the HTTP status first and treat `code` as present only when it is actually there.
 
 ---
 

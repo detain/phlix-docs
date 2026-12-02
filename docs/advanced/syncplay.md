@@ -13,8 +13,8 @@ A **watch group** keeps playback in lockstep across everyone's devices, so house
 
 ## How It Feels to Use It
 
-1. Someone starts a watch group and picks the title.
-2. Everyone else joins — by picking the group from a list, or typing its ID.
+1. Someone starts a watch group — optionally locking it with a room password — and picks the title.
+2. Everyone else joins: by picking the group from a list, or typing its ID — plus the password, if the group has one.
 3. From then on it behaves like one shared remote: when the host pauses, all screens pause; when the host seeks ahead, all screens jump.
 4. If someone's playback drifts more than about two seconds behind or ahead, their player quietly corrects itself — no button needed.
 
@@ -45,11 +45,20 @@ A **watch group** keeps playback in lockstep across everyone's devices, so house
 1. Open any title in the web player.
 2. In the player's control bar, click the **person icon** (its tooltip/label is "SyncPlay"; it reads "In SyncPlay room" once you're inside a group).
 3. The dialog offers **"Create or join a room"**:
-   - **Create room** — type a **Room name**, click **Create**. You are the host.
-   - **Join room** — pick a group from the **Public rooms** list when it shows one, or type the **Room ID** you were given (it looks like `sp_…`) and click **Join**.
+   - **Create room** — type a **Room name**, optionally set a **Password**, then click **Create**. You are the host. An empty password field means an open room — the field's own hint says "Leave empty for a password-free room", and that choice is the only public/private switch the server knows.
+   - **Join room** — pick a group from the **Rooms** list when it shows one. Locked rooms are listed too — each carries a **lock badge** ("Password-protected") instead of being hidden — or type the **Room ID** you were given (it looks like `sp_…`). Fill in the optional **Password** field when the room has one; picking a badged room from the list makes the field required up front. Click **Join**.
+   - A wrong or missing password is a prompt, not a dead end: the dialog reports "The group password is not correct." and puts the cursor back in the password field so you can try again.
 4. A "Joined {name}" confirmation appears and the player's sync controls take over: transport buttons become **"Play for everyone" / "Pause for everyone"**, and rewind/fast-forward move the whole group.
 
-Groups created from the player are always open — there is no password box in the dialog. Room IDs are not guessable, which is the practical privacy control: share the ID only with people you want watching. **Treat the room ID as a shared secret** — anyone who has it (plus an account on your server) can join and see the group's playback state, so don't paste it into public channels.
+### Password-protected rooms
+
+A locked room admits only people who have **both** the room ID and the password. What actually travels on the wire, honestly:
+
+- **Creating, and joining over the web API:** the password rides the ordinary HTTPS (or trusted-LAN) request body — the same boundary your login password uses — and the server keeps only its SHA-256 digest.
+- **The sync socket (`:8097`):** clients never send the plaintext there. The join frame carries `password_hash` — the unsalted, lowercase SHA-256 hex digest of the password, computed on your device — and the web client remembers it across its automatic reconnects, so a dropped connection re-enters the locked room without retyping.
+- **What the gate is and what it isn't:** it proves *knowledge of the room secret*, nothing about *who* you are — your account login still authenticates the connection separately, and the server throttles repeated wrong-password attempts. The protocol spec calls the digest a **weak group gate, not identity**: anyone who could observe a valid digest on the wire could replay it verbatim. So treat the password like a shareable invitation, not like an account credential.
+
+Open groups keep their old posture: the room ID is not guessable, which is the practical privacy control. **Treat the room ID as a shared secret** — anyone who has it (plus an account on your server) can join an open group and see its playback state, so don't paste it into public channels.
 
 A standalone page exists at `https://your-server/app/syncplay` (after signing in) where you can create a group or join by ID before opening a title. A pre-filled invite link you can send to someone is simply:
 
@@ -57,15 +66,15 @@ A standalone page exists at `https://your-server/app/syncplay` (after signing in
 https://your-server/app/syncplay?room=<room-id>
 ```
 
-It opens the join form with the ID filled in — the person still has to be signed in to your server with their own account.
+It opens the join form with the ID filled in — the person still has to be signed in to your server with their own account and type the room's password, if it has one.
 
 ### On mobile
 
-In the mobile player, tap the **SyncPlay** button in the overlay controls to open the same create/join dialog (create by name, join by ID).
+In the mobile player, tap the **SyncPlay** button in the overlay controls to open the create/join sheet. On the create tab, the **Public Room** switch is on by default; switching it off reveals an optional **Password** field. The join tab takes a **Room ID** and a **Password** field ("if the room has one"), and the app digests the password on the device — only the SHA-256 gate goes on the sync socket. The browse tab lists the server's open rooms.
 
 ### On Roku
 
-During playback press the **`*` / Options** key to open the **Watch Together** overlay. It lists the server's existing groups (name and member count; locked ones marked) — select one to join, or press **Create Group** (the name comes from your device name; the Roku has no text keyboard for it). Roku has real constraints — see [Roku client notes](../clients/roku.md).
+During playback press the **`*` / Options** key to open the **Watch Together** overlay. It lists the server's existing groups (name and member count; locked ones marked `[locked]`); selecting an open group joins it directly. To reach a locked room — or any room shared with you by code — press **Join With Code**: a **Group Code** field (the `sp_…` code, which starts with `sp_`) and an optional **Password** field appear; the Roku digests the password on the device and sends only that gate, and if the firmware cannot compute the digest it refuses the join with an honest message rather than attempting it ungated. **Create Group** makes an open room named after your device name (the Roku has no name-entry field for it). Roku has real constraints — see [Roku client notes](../clients/roku.md).
 
 ---
 
@@ -76,7 +85,7 @@ The honest picture:
 - **Everyone in a group needs to reach the sync service on your server: TCP port 8097.** On your home LAN that just works. From outside, you must expose or tunnel that port (a VPN is the safe default; the same port must be reachable plaintext — see the Roku caveat below).
 - **Devices signed in through the Hub** synchronize *your own* devices with each other: Hub-relay rooms are scoped to the server's owner, so a friend signing in with their own Hub account lands in their own room namespace, not yours. For multi-household parties, invite people to your server itself (see [Share with friends](../hub/share-with-friends.md)) and have them connect where they can reach `:8097`.
 - **Roku** cannot do encrypted WebSockets at all — its plain-socket API speaks `ws://` only, so watch-together on a Roku requires the server's plaintext `:8097` to be reachable from the device, and refuses to run in Hub mode.
-- **Password-protected groups** (created from the admin screen) currently can't be joined from the web dialog, and Roku joins to them fail outright — no client sends a password yet. Create open groups and simply keep the room ID to yourselves.
+- **Password-protected rooms are fully joinable** from the web, mobile and Roku clients (see [Password-protected rooms](#password-protected-rooms)). Remember the caveat from that section when planning parties over plain `ws://`: the room gate rides as a device-computed digest on `:8097`, and on an unencrypted link a digest is replayable — for mixed-trust crowds, prefer an open room and share the ID narrowly.
 
 ---
 
@@ -99,8 +108,8 @@ If a connection drops: web portals retry the sync connection automatically with 
 There is no SyncPlay settings panel and no server toggle — watch groups are always on. What **Admin → SyncPlay** does give you is a **group management screen**:
 
 - A table of live groups (name, members, host).
-- **Create SyncPlay group** — give it a name and, optionally, a password ("Leave empty for an open group"). Note the password caveat above: joining clients can't supply one yet, so prefer open groups.
-- **Join SyncPlay group** — enter a Group ID (intended for checks and demos).
+- **Create SyncPlay group** — give it a name and, optionally, a password ("Leave empty for an open group"). Locked groups are fully usable: every current client — web, mobile and Roku — can present the password when joining (see [Password-protected rooms](#password-protected-rooms)).
+- **Join SyncPlay group** — enter a Group ID and, for a locked group, its Password (intended for checks and demos).
 
 If you want watch-together to work for remote guests, the port to plan for is **8097/tcp** in addition to the usual server port — see [Remote access](../hub/remote-access.md).
 
@@ -116,7 +125,7 @@ Wait a moment — automatic correction kicks in at roughly a two-second gap (the
 
 - Room IDs are the `sp_…` string from the group's detail or the admin table — names don't work for joining on web/mobile.
 - The joiner must be signed in to the same server as the group.
-- If the group was created from the admin screen **with** a password, joining fails — no client can enter a password yet (see honest limitation above).
+- If the group is password-protected, the joiner needs the room password: the web dialog reports "The group password is not correct." and refocuses the field for a retry; on Roku type it into the **Join With Code** form (a Roku that cannot compute the digest refuses the join outright, with a message).
 - If nobody can reach the server's `:8097`, the sync connection itself can't open.
 
 ### "Video keeps buffering"

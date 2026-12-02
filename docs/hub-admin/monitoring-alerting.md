@@ -216,13 +216,13 @@ All hub logs are JSON-lines (one JSON object per line) to each service type:
 - `logout` — user_id, session_id
 - `auth_failure` — reason tag, context_json
 - `permission_denied` — user_id, resource, action
-- `signup` — user_id, username/email in context
+- `signup` — user_id, username in `resource`, email in `context_json`
 - `server_claim` — user_id, server_id, claim-code fingerprint in context
 - `admin_action` — admin user_id plus dot-style `action` (e.g. `request.approve`) and `resource`
 - `hub_connect` / `hub_disconnect` — federation peer_id/peer_url/success
 - `admin_delegation` / `library_share_cross_hub` — cross-hub administration and sharing
 
-**2. Access log** — every API request:
+**2. Access log** — *aspirational; not implemented.* The hub emits no per-request access log today: `config/logger.php` defines exactly five handlers (file/error/hub/relay/audit), there is no access channel, and nothing produces `hub.access` records. The only per-request side effect is the in-memory metrics collector, readable through the metrics API above. The shape below is a design sketch of what such a stream would carry — you will not find it on disk:
 ```json
 {"level":"info","service":"hub.access","ts":"2026-01-15T10:30:00Z","method":"POST","route":"/api/v1/relay/session","status":200,"user_id":"usr_xyz","server_id":"srv_abc123","duration_ms":45,"ip":"1.2.3.4"}
 ```
@@ -398,7 +398,7 @@ openssl s_client -connect hub.example.com:443 \
 
 **Cause:** The metrics API stores latencies as a fixed histogram, and percentiles are reported as the **upper bound** of the bucket containing them (the `>5000` overflow bucket reports 5000 as a floor). These are coarse estimates, not exact measurements.
 
-**Fix:** Treat the values as bucket bounds for trend/graphing, not SLA numbers. For exact per-request latency, sample the access log (`duration_ms`) or query `metrics_rollup` directly.
+**Fix:** Treat the values as bucket bounds for trend/graphing, not SLA numbers. Exact per-request latency is not recorded anywhere in the hub — `metrics_rollup` stores only per-bucket aggregates (`duration_ms_sum`/`duration_ms_max`) — so use `metrics/routes` `max_ms` for the worst observed request per route bucket.
 
 ### Relay Session Count Looks Wrong Across Instances (per-instance state)
 

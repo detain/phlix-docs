@@ -56,8 +56,9 @@ CI-enforced in the `phlix-plugins` repo) requires **eight keys per entry** —
 commit and `artifactSha256` pins the 64-hex SHA-256 of the archive downloaded
 from it; `version` is a semver string (the catalog also carries a twin entry
 per plugin with `version` set to the literal `"dev"`, always HEAD-pinned and
-never `verified`). Optional keys are `summary`, `description`, `verified`,
-`deprecated`, `yanked`, `deprecationMessage`, `author` and `tags`.
+never `verified`). Optional keys are `summary`, `description`,
+`maxServerVersion`, `verified`, `deprecated`, `yanked`,
+`deprecationMessage`, `author` and `tags`.
 
 The server's own catalog reader is deliberately lenient: a hand-edited
 private catalog with only `name` and `repo` still **renders** in the admin UI

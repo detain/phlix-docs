@@ -5,14 +5,12 @@ Everything you need to contribute across all Phlix repositories — server, hub,
 ## TL;DR
 
 ```bash
-# Clone all repos
-git clone git@github.com:detain/phlix-server.git
-git clone git@github.com:detain/phlix-hub.git
-git clone git@github.com:detain/phlix-shared.git
-git clone git@github.com:detain/phlix-mobile-client.git
-git clone git@github.com:detain/phlix-tizen-client.git
-git clone git@github.com:detain/phlix-roku-client.git
-git clone git@github.com:detain/phlix-windows-client.git
+# Clone the repos you need — HTTPS works anonymously (full list below)
+for r in phlix-server phlix-hub phlix-shared phlix-ui phlix-contracts \
+         phlix-syncplay phlix-tokens phlix-mobile-client phlix-tizen-client \
+         phlix-roku-client phlix-windows-client phlix-console-client; do
+  git clone https://github.com/detain/$r.git
+done
 
 # Server dev setup
 cd phlix-server && composer install && php scripts/run-migrations.php && php start.php start
@@ -31,27 +29,46 @@ Branch → commit → PR → squash-merge → delete. PSR-12, phpstan level 9, a
 
 ## Cloning all repositories
 
-Phlix is split across seven repositories:
+Phlix is split across many small repositories under the [`detain`
+organization](https://github.com/orgs/detain/repositories?q=phlix). The table
+below names every component this site documents.
 
 | Repository | Language / stack | What it runs |
 |-----------|-----------------|---------------|
 | [`phlix-server`](https://github.com/detain/phlix-server) | PHP 8.3+, Workerman 5 | Media server (HTTP, WS, HLS, DLNA, LiveTV) |
 | [`phlix-hub`](https://github.com/detain/phlix-hub) | PHP 8.3+, Workerman 5 | Hub orchestration (pairing, relay tunnel) |
 | [`phlix-shared`](https://github.com/detain/phlix-shared) | PHP 8.3+ | Shared types, DTOs, event classes |
+| [`phlix-ui`](https://github.com/detain/phlix-ui) | TypeScript / Vue 3 | Shared design system + web app shell (the portal embedded by server and hub) |
+| [`phlix-contracts`](https://github.com/detain/phlix-contracts) | TypeScript | Wire contracts: REST DTO types and the error-code registry shared by the JS clients |
+| [`phlix-syncplay`](https://github.com/detain/phlix-syncplay) | TypeScript | Canonical SyncPlay wire protocol + NTP time-sync client for the JS clients |
+| [`phlix-tokens`](https://github.com/detain/phlix-tokens) | TypeScript / CSS | Design tokens — single source of truth for the web theme |
 | [`phlix-mobile-client`](https://github.com/detain/phlix-mobile-client) | React Native | iOS + Android mobile app |
 | [`phlix-tizen-client`](https://github.com/detain/phlix-tizen-client) | JavaScript / Tizen | Samsung Tizen TV app |
 | [`phlix-roku-client`](https://github.com/detain/phlix-roku-client) | BrightScript | Roku channel |
 | [`phlix-windows-client`](https://github.com/detain/phlix-windows-client) | Electron | Windows desktop app |
+| [`phlix-console-client`](https://github.com/detain/phlix-console-client) | PHP 8.3+ (SugarCraft) | Terminal (TUI) client — see [`/dev/client-console`](client-console.md) |
+| [`phlix-plugins`](https://github.com/detain/phlix-plugins) | JSON catalog | Default plugin catalog (`plugins.json`) the admin Plugins screen loads |
+| `phlix-plugin-{trakt,lastfm,anidb,anilist,myanimelist,musicbrainz,omdb,opensubtitles}` | PHP | Metadata / provider plugins, built on the plugin SDK ([`phlix-plugin-example`](https://github.com/detain/phlix-plugin-example) is the scaffold) |
+| `phlix-plugin-{arctic-jade,emerald-abyss,jade,mystic-jade,obsidian-flame,phantom-mint,phantom-violet,sample,spectral-dusk,void-bloom,volcanic-ember}-theme` | PHP + CSS | `ui-theme` plugin packages (gallery theme cards) |
+| [`phlix-docs`](https://github.com/detain/phlix-docs) | Markdown / VitePress | This documentation site |
+| [`phlix-devtools`](https://github.com/detain/phlix-devtools) | PHP | Scanner core for the estate CI guard-test family |
+| [`phlix-testkit`](https://github.com/detain/phlix-testkit) | PHP | Test-support SSOT for `phlix-server` and `phlix-hub` (real-MySQL harness) |
+| [`phlix-website`](https://github.com/detain/phlix-website) | Static site | Marketing / landing site |
 
 ```bash
-git clone git@github.com:detain/phlix-server.git
-git clone git@github.com:detain/phlix-hub.git
-git clone git@github.com:detain/phlix-shared.git
-git clone git@github.com:detain/phlix-mobile-client.git
-git clone git@github.com:detain/phlix-tizen-client.git
-git clone git@github.com:detain/phlix-roku-client.git
-git clone git@github.com:detain/phlix-windows-client.git
+# HTTPS clones work without any GitHub account; use them for the repos you need
+for r in phlix-server phlix-hub phlix-shared phlix-ui phlix-contracts \
+         phlix-syncplay phlix-tokens phlix-mobile-client phlix-tizen-client \
+         phlix-roku-client phlix-windows-client phlix-console-client \
+         phlix-plugins phlix-docs; do
+  git clone "https://github.com/detain/$r.git"
+done
 ```
+
+To push (open a PR from a fork, or land directly if you are a collaborator),
+switch the remote to its SSH form — `git remote set-url origin
+git@github.com:detain/<repo>.git` — so you authenticate with your GitHub
+deploy key instead of a password/HTTPS token.
 
 ---
 
@@ -252,23 +269,41 @@ All Phlix repositories share a single rule for GitHub Actions:
 > **Pin action `uses:` references to a single major (`@vN`), never to a
 > minor or to `@main`. The major must be a Node-current build.**
 
-As of 2026-05, that means Node 24 for every JavaScript-runtime action.
-Concretely, the repos use:
+As of late 2026, that means Node 24 for every JavaScript-runtime action,
+and the current major generation for the core actions is `@v7`. An
+estate-wide pin table is deliberately no longer printed here: the 2026-05
+snapshot that used to sit in this section ("the repos use
+`actions/checkout@v6`") stopped describing reality partway through the
+v6 → v7 migration, so a repo's own `.github/workflows/` is authoritative.
+Audit any repo with:
+
+```bash
+grep -h "uses:" .github/workflows/*.yml | sort -u
+```
+
+This repo (`phlix-docs`) pins its `docs.yml` workflow to:
 
 | Action | Pin |
 | --- | --- |
-| `actions/checkout` | `@v6` |
-| `actions/setup-node` | `@v6` |
-| `actions/setup-python` | `@v6` |
-| `actions/cache` | `@v5` |
-| `actions/upload-artifact`, `download-artifact` | `@v5` |
-| `docker/build-push-action` | `@v7` |
-| `docker/setup-buildx-action`, `setup-qemu-action`, `metadata-action`, `login-action` | `@v4` / `@v6` (Node-24 majors) |
-| `codecov/codecov-action` | `@v6` |
+| `actions/checkout` | `@v7` |
+| `actions/setup-node` | `@v7` |
+| `actions/upload-pages-artifact` | `@v5` |
+| `actions/deploy-pages` | `@v5` |
+
+Other repos sit at different points of the same migration: `phlix-server`
+workflows still carry `@v6`-generation checkout/setup-node pins, while
+`phlix-hub` and `phlix-console-client` pin some actions to full commit
+SHAs (e.g. `# v7.0.1` annotations). The lock-step rule above governs the
+next bump across the estate.
 
 The repo-wide opt-in `FORCE_JAVASCRIPT_ACTIONS_TO_NODE24=true` env shim
-has been removed — the action majors now run on Node 24 natively, so
-the shim was redundant and is gone. Do not re-introduce it.
+has been removed everywhere **except one named residual**:
+`phlix-roku-client` still sets it at workflow level
+(`.github/workflows/test.yml`, repo-wide `env:` block). The action majors
+now run on Node 24 natively, so the shim is redundant; it is slated to
+clear when the next pin bump lands in the roku repo. Do not re-introduce
+it anywhere else, and do not copy the roku workflow's env block into new
+repos.
 
 **When a new action major lands:** bump every workflow across every
 phlix repo in lock-step. We deliberately do not pin minors (e.g.
@@ -350,7 +385,12 @@ as coverage improves; never raise it above current coverage.
 
 Plugins extend the Phlix feature set without modifying the core server. The plugin SDK lives in [`docs/dev/plugin-sdk.md`](plugin-sdk.md) — it covers the manifest schema, lifecycle (install → enable → disable → uninstall), container bindings plugins can use, and how to add a new plugin type.
 
-To list a plugin in the in-product catalog, submit a PR to [`detain/phlix-plugin-catalog`](https://github.com/detain/phlix-plugin-catalog) with the plugin's manifest and metadata.
+To list a plugin in the in-product catalog, submit a PR to
+[`detain/phlix-plugins`](https://github.com/detain/phlix-plugins) — the
+default catalog (`plugins.json`) the admin Plugins screen loads — with the
+plugin's manifest and metadata. Servers read a pinned catalog **release
+tag**, so a merged PR goes live only after a catalog release is cut; see
+[`docs/plugins/plugin-catalog.md`](../plugins/plugin-catalog.md).
 
 See [`docs/plugins/developer-guide.md`](../plugins/developer-guide.md) for the full author-facing guide.
 

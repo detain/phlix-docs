@@ -3,17 +3,17 @@
 **Since:** 0.17.0
 
 > [!NOTE]
-> **Words this app uses:** the everyday name for this feature is a **watch group** — everyone pressing play together, staying in step. *SyncPlay* is the technical name you'll see in settings, URLs and error messages; "room" appears verbatim inside some screens' buttons and fields (the web dialog literally says "Create room" / "Join room"). They all refer to the same thing.
+> **Words this app uses:** the everyday name for this feature is **Watch Together** — everyone pressing play together, staying in step. The session you start is a **group**; *SyncPlay* is the technical name you'll see in settings, URLs and error messages; "room" appears verbatim inside some screens' buttons and fields (the web dialog literally says "Create room" / "Join room"). They all refer to the same thing.
 
 ## TL;DR
 
-A **watch group** keeps playback in lockstep across everyone's devices, so household members on different TVs — or friends on the other side of the country — can start, pause and seek as one. One person is the **host**: their play, pause and seek commands lead, and everyone else follows. Your Phlix server coordinates the group; devices never talk to each other directly.
+**Watch Together** keeps playback in lockstep across everyone's devices, so household members on different TVs — or friends on the other side of the country — can start, pause and seek as one. One person is the **host**: their play, pause and seek commands lead, and everyone else follows. Your Phlix server coordinates the group; devices never talk to each other directly.
 
 ---
 
 ## How It Feels to Use It
 
-1. Someone starts a watch group — optionally locking it with a room password — and picks the title.
+1. Someone starts a group — optionally locking it with a room password — and picks the title.
 2. Everyone else joins: by picking the group from a list, or typing its ID — plus the password, if the group has one.
 3. From then on it behaves like one shared remote: when the host pauses, all screens pause; when the host seeks ahead, all screens jump.
 4. If someone's playback drifts more than about two seconds behind or ahead, their player quietly corrects itself — no button needed.
@@ -40,7 +40,7 @@ A **watch group** keeps playback in lockstep across everyone's devices, so house
 
 ---
 
-## Starting or Joining a Watch Group on the Web
+## Starting or Joining a Group on the Web
 
 1. Open any title in the web player.
 2. In the player's control bar, click the **person icon** (its tooltip/label is "SyncPlay"; it reads "In SyncPlay room" once you're inside a group).
@@ -84,7 +84,7 @@ The honest picture:
 
 - **Everyone in a group needs to reach the sync service on your server: TCP port 8097.** On your home LAN that just works. From outside, you must expose or tunnel that port (a VPN is the safe default; the same port must be reachable plaintext — see the Roku caveat below).
 - **Devices signed in through the Hub** synchronize *your own* devices with each other: Hub-relay rooms are scoped to the server's owner, so a friend signing in with their own Hub account lands in their own room namespace, not yours. For multi-household parties, invite people to your server itself (see [Share with friends](../hub/share-with-friends.md)) and have them connect where they can reach `:8097`.
-- **Roku** cannot do encrypted WebSockets at all — its plain-socket API speaks `ws://` only, so watch-together on a Roku requires the server's plaintext `:8097` to be reachable from the device, and refuses to run in Hub mode.
+- **Roku** cannot do encrypted WebSockets at all — its plain-socket API speaks `ws://` only, so **Watch Together** on a Roku requires the server's plaintext `:8097` to be reachable from the device, and refuses to run in Hub mode.
 - **Password-protected rooms are fully joinable** from the web, mobile and Roku clients (see [Password-protected rooms](#password-protected-rooms)). Remember the caveat from that section when planning parties over plain `ws://`: the room gate rides as a device-computed digest on `:8097`, and on an unencrypted link a digest is replayable — for mixed-trust crowds, prefer an open room and share the ID narrowly.
 
 ---
@@ -105,13 +105,13 @@ If a connection drops: web portals retry the sync connection automatically with 
 
 ## For Administrators
 
-There is no SyncPlay settings panel and no server toggle — watch groups are always on. What **Admin → SyncPlay** does give you is a **group management screen**:
+There is no SyncPlay settings panel and no server toggle — Watch Together groups are always on. What **Admin → SyncPlay** does give you is a **group management screen**:
 
 - A table of live groups (name, members, host).
 - **Create SyncPlay group** — give it a name and, optionally, a password ("Leave empty for an open group"). Locked groups are fully usable: every current client — web, mobile and Roku — can present the password when joining (see [Password-protected rooms](#password-protected-rooms)).
 - **Join SyncPlay group** — enter a Group ID and, for a locked group, its Password (intended for checks and demos).
 
-If you want watch-together to work for remote guests, the port to plan for is **8097/tcp** in addition to the usual server port — see [Remote access](../hub/remote-access.md).
+If you want Watch Together to work for remote guests, the port to plan for is **8097/tcp** in addition to the usual server port — see [Remote access](../hub/remote-access.md).
 
 ---
 

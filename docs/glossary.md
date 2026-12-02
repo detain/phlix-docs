@@ -130,17 +130,17 @@ the video encode/decode work. On a Linux machine with a supported GPU, this is t
 accelerator Phlix's transcoding settings point at.
 See [Hardware transcoding](advanced/hardware-transcoding.md).
 
-**Watch group** — the everyday name for what the tech calls a **SyncPlay** room: a
-group of people watching the same title, with play/pause kept in sync. One person hosts;
-the rest follow.
+**Watch Together** — the everyday name for watching the same title in lockstep with
+other people: one person hosts, the rest follow. The technical name is **SyncPlay**,
+and the session you start is a **group** (older docs called it a *watch group*).
 See [Watch Together (SyncPlay)](advanced/syncplay.md).
 
 **Web portal** — the Phlix interface you open in a browser (the Vue app served at `/app`), on both a media server and the Hub. Docs use "web portal" everywhere instead of "web app", "web UI" or "web client".
 See [Web Portal](clients/web.md).
 
 **WebSocket** — a phone-call connection (the internet kind): unlike ordinary web
-requests that ask-and-hang-up, a WebSocket stays open both ways, which is how watch
-groups deliver "someone just paused" a quarter-second later instead of on page refresh.
+requests that ask-and-hang-up, a WebSocket stays open both ways, which is how Watch
+Together groups deliver "someone just paused" a quarter-second later instead of on page refresh.
 
 ## Related Pages
 

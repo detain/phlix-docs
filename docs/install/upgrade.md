@@ -13,7 +13,7 @@ Guide for updating an existing Phlix installation to a newer version. Read the [
 sudo -u phlix cp /etc/phlix/env /var/phlix/backups/env-$(date +%Y%m%d)
 
 # 2. Pull the new version (or use the same method as your original install)
-cd /opt/phlix-server
+cd /var/www/phlix
 sudo -u phlix git pull
 
 # 3. Install dependencies
@@ -32,6 +32,14 @@ sudo -u phlix php bin/phlix library:scan {libraryId} --rescan
 # 6. Restart the server
 sudo systemctl restart phlix-server
 ```
+
+The commands above use the shipped install defaults: server code at
+`/var/www/phlix` running as system user `phlix`, hub code at `/opt/phlix-hub`
+running as system user `phlix-hub` (units predating that change still run as
+`www-data` — use whichever user your unit's `User=` line names). If you passed
+`--install-path` / `--service-user` to `scripts/install.sh`, substitute your
+values everywhere they appear; on `--update` the installer reads both back off
+the live systemd unit.
 
 The automated install script handles all of the above:
 
@@ -107,8 +115,10 @@ re-run the migration chain:
 
 The cleanup scripts are de-dup only (they no longer add keys themselves) and
 are safe to re-run. On fresh installs and on databases without legacy
-duplicates, none of this ever applies. See the phlix-server README
-(“unique-key migrations and duplicate rows”) for the canonical narrative.
+duplicates, none of this ever applies. See the phlix-server README notes
+"No one-time cleanup needed for `media_items` any more" and
+"No one-time cleanup needed for `playback_state` any more" for the canonical
+narrative.
 
 ---
 
@@ -239,7 +249,7 @@ sudo -u phlix cp /var/phlix/backups/env-YYYYMMDD-HHMMSS /etc/phlix/env
 mysql -u root -p phlix < /var/phlix/backups/phlix-db-YYYYMMDD-HHMMSS.sql
 
 # 3. Revert the code
-cd /opt/phlix-server
+cd /var/www/phlix
 sudo -u phlix git checkout v0.17.x
 
 # 4. Restart
@@ -250,12 +260,41 @@ sudo systemctl restart phlix-server
 
 ## 6. Upgrading the Hub
 
-If you self-host the Hub, it is upgraded independently of phlix-server:
+If you self-host the Hub, it is upgraded independently of phlix-server. The
+procedure mirrors the server one above: the Hub ships its own migration chain
+(`migrations/`) and the systemd service runs **no** migrations at start, so a
+pull-and-restart alone leaves the code ahead of the schema.
 
 ```bash
+BACKUP_DIR=/var/phlix/backups   # any durable location you control
+
+# 1. Back up the env file and the Hub database (the env file is root:root 600,
+#    so it must be copied as root — not via `sudo -u phlix-hub`)
+sudo cp /etc/phlix-hub.env "$BACKUP_DIR/hub-env-$(date +%Y%m%d-%H%M%S)"
+mysqldump -u root -p phlix_hub > "$BACKUP_DIR/phlix-hub-db-$(date +%Y%m%d-%H%M%S).sql"
+
+# 2. Pull the new version
 cd /opt/phlix-hub
-sudo -u phlix git pull
+sudo -u phlix-hub git pull
+
+# 3. Install dependencies
+sudo -u phlix-hub composer install --no-dev --optimize-autoloader
+
+# 4. Run database migrations (idempotent — applies only pending ones)
+sudo -u phlix-hub php scripts/run-migrations.php
+
+# 5. Restart the service
 sudo systemctl restart phlix-hub
 ```
+
+As with the server, the automated installer can do all of the above in one go:
+
+```bash
+sudo bash /opt/phlix-hub/scripts/install.sh --update -y
+```
+
+The paths and the `phlix-hub` service user above are the installer defaults —
+if your unit's `User=` line names a different account (older stock installs ran
+as `www-data`), use it instead for the `sudo -u` commands.
 
 The Hub and servers communicate over the relay tunnel. They are version-independent within a compatible relay protocol version — check the release notes for any relay protocol version requirements.

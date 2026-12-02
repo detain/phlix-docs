@@ -1,0 +1,440 @@
+openapi: 3.0.3
+info:
+  title: Phlix WebAuthn / Passkey API
+  description: |
+    Machine-readable companion to `docs/reference/api/auth-webauthn.md`.
+
+    Derived from the phlix-server OpenAPI document and the WebAuthn
+    controller implementation at phlix-server tip
+    8bda5c71dfe9782372a736955df57a600e042c83.
+
+    These routes are registered without route-level middleware: the
+    registration ceremony and the two `/api/v1/me/webauthn/...` routes
+    authenticate in-handler (they reject a missing/invalid bearer token
+    with the 401 `Unauthorized` frame documented here), while the login
+    ceremony is intentionally unauthenticated. The `security` stanzas
+    below state the effective requirement per operation, matching the
+    prose page.
+
+    Enrollment gate: while the WebAuthn auth method is disabled in server
+    settings, the two `register/*` routes refuse to create NEW credentials
+    (they answer with the disabled-enrollment refusal). Listing and
+    deleting already-registered credentials stay live regardless — a
+    disabled method never strands a user from their credential management.
+  version: '1.0.0'
+
+servers:
+  - url: /
+    description: Relative to the Phlix server root (Workerman HTTP server).
+
+paths:
+  /api/v1/auth/webauthn/register/options:
+    post:
+      summary: Start passkey registration
+      description: |
+        Returns the options object for the browser's
+        `navigator.credentials.create()` call. Requires a valid bearer
+        token. Refuses to begin enrollment for NEW credentials while the
+        WebAuthn auth method is disabled server-side.
+      operationId: webauthnRegisterOptions
+      security:
+        - bearerAuth: []
+      requestBody:
+        description: Empty JSON object.
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+            example: {}
+      responses:
+        '200':
+          description: >-
+            Credential creation options: challenge, rp, user,
+            pubKeyCredParams (ES256 alg -7, RS256 alg -256), timeout,
+            excludeCredentials, authenticatorSelection and
+            attestation: "none".
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegistrationOptions'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+
+  /api/v1/auth/webauthn/register/verify:
+    post:
+      summary: Finish passkey registration
+      description: |
+        Verifies the attestation object returned by the authenticator
+        against the stored single-use challenge and registers the
+        credential for the authenticated user. Requires a valid bearer
+        token.
+      operationId: webauthnRegisterVerify
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegistrationVerifyRequest'
+      responses:
+        '200':
+          description: >-
+            Credential registered. Returns the new credential's
+            `credential_id` and a success `message`.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegistrationVerifyResponse'
+        '400':
+          description: >-
+            Malformed or expired ceremony data — e.g. an invalid or
+            already-consumed challenge (`Invalid or expired challenge`)
+            or missing required fields (`missing_required_fields`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+
+  /api/v1/auth/webauthn/login/options:
+    post:
+      summary: Start passkey login
+      description: |
+        Unauthenticated. Returns the assertion options for
+        `navigator.credentials.get()` scoped to the named user's
+        registered credentials.
+      operationId: webauthnLoginOptions
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginOptionsRequest'
+      responses:
+        '200':
+          description: >-
+            Assertion options: challenge, rpId, allowCredentials,
+            timeout, userVerification.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthenticationOptions'
+        '400':
+          description: >-
+            Unknown user (`User not found`) or no registered
+            credentials (`No credentials registered for user`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+
+  /api/v1/auth/webauthn/login/verify:
+    post:
+      summary: Finish passkey login
+      description: |
+        Unauthenticated. Verifies the authenticator assertion —
+        challenge, origin, rpId, user verification, COSE signature and
+        the monotonic counter against the stored single-use challenge.
+        On success the returned token pair belongs to the OWNER OF THE
+        STORED CREDENTIAL, not to any client-supplied identity
+        assertion. Any verification failure (bad signature, expired or
+        consumed challenge, origin/rpId mismatch, counter rollback,
+        credential/user mismatch) answers 401; a suspected replay is
+        surfaced as `Potential replay attack detected`.
+      operationId: webauthnLoginVerify
+      security: []
+      parameters:
+        - name: X-Device-Id
+          in: header
+          required: false
+          description: Optional device identifier recorded with the session.
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginVerifyRequest'
+      responses:
+        '200':
+          description: >-
+            Authentication succeeded. Full JWT pair plus the user
+            object.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginVerifyResponse'
+        '401':
+          description: >-
+            Assertion failed: `Invalid or expired challenge`, replay
+            suspicion, origin/rpId mismatch, counter rollback, or
+            credential/user mismatch.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+
+  /api/v1/me/webauthn/credentials:
+    get:
+      summary: List the authenticated user's passkey credentials
+      description: |
+        Requires a valid bearer token. Live even while the WebAuthn auth
+        method is disabled — credential management is never gated away
+        from the owner.
+      operationId: listWebauthnCredentials
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: The user's registered credentials.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CredentialList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/v1/me/webauthn/credentials/{id}:
+    delete:
+      summary: Delete one of the authenticated user's passkey credentials
+      description: |
+        Requires a valid bearer token. Only the owning user may delete a
+        credential; a foreign or unknown id answers 404
+        (`Credential not found or not owned by user`) so the endpoint
+        never confirms existence of others' credentials. Live even while
+        the WebAuthn auth method is disabled.
+      operationId: deleteWebauthnCredential
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Credential id (`credential_id`).
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Credential deleted. Returns a success `message`.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [message]
+                properties:
+                  message:
+                    type: string
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: Credential not found or not owned by the user.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  responses:
+    Unauthorized:
+      description: >-
+        Missing or invalid bearer token — the in-handler auth guard
+        answers the `Unauthorized` frame.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error: Unauthorized
+    RateLimited:
+      description: >-
+        Ceremony rate limit exceeded (also applies to failed-login
+        throttling). Carries a Retry-After hint.
+      headers:
+        Retry-After:
+          description: Seconds to wait before retrying.
+          schema:
+            type: integer
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+
+  schemas:
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+        code:
+          type: string
+          description: >-
+            Stable machine code where the handler emits one (e.g.
+            `missing_required_fields`).
+
+    RegistrationOptions:
+      type: object
+      description: >-
+        Options shaped for `navigator.credentials.create()`; see the
+        prose page for the full wire example.
+      properties:
+        challenge:
+          type: string
+          description: Base64-encoded 32-byte challenge (single-use, stored server-side).
+        rp:
+          type: object
+        user:
+          type: object
+        pubKeyCredParams:
+          type: array
+          description: Acceptable credential types — ES256 (alg -7) and RS256 (alg -256).
+          items:
+            type: object
+        timeout:
+          type: integer
+          example: 60000
+        excludeCredentials:
+          type: array
+          items:
+            type: object
+        authenticatorSelection:
+          type: object
+        attestation:
+          type: string
+          enum: [none]
+
+    RegistrationVerifyRequest:
+      type: object
+      required: [credential, challenge]
+      properties:
+        credential:
+          type: object
+          description: >-
+            Authenticator output — `id`, `rawId`, `type`, and
+            `response.attestationObject` /
+            `response.clientDataJSON` (base64), plus optional
+            `transports`.
+        challenge:
+          type: string
+          description: The challenge previously returned by register/options.
+
+    RegistrationVerifyResponse:
+      type: object
+      required: [credential_id, message]
+      properties:
+        credential_id:
+          type: string
+        message:
+          type: string
+
+    LoginOptionsRequest:
+      type: object
+      required: [username]
+      properties:
+        username:
+          type: string
+
+    AuthenticationOptions:
+      type: object
+      description: >-
+        Options shaped for `navigator.credentials.get()`; see the prose
+        page for the full wire example.
+      properties:
+        challenge:
+          type: string
+          description: Base64-encoded single-use challenge.
+        rpId:
+          type: string
+        allowCredentials:
+          type: array
+          items:
+            type: object
+            description: 'Entries of `{type: "public-key", id, transports}`.'
+        timeout:
+          type: integer
+        userVerification:
+          type: string
+
+    LoginVerifyRequest:
+      type: object
+      required: [username, credential, challenge]
+      properties:
+        username:
+          type: string
+        credential:
+          type: object
+          description: >-
+            Authenticator assertion — `id`, `rawId`, `type`, and
+            `response.clientDataJSON` / `response.authenticatorData` /
+            `response.signature` (base64).
+        challenge:
+          type: string
+          description: The challenge previously returned by login/options.
+
+    LoginVerifyResponse:
+      type: object
+      required: [access_token, refresh_token, token_type, expires_in, user]
+      properties:
+        access_token:
+          type: string
+        refresh_token:
+          type: string
+        token_type:
+          type: string
+          example: Bearer
+        expires_in:
+          type: integer
+          example: 3600
+        user:
+          type: object
+
+    CredentialList:
+      type: object
+      required: [credentials]
+      properties:
+        credentials:
+          type: array
+          items:
+            $ref: '#/components/schemas/Credential'
+
+    Credential:
+      type: object
+      required: [credential_id, user_id, type, device_type, aaguid, registered_at]
+      properties:
+        credential_id:
+          type: string
+        user_id:
+          type: string
+        type:
+          type: string
+          example: public-key
+        device_type:
+          type: string
+          description: Client classification captured at registration.
+        aaguid:
+          type: string
+          nullable: true
+        registered_at:
+          type: string
+          description: ISO 8601 timestamp.

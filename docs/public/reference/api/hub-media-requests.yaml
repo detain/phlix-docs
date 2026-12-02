@@ -1,0 +1,490 @@
+openapi: 3.0.3
+info:
+  title: Phlix Hub Media Requests API
+  description: |
+    Machine-readable companion to `docs/reference/api/hub-media-requests.md`.
+
+    Derived from the phlix-hub router, the requests controller and the
+    request manager at phlix-hub tip
+    1e3609b5bfde9cdd07a6ffd9d1320a81bf560dbb. Where the hub's own
+    bundled OpenAPI document is looser than the running code (e.g. the
+    row field is `user_id`, deletion answers 204 with no body, and a
+    duplicate create answers 200 echoing the pending row), this document
+    follows the CODE, which matches the prose page.
+
+    Lifecycle: pending ──approve──▶ approved ──import──▶ available;
+    pending ──deny──▶ rejected. Once approved or rejected a request can
+    no longer be modified. Users see and manage only their own requests
+    via `/me/requests`; the queue and the approve/deny actions are
+    admin-only.
+
+    Create-side budget: a per-member rate budget guards creation (a
+    refusal answers 429 with Retry-After), and a standing cap on
+    how many requests a member may keep pending answers 409
+    `quota.exceeded` with the quota discriminator pair
+    (`kind: requests`, `reset: on_release`).
+  version: '1.0.0'
+
+servers:
+  - url: /
+    description: Relative to the Phlix hub root.
+
+paths:
+  /api/v1/me/requests:
+    post:
+      summary: Submit a media request
+      description: |
+        Requires a valid bearer token. `type` must be `movie` or
+        `series`; `tmdb_id` a positive integer; `title` non-empty. A
+        duplicate of an ALREADY-PENDING request for the same target
+        creates no second row — the pending row is echoed back with
+        HTTP 200 and `message: "Request already pending."` (a 201 would
+        claim a creation that did not happen). A fresh request creates
+        the row and answers 201.
+      operationId: createMyRequest
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateRequest'
+      responses:
+        '201':
+          description: >-
+            Request created — `{request, message}` with the new row.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateResponse'
+        '200':
+          description: >-
+            Duplicate of an existing pending request — no new row;
+            the pending row is echoed with
+            `message: "Request already pending."`.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateResponse'
+        '400':
+          description: >-
+            Validation refusal with a stable `code`: `invalid_type`,
+            `invalid_tmdb_id`, or `missing_title`.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          description: >-
+            Per-member pending cap reached — `code: "quota.exceeded"`
+            with the quota discriminator fields (`kind: "requests"`,
+            `reset: "on_release"`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: >-
+            Create budget exhausted — central rate-limit mapping,
+            carries Retry-After.
+          headers:
+            Retry-After:
+              description: Seconds to wait before retrying.
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    get:
+      summary: List the current user's requests
+      description: >-
+        Requires a valid bearer token. Supports `?status=pending`,
+        `?status=available` or `?status=all` (default: all of the
+        user's requests).
+      operationId: listMyRequests
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: status
+          in: query
+          required: false
+          description: Optional status filter.
+          schema:
+            type: string
+            enum: [pending, available, all]
+      responses:
+        '200':
+          description: The user's requests and their count.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RequestList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/v1/me/requests/{id}:
+    get:
+      summary: Fetch one of the current user's requests
+      operationId: getMyRequest
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+      responses:
+        '200':
+          description: The request row.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [request]
+                properties:
+                  request:
+                    $ref: '#/components/schemas/MediaRequest'
+        '400':
+          description: Empty request id (`missing_request_id`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: The request belongs to another user (`not_request_owner`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: No such request (`request_not_found`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    delete:
+      summary: Delete one of the current user's requests
+      description: >-
+        Only a `pending` request should be deleted; the row is removed
+        and the answer is 204 with NO body. A foreign id answers 403
+        (`not_request_owner`); an unknown id 404.
+      operationId: deleteMyRequest
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+      responses:
+        '204':
+          description: Request deleted — no body.
+        '400':
+          description: Empty request id (`missing_request_id`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: The request belongs to another user (`not_request_owner`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: No such request (`request_not_found`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/v1/admin/requests:
+    get:
+      summary: List the admin request queue
+      description: >-
+        Requires a valid bearer token held by an administrator
+        (`is_admin = true`); otherwise 403 `admin_required`. Supports
+        `?status=pending|approved|available|rejected|all`; an unknown
+        status value falls back to `pending`. Default: `pending`.
+      operationId: listAdminRequests
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [pending, approved, available, rejected, all]
+            default: pending
+      responses:
+        '200':
+          description: The queue and its count.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RequestList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Caller is not an administrator (`admin_required`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/v1/admin/requests/{id}/approve:
+    post:
+      summary: Approve a pending request
+      description: |
+        Admin-only. Transitions a `pending` request to `approved` and
+        pushes it to the media backend (Radarr for movies, Sonarr for
+        series). A second click, or another admin having acted first,
+        lands on the non-pending arm: 409 `approve_failed`
+        ("This request was already approved or denied"). Only a genuine
+        backend refusal answers 500.
+      operationId: approveRequest
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+      responses:
+        '200':
+          description: Approved.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Caller is not an administrator (`admin_required`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: No such request (`request_not_found`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: >-
+            Row was no longer pending — second click or another admin
+            acted first (`approve_failed`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: >-
+            The Radarr/Sonarr add genuinely failed — check the arr
+            configuration (`approve_failed`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/v1/admin/requests/{id}/deny:
+    post:
+      summary: Deny a pending request
+      description: |
+        Admin-only. Transitions a `pending` request to `rejected`,
+        optionally recording a `reason`. A second click, or another
+        admin having acted first, answers 409 `deny_failed` ("This
+        request was already approved or denied"); a failed database
+        update answers 500.
+      operationId: denyRequest
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason:
+                  type: string
+                  description: Optional human-readable denial reason stored on the row.
+      responses:
+        '200':
+          description: Denied.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Caller is not an administrator (`admin_required`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: No such request (`request_not_found`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: >-
+            Row was no longer pending — second click or another admin
+            acted first (`deny_failed`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Database update failed (`deny_failed`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  parameters:
+    RequestId:
+      name: id
+      in: path
+      required: true
+      description: Request UUID.
+      schema:
+        type: string
+        format: uuid
+
+  responses:
+    Unauthorized:
+      description: Missing or invalid bearer token (`auth.required`).
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error: Unauthorized
+            code: auth.required
+
+  schemas:
+    ErrorResponse:
+      type: object
+      description: The flat error envelope every hub controller returns.
+      required: [error]
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+        code:
+          type: string
+
+    CreateRequest:
+      type: object
+      required: [type, tmdb_id, title]
+      properties:
+        type:
+          type: string
+          enum: [movie, series]
+        tmdb_id:
+          type: integer
+          minimum: 1
+        title:
+          type: string
+          minLength: 1
+        poster_url:
+          type: string
+          description: Optional poster URI.
+        season:
+          type: integer
+          nullable: true
+          description: Series only.
+        episode:
+          type: integer
+          nullable: true
+          description: Series only.
+
+    MediaRequest:
+      type: object
+      description: >-
+        One request row exactly as the manager serialises it (the field
+        is `user_id`).
+      required: [id, user_id, type, tmdb_id, title, status, created_at, updated_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        user_id:
+          type: string
+          format: uuid
+          description: The requesting user.
+        type:
+          type: string
+          enum: [movie, series]
+        tmdb_id:
+          type: integer
+        title:
+          type: string
+        poster_url:
+          type: string
+          nullable: true
+        season:
+          type: integer
+          nullable: true
+        episode:
+          type: integer
+          nullable: true
+        status:
+          type: string
+          enum: [pending, approved, available, rejected]
+        rejection_reason:
+          type: string
+          nullable: true
+        created_at:
+          type: string
+          description: ISO 8601 timestamp.
+        updated_at:
+          type: string
+          description: ISO 8601 timestamp.
+
+    RequestList:
+      type: object
+      required: [requests, count]
+      properties:
+        requests:
+          type: array
+          items:
+            $ref: '#/components/schemas/MediaRequest'
+        count:
+          type: integer
+
+    CreateResponse:
+      type: object
+      required: [request, message]
+      properties:
+        request:
+          $ref: '#/components/schemas/MediaRequest'
+        message:
+          type: string
+
+    ActionResponse:
+      type: object
+      required: [message, request_id]
+      properties:
+        message:
+          type: string
+        request_id:
+          type: string
+          format: uuid

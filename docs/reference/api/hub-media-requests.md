@@ -5,6 +5,11 @@ Base URL: `/api/v1`
 All endpoints return JSON. User endpoints require a valid bearer token.
 Admin endpoints additionally require the authenticated user to have `is_admin = true`.
 
+The machine-readable OpenAPI spec for these endpoints is served alongside this
+page at [/reference/api/hub-media-requests.yaml](/reference/api/hub-media-requests.yaml) —
+it lives in the repo under `docs/public/reference/api/` so the build ships it
+verbatim.
+
 ## Request Object
 
 ```json

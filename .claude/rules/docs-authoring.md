@@ -126,4 +126,19 @@ OpenAPI `.yaml` — e.g. `docs/reference/api/hub-jwks.md` alongside
 only from the public directory, so a `.yaml` under `docs/reference/api/`
 404s at runtime (the defect TW-089 cured). Pages reference the spec by its
 served path — `/reference/api/<name>.yaml`, reached relatively from other
-sections as `../reference/api/<name>.yaml`.
+sections as `../reference/api/<name>.yaml` — written as a markdown LINK, never
+bare inline code, so readers can click straight through to the spec.
+
+`tests/api-spec-pairing.test.ts` enforces the rule and runs in `npm test`,
+which both CI jobs execute before `docs:build`. It checks: no `.yaml`/`.yml`
+file sits under `docs/reference/api/`; every prose page there either has
+`docs/public/reference/api/<basename>.yaml` and links that served path, or
+carries an explicit opt-out marker in its source —
+`<!-- api-spec-pairing: N/A — <reason> -->`; every served spec has a paired
+prose page or a documented home exception in the test's exception map, and
+each exception's prose home must actually link the spec; and every markdown
+link to a `.yaml` anywhere under `docs/` (outside `docs/old/` and
+`docs/.vitepress/`) resolves to a file under `docs/public/`. Current home
+exception: `admin-plugins.yaml`, whose prose home is
+`docs/plugins/plugin-catalog.md` (linked there relatively, together with
+`docs/plugins/install-from-catalog.md`).

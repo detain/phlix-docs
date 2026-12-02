@@ -191,7 +191,7 @@ Time-bucketed traffic gauges (pending requests, 503/504 counts, latency histogra
 `metrics_rollup` — query shapes and column list in
 [Relay Tuning](./relay-tuning.md#relay-observability-metrics).
 
-## What can go wrong
+## What Can Go Wrong
 
 **Hub OOM.** There is no unlimited session-count knob to mis-set, because per-tunnel memory is
 bounded in code: relay backlog per tunnel is capped at 32 MiB (`Tunnel::MAX_PENDING_BYTES`) —

@@ -67,7 +67,7 @@ of env vars named for the surface. `<SURFACE>` ∈ `REGISTER`, `REFRESH`,
 | `RATE_LIMIT_REFRESH_MAX` / `_WINDOW` | `30` / `60` | Token-refresh attempts per window. |
 | `RATE_LIMIT_WEBAUTHN_START_MAX` / `_WINDOW` | `10` / `60` | WebAuthn login-ceremony start attempts per window. |
 | `RATE_LIMIT_WEBAUTHN_FINISH_MAX` / `_WINDOW` | `10` / `60` | WebAuthn login-ceremony finish attempts per window. |
-| `RATE_LIMIT_PIN_VERIFY_MAX` / `_WINDOW` | `5` / `300` | Pair-verify PIN attempts (the `pin_verify` surface, S81) per window. |
+| `RATE_LIMIT_PIN_VERIFY_MAX` / `_WINDOW` | `5` / `300` | Profile-PIN verification attempts (`pin_verify`, S81) per window. |
 | `RATE_LIMIT_JWKS_MAX` / `_WINDOW` | `120` / `60` | Public JWKS (`/.well-known/jwks.json`) requests per window. |
 | `RATE_LIMIT_WS_CONNECT_MAX` / `_WINDOW` | `30` / `60` | WebSocket (`:8097`) connection attempts per window. |
 | `RATE_LIMIT_QUICK_CONNECT_INITIATE_MAX` / `_WINDOW` | `10` / `3600` | Quick-connect initiations (`quick_connect_initiate`, S518) per IP per window. |
@@ -79,8 +79,8 @@ of env vars named for the surface. `<SURFACE>` ∈ `REGISTER`, `REFRESH`,
 > Register / refresh / WebAuthn / PIN-verify and the quick-connect + telemetry
 > surfaces use a **shared DB-backed** limiter (migration
 > `085_rate_limit_buckets.sql`) so the budget is truly global across all HTTP
-> workers. Quick-connect spans two devices — an unpaired phone initiates, an
-> already-authenticated client approves — so `quick_connect_initiate` and
+> workers. Quick-connect spans two devices — an unpaired TV initiates and polls, a
+> signed-in phone (app) approves — so `quick_connect_initiate` and
 > `quick_connect_status` key on IP while `quick_connect_approve` keys on the
 > user. JWKS and WS-connect use a worker-local in-memory limiter (JWKS is
 > cache-frontable; the `:8097` WS worker runs `count=1`, so per-worker equals
@@ -101,7 +101,7 @@ of env vars named for the surface. `<SURFACE>` ∈ `REGISTER`, `REFRESH`,
 | ------------------------------- | ------- | ----------- |
 | `PHLIX_HUB_URL`                 | _unset_ | Base URL of the Phlix Hub to pair with (e.g. `https://hub.example.com`). When set, the server initiates pairing automatically on startup if enrolled. See `Phlix\Hub\HubClient` and `config/hub.php`. |
 | `PHLIX_HUB_JWKS_URL`            | _unset_ | URL of the Hub's JWKS endpoint for validating hub-issued JWTs. Typically set automatically during enrollment. See `Phlix\Hub\HubJwtValidator` and `config/hub.php`. |
-| `PHLIX_HUB_KEY_PATH`            | _unset_ (resolution chain) | Location of this server's Ed25519 hub-identity key pair. Resolution order (`Phlix\Hub\Ed25519KeyManager::resolveKeyPath()`): (1) the `hub.key_path` config value when set (itself env-sourced via `EnvConfig::nullableText`), (2) this env var — covers the manual-fallback constructors, (3) the **legacy** `config/hub-server-key.pem` if that file exists (so pre-SH-019 pairings keep their identity), (4) the default `var/hub-server-key.pem`, created mode `0700` by the key generator. SH-019 removed every default key from the git tree and `.gitignore`s `*.pem` — provision the key with the generator, do not commit one. See `config/hub.php`. |
+| `PHLIX_HUB_KEY_PATH`            | _unset_ (resolution chain) | Location of this server's Ed25519 hub-identity key pair. Resolution order (`Phlix\Hub\Ed25519KeyManager::resolveKeyPath()`): (1) the `hub.key_path` config value when set (itself env-sourced via `EnvConfig::nullableText`), (2) this env var — covers the manual-fallback constructors, (3) the **legacy** `config/hub-server-key.pem` if that file exists (so pre-SH-019 pairings keep their identity), (4) the default `var/hub-server-key.pem` — the generator creates the containing directory mode `0700` and writes the key file `0600` atomically. SH-019 removed every default key from the git tree and `.gitignore`s `*.pem` — provision the key with the generator, do not commit one. See `config/hub.php`. |
 | `PHLIX_HUB_ENROLLMENT_TOKEN`    | _unset_ | **Documented but not implemented — do not set.** No code in phlix-server reads this variable. Enrollment state lives in the `hub-enrollment.json` file that `Phlix\Hub\HubClient::loadEnrollment()` reads — that loader takes **no env override**, contrary to what earlier revisions of this page claimed. Kept here only so existing scripts know the name is dead; slated for removal from this page. |
 | `PHLIX_HUB_HEARTBEAT_INTERVAL`  | `60`    | Interval in seconds between hub heartbeat calls. Must be between 30 and 3600. See `Phlix\Hub\HubClient::startHeartbeatLoop()` and `config/hub.php`. |
 | `PHLIX_SUBDOMAIN_AUTO_CLAIM`    | `1`     | When truthy (`1`, `true`, `yes`, `on`) automatically claims a *.phlix.media subdomain from the Hub after enrollment. See `Phlix\Hub\SubdomainClient` and `config/hub.php`. |
@@ -171,7 +171,8 @@ plaintext mandate:
   under the same estate default-off law — flipping a mandate to on-by-default is
   a whole-topology owner move, both dials and docs together.
 - Bind hosts default to `0.0.0.0` and are overridable per listener
-  (`HUB_RELAY_BIND`, `HUB_FEDERATION_BIND`).
+  (`HUB_RELAY_BIND`, `HUB_FEDERATION_BIND`, and `HUB_WS_BIND` for the
+  client-facing `:8803`/`:8804` pair).
 - **Direction asymmetry:** the **server-side dial** switch
   `PHLIX_RELAY_REQUIRE_TLS` (Relay Tunnel section) defaults **ON**, while these
   **hub-side bind** mandates default **OFF**. A hardened pair needs
@@ -279,7 +280,7 @@ unreachable too.
 | `PHLIX_PUBLIC_URL` | _unset_ | **Documented but not implemented — do not set.** No code in phlix-server reads this variable (the `Phlix\Server\Core\Application` reference in earlier revisions was false). The server's public authority comes from `PHLIX_DOMAIN` (see the Hub section) and enrollment-derived URLs. |
 | `PHLIX_LOG_LEVEL` | per-handler defaults (`info` for the app file, `error` for the error file, `debug` for events/plugins) | **Live since SRV-OPS (2026-10-14).** Lowers or raises the floor of **every** logger handler at once. PSR-3 level names, case-insensitive; `warn` is accepted as an alias of `warning`. An unknown value fails **soft** — the shipped per-handler defaults stay in force, nothing crashes. Application logs live under `.logs/` split by channel. See `config/logger.php` / `Phlix\Common\Logger\StructuredLogger`. |
 | `PHLIX_LOG_STDOUT` | _unset_ (off) | **Live.** When truthy, adds a `php://stdout` sink carrying ALL channels on top of the file handlers — the container/systemd-journal friendly switch. See `config/logger.php` and `Phlix\Common\Logger\LogChannels::LOG_STDOUT_ENV`. |
-| `PHLIX_WS_URL` | _unset_ (same-origin derivation) | Pin the WebSocket base URL the web shell dials instead of deriving it from the page origin (config seam `window.__PHLIX__.wsUrl`). Accepted grammar: `ws://` or `wss://` + host (or bracketed IPv6) + optional port `1`–`65535` — **no path, query, or userinfo, and no bare `//host`**. Unset/blank keeps the legacy same-origin derivation; a malformed value fails **soft** (falls back to derivation with a one-line notice logged — the shell never breaks). The pinned origin is also admitted by the CSP `connect-src` policy. Use it when the socket is fronted on a different host/port than the page. Read by `Phlix\Server\WebPortal\Controllers\SharedUiController::configuredSocketBaseUrl()` (twins: hub `HUB_WS_URL`, see the Hub section). |
+| `PHLIX_WS_URL` | _unset_ (same-origin derivation) | Pin the WebSocket base URL the web shell dials instead of deriving it from the page origin (config seam `window.__PHLIX__.wsUrl`). Accepted grammar: `ws://` or `wss://` + host (or bracketed IPv6) + optional port `1`–`65535` — **no path, query, or userinfo, and no bare `//host`**. Unset/blank keeps the legacy same-origin derivation; a malformed value fails **soft** back to that derivation — the shell never breaks; unlike the hub twin, a rejected value is not logged. The pinned origin is also admitted by the CSP `connect-src` policy. Use it when the socket is fronted on a different host/port than the page. Read by `Phlix\Server\WebPortal\Controllers\SharedUiController::configuredSocketBaseUrl()` (twins: hub `HUB_WS_URL`, see the Hub section). |
 | `PHLIX_SSRF_ALLOW_CIDRS` | _empty_ | Comma-separated CIDR list **added to** the SSRF guard's allowlist, overriding its default private-range deny (loopback, `0.0.0.0`/`::`, link-local incl. `169.254.169.254`, RFC1918, CGNAT `100.64.0.0/10`, ULA `fc00::/7`). Set it when a webhook target or plugin-catalog source legitimately lives on a private range. Consulted at admin-config time (webhook create, plugin source add) and on outbound dispatch — never on the media hot path. See `Phlix\Common\Net\SsrfGuard`. |
 
 ### Listen endpoints (`Phlix\Server\Runtime\ListenEndpoints`)
@@ -337,7 +338,7 @@ any of the others when your database is remote or renamed. See `config/database.
 | `DB_PASSWORD` | _empty_ | Database password consumed by `config/database.php` `connections.mysql.password` via `getenv('DB_PASSWORD')`. Set this on every non-dev install. |
 | `DB_POOL_ENABLED` | `1` | The per-worker coroutine connection pool is **on by default** (Stream Quality/ABR step S9): each coroutine leases its own connection so independent queries within a worker run in parallel instead of serialising on one shared socket. Set `DB_POOL_ENABLED=0` (or `false`/`no`/`off`) to opt back into the single-connection mutex path. See `config/database.php`. |
 | `DB_POOL_SIZE` | `8` | Per-worker connection-pool ceiling while `DB_POOL_ENABLED` is on (the default). The server-wide max is roughly (worker count × pool size); keep it under MySQL `max_connections`. See `config/database.php`. |
-| `PHLIX_REQUIRE_DB_CREDENTIALS` | `0` | Legacy explicit-strictness alias (read with `filter_var(..., FILTER_VALIDATE_BOOLEAN)`). When truthy, `config/database.php` enforces the empty/missing-`DB_PASSWORD` refusal **in every environment**, not just production — and it **outranks** `PHLIX_ALLOW_EMPTY_DB_PASSWORD` (both set → refuse). |
+| `PHLIX_REQUIRE_DB_CREDENTIALS` | `0` | Legacy explicit-strictness alias (read with `filter_var(..., FILTER_VALIDATE_BOOLEAN)`). When truthy **and** `PHLIX_ENV=production`, forces the empty/missing-`DB_PASSWORD` refusal even when `PHLIX_ALLOW_EMPTY_DB_PASSWORD` is on (both set → refuse — it **outranks** the opt-out). Outside production the credential-guard block in `config/database.php` is never entered, so this alias arms nothing on dev/staging hosts whatever it is set to. |
 | `PHLIX_ALLOW_EMPTY_DB_PASSWORD` | `0` | When truthy, restores the historic **warn-only** posture for the production-tier credential guard: an *unset* `DB_PASSWORD` logs a startup warning instead of refusing, and an explicitly-empty value stays silent (escape hatch for containers injecting credentials through another channel — leave unset on real installs). Overridden by `PHLIX_REQUIRE_DB_CREDENTIALS=1`. See `config/database.php`. |
 
 > **Production refusal is fatal by default (platform-037).** When `PHLIX_ENV` is
@@ -370,11 +371,11 @@ Controls the theme-audio pass of the metadata scan (feature M3): local Emby/Kodi
 Plex theme-music-archive fallback for series. A hit is stored as
 `metadata_json.theme_audio_url`; every miss degrades to "no theme audio" and never
 fails the scan. Movies resolve from local files only. Read by `config/theme_music.php`
-→ `Phlix\Media\Metadata\ThemeMusicResolver`.
+→ `Phlix\Media\Metadata\ThemeMusic\ThemeMusicResolver`.
 
 | Variable | Default | Description |
 | --- | --- | --- |
-| `PHLIX_THEME_MUSIC_ENABLED` | **on** | Master switch. Unset or truthy enables the pass; only the false words (`0`, `false`, `no`, `off`) disable it. |
+| `PHLIX_THEME_MUSIC_ENABLED` | **on** | Master switch. Unset or empty defaults to on; only the truthy words (`1`, `true`, `yes`, `on`) keep it enabled — any other value, including unrecognized ones, disables the pass. |
 | `PHLIX_THEME_MUSIC_SOURCE` | `local_then_plex` | Where theme audio may come from: `local_then_plex` (local files first, remote series fallback), `local_only` (never contacts the remote archive), or `off`. Unset or unrecognized values fall back to `local_then_plex`. |
 | `PHLIX_THEME_MUSIC_CACHE_DIR` | `<repo>/var/theme-music` | Writable directory for downloaded remote theme audio. |
 | `PHLIX_THEME_MUSIC_TIMEOUT` | `8` | Timeout in seconds for the remote archive fetch. Must be a positive integer; anything else uses `8`. |

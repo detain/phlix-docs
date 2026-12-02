@@ -121,8 +121,9 @@ ingress:
     cert-manager.io/cluster-issuer: "letsencrypt-prod"
     nginx.ingress.kubernetes.io/proxy-read-timeout: "86400"
     nginx.ingress.kubernetes.io/proxy-send-timeout: "86400"
-    nginx.ingress.kubernetes.io/upstream-hdrs: "Upgrade"
-    nginx.ingress.kubernetes.io/websocket-services: "phlix-websocket"
+    nginx.ingress.kubernetes.io/proxy-body-size: "100m"
+  # The ingress fronts the HTTP API (:8096) only; the SyncPlay WebSocket
+  # worker (:8097) is a separate listener needing its own L4 route — see §6.
   hosts:
     - host: phlix.example.com
       paths:
@@ -257,12 +258,45 @@ ingress:
     cert-manager.io/cluster-issuer: "letsencrypt-prod"
     nginx.ingress.kubernetes.io/proxy-read-timeout: "86400"
     nginx.ingress.kubernetes.io/proxy-send-timeout: "86400"
-    # WebSocket proxying
-    nginx.ingress.kubernetes.io/proxy-http-version: "1.1"
-    nginx.ingress.kubernetes.io/upstream-hdrs: "Upgrade"
-    nginx.ingress.kubernetes.io/websocket-services: "phlix-websocket"
-    nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: "100m"
 ```
+
+These match the chart defaults in `k8s/helm/phlix/values.yaml`: long timeouts for
+streaming/long-lived HTTP requests and a larger body size for backup imports. The
+chart ships **no** WebSocket annotations, because they would not help — the
+`phlix-websocket` Service and the two upgrade-header/router-service annotation
+keys that older guides cited for it are fabrications: neither key is handled by
+ingress-nginx, and no such Service exists in this chart.
+The chart's own values.yaml note is explicit:
+
+> the ingress fronts the HTTP API only (:8096 container worker). The SyncPlay
+> WebSocket worker is a SEPARATE listener (:8097 container / service.websocket.port)
+> and cannot be reached through these path rules — give it its own L4 route
+> (LoadBalancer/NodePort or TCP mesh route).
+
+Confirmed against `templates/ingress.yaml`: every ingress path rule sends traffic
+to `service.http.port` (named `http`, targetPort `:8096`). Nothing routes through
+the ingress to the WS worker.
+
+### Exposing the WebSocket worker (:8097) — L4, not Ingress
+
+The single chart-owned Service declares two named ports (see
+`templates/service.yaml`): `http` (targetPort `:8096`) and `websocket`
+(targetPort `:8097`). Give the SyncPlay WebSocket listener an L4 route on that
+`websocket` port:
+
+- `service.type: LoadBalancer` — the cloud LB exposes both service ports:
+  `service.http.port` (default 80 → `:8096`) and `service.websocket.port`
+  (default 8097 → `:8097`).
+- `service.type: NodePort` — kube-proxy assigns node ports for both named
+  Service ports.
+- A TCP-capable mesh/gateway route that selects the Service's `websocket`
+  named port.
+
+(SyncPlay clients then reach the WS worker on port `8097`; the server's listen
+ports are env-tunable via `PHLIX_HTTP_PORT` / `PHLIX_WS_PORT`, but inside
+Kubernetes prefer the chart defaults so `containerPort`/probes stay in sync —
+see the §7 ports note.)
 
 ### Traefik
 
@@ -271,11 +305,16 @@ ingress:
   annotations:
     cert-manager.io/cluster-issuer: "letsencrypt-prod"
     traefik.ingress.kubernetes.io/router.entrypoints: "websecure"
-    traefik.ingress.kubernetes.io/router.http-services: "phlix-http"
-    traefik.ingress.kubernetes.io/router.headers.customrequestheaders: "Upgrade: websocket"
 ```
 
-If using Traefik's `IngressRoute` CRD instead of plain Ingress, see the [Traefik docs](https://doc.traefik.io/traefik/routing/providers/kubernetes-ingress/).
+`router.entrypoints` is the real Traefik Ingress annotation among those older
+guides cited; the router-service and custom-request-headers keys they list
+alongside it are not Traefik ingress-route annotations and are not needed here.
+Traefik forwards a WebSocket `Upgrade` on an HTTP route automatically, but that
+is moot for the SyncPlay worker: per the chart note above, `:8097` is not
+reachable through any Ingress and needs the L4 route from the previous
+subsection. If you do need request-header rewriting for the HTTP API, use a
+Traefik `Middleware` CRD rather than an invented annotation.
 
 ---
 
@@ -425,8 +464,8 @@ There are no semver (`v1.2.3`) image tags to upgrade to — the Docker workflow 
 - **Symptom:** HTTP requests return 502, or WebSocket connections fail immediately
 - **Cause 1:** No ingress controller is installed in the cluster
   - **Fix:** Install nginx-ingress: `helm install ingress-nginx ingress-nginx/ingress-nginx --namespace ingress-nginx --create-namespace`
-- **Cause 2:** WebSocket annotations missing from Ingress (required for the WebSocket port 3473)
-  - **Fix:** Ensure the ingress annotations include the WebSocket proxy directives listed in §6
+- **Cause 2:** No L4 route for the WebSocket worker — SyncPlay uses port `8097`, and Ingress path rules cannot reach it (the chart's ingress fronts the HTTP API `:8096` only)
+  - **Fix:** Expose the Service's `websocket` named port (targetPort `:8097`) via `service.type: LoadBalancer`/`NodePort` or a TCP-capable mesh route — see §6
 - **Verify:** `kubectl describe ingress phlix-xxxx` shows backend services correctly; check nginx-ingress logs: `kubectl logs -n ingress-nginx -l app.kubernetes.io/name=ingress-nginx`
 
 ---

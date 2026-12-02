@@ -31,7 +31,7 @@ Pages served by the Hub dial the hub relay socket and honor the `HUB_WS_URL` / `
 When Phlix is behind a reverse proxy:
 
 1. Set the `TRUSTED_PROXIES` environment variable to a comma-separated IP/CIDR list of every proxy hop in front of Phlix. The default is **loopback only** — the CIDRs `127.0.0.0/8` and `::1/128` (`TrustedProxyResolver::DEFAULT_TRUSTED_PROXIES`) — which is correct for the stock install where nginx/HAProxy front Phlix over loopback; set this only when a **non-loopback** proxy is in the path. The env is the only lever: `config/server.php` carries a `trusted_proxies` line, but it is an **introspection-only reflection** of the env (`TrustedProxyResolver::configuredProxies()`) — editing that key in the file has no effect, because the resolver reads the environment itself.
-2. Ensure the proxy forwards `X-Forwarded-Proto`, `X-Forwarded-Host`, and `X-Forwarded-Port` headers, and appends the real client to `X-Forwarded-For` (nginx `$proxy_add_x_forwarded_for`, HAProxy `option forwardfor`).
+2. Ensure the proxy forwards `X-Forwarded-Proto` (Phlix derives the request scheme from it) and appends the real client to `X-Forwarded-For` (nginx `$proxy_add_x_forwarded_for`, HAProxy `option forwardfor`; `TrustedProxyResolver` walks that list right-to-left and falls back to the proxy-set `X-Real-IP`). Phlix reads neither `X-Forwarded-Host` nor `X-Forwarded-Port` — the public host comes from the request `Host` header the proxy presents, which must match `PHLIX_DOMAIN` (see below).
 
 ::: warning Rate-limit client-IP keying
 `TRUSTED_PROXIES` is also what lets the built-in [auth rate limiter](/security/hardening#_11-auth-rate-limiting-built-in) derive the **real** client IP from `X-Forwarded-For`/`X-Real-IP`. If your non-loopback proxy hops are **not** listed here, every request buckets under the proxy's address (one abuser locks out everyone) or a client-forged `X-Forwarded-For` can dodge the limit. List each hop that fronts Phlix.
@@ -164,7 +164,11 @@ Set it to the host your clients actually use through the proxy. There is no sepa
 
 **Problem: Redirects go to the internal port instead of the proxy**
 
-Ensure the proxy forwards `X-Forwarded-Host` and `X-Forwarded-Port`, and — when the proxy is not on loopback — that its address is listed in the `TRUSTED_PROXIES` env.
+Phlix builds host-derived URLs from the request `Host` header — it reads neither `X-Forwarded-Host` nor `X-Forwarded-Port`. Check, in order:
+
+1. **The proxy presents the public `Host`.** The nginx blocks above do this with `proxy_set_header Host $host`, and Caddy forwards the incoming `Host` unchanged by default. The Apache example does **not**: its `ProxyPassReverse` only rewrites response `Location` headers — by default Apache presents the *backend address* as the upstream `Host`, so add `ProxyPreserveHost On` to the virtual host to pass the browser's hostname through.
+2. **`X-Forwarded-Proto` carries `https`** so the derived scheme is correct.
+3. **`PHLIX_DOMAIN` equals that public host[:port].** With a wrong or absent `PHLIX_DOMAIN` the derivation is *refused* (an actionable 503), never forged — so if URLs really do come back pointing at the internal port, the upstream `Host` header is leaking the bind host:port; fix the `Host` handling (check 1), not a header list.
 
 **Problem: Watch Together never syncs (or the status pill sticks on "Re-syncing…")**
 

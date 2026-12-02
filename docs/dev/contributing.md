@@ -29,9 +29,9 @@ Branch → commit → PR → squash-merge → delete. PSR-12, phpstan level 9, a
 
 ## Cloning all repositories
 
-Phlix is split across many small repositories under the [`detain`
-organization](https://github.com/orgs/detain/repositories?q=phlix). The table
-below names every component this site documents.
+Phlix is split across many small repositories under the
+[`detain` GitHub account](https://github.com/detain?tab=repositories&q=phlix).
+The table below names every component this site documents.
 
 | Repository | Language / stack | What it runs |
 |-----------|-----------------|---------------|
@@ -298,12 +298,13 @@ next bump across the estate.
 
 The repo-wide opt-in `FORCE_JAVASCRIPT_ACTIONS_TO_NODE24=true` env shim
 has been removed everywhere **except one named residual**:
-`phlix-roku-client` still sets it at workflow level
-(`.github/workflows/test.yml`, repo-wide `env:` block). The action majors
-now run on Node 24 natively, so the shim is redundant; it is slated to
-clear when the next pin bump lands in the roku repo. Do not re-introduce
-it anywhere else, and do not copy the roku workflow's env block into new
-repos.
+`phlix-roku-client` still sets it in the job-level `env:` block of the
+single `test` job in `.github/workflows/test.yml` — not a workflow-wide
+`env:`, and the repo's other workflows (`lint.yml`, `package.yml`) do not
+set it. The action majors now run on Node 24 natively, so the shim is
+redundant; it is slated to clear when the next pin bump lands in the roku
+repo. Do not re-introduce it anywhere else, and do not copy the roku
+job's env block into new repos.
 
 **When a new action major lands:** bump every workflow across every
 phlix repo in lock-step. We deliberately do not pin minors (e.g.

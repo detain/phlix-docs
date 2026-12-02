@@ -24,16 +24,23 @@ A catalog document looks like this:
 
 ```json
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "name": "Phlix Official Plugins",
   "plugins": [
     {
       "name": "phlix-plugin-anidb",
       "title": "AniDB",
       "type": "metadata-provider",
-      "summary": "Anime metadata from AniDB.",
-      "description": "Longer description shown in the plugin detail panel.",
       "repo": "https://github.com/detain/phlix-plugin-anidb",
+      "ref": "a32813d1ee159c9ca2254eaa4a7a02eff4deba0d",
+      "artifactSha256": "3741d0762cb7fa3f55fba7972beb179f25db504f790a0708c763a87cf5b4df1d",
+      "version": "0.4.1",
+      "minServerVersion": "1.2.0",
+      "summary": "Anime metadata from AniDB.",
+      "description": "AniDB metadata provider — anime titles, descriptions, episodes and ratings via the AniDB UDP API and daily title dump.",
+      "verified": true,
+      "deprecated": false,
+      "yanked": false,
       "author": "detain",
       "tags": ["anime", "metadata"]
     }
@@ -41,10 +48,24 @@ A catalog document looks like this:
 }
 ```
 
-Only **`name`** and **`repo`** are required per entry — every other field
-(`title`, `type`, `summary`, `description`, `author`, `tags`) degrades to a
-sensible empty default, so a sparse catalog still renders. `repo` is the git
-repository URL the plugin installs from (it is handed verbatim to the existing
+Under `schemaVersion` 2 the official schema
+([`plugins.schema.json`](https://github.com/detain/phlix-plugins/blob/master/plugins.schema.json),
+CI-enforced in the `phlix-plugins` repo) requires **eight keys per entry** —
+`name`, `title`, `type`, `repo`, `ref`, `artifactSha256`, `version` and
+`minServerVersion` — and rejects unknown keys. `ref` pins the exact 40-hex
+commit and `artifactSha256` pins the 64-hex SHA-256 of the archive downloaded
+from it; `version` is a semver string (the catalog also carries a twin entry
+per plugin with `version` set to the literal `"dev"`, always HEAD-pinned and
+never `verified`). Optional keys are `summary`, `description`, `verified`,
+`deprecated`, `yanked`, `deprecationMessage`, `author` and `tags`.
+
+The server's own catalog reader is deliberately lenient: a hand-edited
+private catalog with only `name` and `repo` still **renders** in the admin UI
+(`title` falls back to `name`), but an entry without both the `ref` and
+`artifactSha256` pin is **refused at install** by default — supply-chain
+default-deny. Set `PHLIX_PLUGINS_ALLOW_UNVERIFIED=1` only if you knowingly
+want to install unpinned entries. `repo` is the git repository URL the plugin
+installs from (it is handed verbatim to the existing
 [install-from-URL](./install-from-url.md) flow).
 
 ### Browsing from the admin UI
@@ -180,7 +201,12 @@ OpenID Connect / OAuth2 authentication provider plugin. Adds SSO login
 via any OIDC-compliant identity provider (Keycloak, Authelia, Authentik,
 Google Workspace, GitHub OAuth).
 
-**Repository:** `detain/phlix-plugin-oidc` (bundled in `src/Plugins/Oidc/`)
+**Not a catalog plugin:** OIDC ships **bundled with phlix-server** — the
+code and its manifest live in the server repo at `src/Plugins/Oidc/`, and
+it is never published as a standalone `detain/phlix-plugin-oidc` repository
+or listed in the official `phlix-plugins` catalog. It is enabled (and its
+login routes always registered) by the server itself, not installed from a
+catalog.
 
 **Features:**
 - Authorization Code flow with PKCE support
@@ -202,17 +228,25 @@ Google Workspace, GitHub OAuth).
     "provider_url": { "type": "string", "required": true, "secret": false },
     "client_id": { "type": "string", "required": true, "secret": false },
     "client_secret": { "type": "string", "required": true, "secret": true },
-    "scopes": { "type": "string", "required": false, "default": "openid profile email" }
+    "scopes": { "type": "string", "required": false, "default": "openid profile email" },
+    "redirect_uri": { "type": "string", "required": false, "secret": false }
   }
 }
 ```
 
 **Configuration:**
-1. Install the plugin from the admin UI
-2. Navigate to **Admin → Auth Providers → OIDC**
-3. Enter your OIDC provider's base URL, client ID, and client secret
-4. Register `https://your-phlix-server/auth/oidc/callback` as a redirect URI in your OIDC provider
-5. Save settings and enable the provider
+1. The plugin is bundled with the server — there is nothing to install from a
+   catalog. Navigate to **Admin → Auth Providers → OIDC**
+2. Enter your OIDC provider's base URL, client ID, and client secret
+3. Register your callback URL `https://your-phlix-server/auth/oidc/callback`
+   as an allowed redirect URI in your OIDC provider. The server resolves the
+   callback it sends in this order: the absolute `redirect_uri` plugin
+   setting if you filled one in; otherwise it derives
+   `<scheme>://<Host>/auth/oidc/callback` from the request only when the
+   request `Host` matches the server's configured `PHLIX_DOMAIN`. With
+   neither a `redirect_uri` setting nor a matching `PHLIX_DOMAIN`, the login
+   start fails closed with `503 callback_url_not_configured`
+4. Save settings and enable the provider
 
 **Supported providers:**
 - Keycloak (any version with OIDC support)

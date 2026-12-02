@@ -366,7 +366,7 @@ openssl s_client -connect hub.example.com:443 \
 
 **Cause:** The Hub has no Prometheus instrumentation and no `/metrics` endpoint — only the static `/health` liveness route. The admin metrics API (`/api/v1/admin/metrics/*`) is an authenticated JSON read surface, not a scrape target.
 
-**Fix:** Don't scrape the Hub for metrics. Drive dashboards and alerts off the real signals instead: the admin metrics API (snapshot/history/connections/routes), the admin dashboard summary (`/api/v1/admin/dashboard/summary`), MySQL/MariaDB queries for what the APIs lack, structured logs, and host-level `node_exporter`. If you want the numbers inside Prometheus, poll the metrics API from a textfile/JSON exporter of your own. See [Admin metrics API](#5-admin-metrics-api) and [Dashboards & Alerting](#dashboards-alerting).
+**Fix:** Don't scrape the Hub for metrics. Drive dashboards and alerts off the real signals instead: the admin metrics API (snapshot/history/connections/routes), the admin dashboard summary (`/api/v1/admin/dashboard/summary`), MySQL/MariaDB queries for what the APIs lack, structured logs, and host-level `node_exporter`. If you want the numbers inside Prometheus, poll the metrics API from a textfile/JSON exporter of your own. See [Admin metrics API](#_5-admin-metrics-api) and [Dashboards & Alerting](#dashboards-alerting).
 
 ### Health Check Treated as a Health Verdict (false confidence)
 

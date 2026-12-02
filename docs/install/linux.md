@@ -27,14 +27,18 @@ The manual step-by-step below is the same workflow done by hand; you only need i
 
 ## 1. Supported operating systems
 
-| Distro | Version | Package manager | Notes |
-|--------|---------|-----------------|-------|
-| Ubuntu | 22.04+ (LTS) | APT | LTS recommended |
-| Debian | 12+ (Bookworm) | APT | Testing/stable |
-| Fedora | 40+ | DNF/RPM | RPM Fusion needed for FFmpeg |
+| Distro | Version | Package manager | PHP 8.3 source |
+|--------|---------|-----------------|----------------|
+| Ubuntu | 22.04+ (LTS) | APT | 24.04 ships PHP 8.3 in `php-*`; 22.04 ships 8.1 — install the `php8.3-*` pins from the ondrej/php PPA (§2a) |
+| Debian | 12+ (Bookworm) | APT | Ships PHP 8.2 — install the `php8.3-*` pins from the sury.org repo (§2a) |
+| Fedora | 40+ | DNF/RPM | F40+ ships PHP 8.3; RPM Fusion needed for FFmpeg |
 | General (source) | Any modern | Source compile | PHP 8.3 from source |
 
-Use a non-root sudo user for all steps below.
+Use a non-root sudo user for all steps below. The automated `scripts/install.sh` is
+the Ubuntu/Debian (APT) path, and it asserts the PHP version itself — the install
+continues but warns when `php -r 'echo PHP_VERSION;'` is not 8.3.x / 8.4.x / 8.5.x / 9.x.
+Where this page and that script disagree, the script is authoritative; §7 and §9
+below mirror its generated env file and systemd unit exactly.
 
 ---
 
@@ -42,11 +46,61 @@ Use a non-root sudo user for all steps below.
 
 ### 2a. Ubuntu / Debian (APT)
 
+This is exactly the package set `scripts/install.sh` installs on a distro whose
+default `php-*` meta-packages resolve to PHP 8.3 (Ubuntu 24.04 ships 8.3 by
+default), plus `mysql-server` and `ffmpeg`:
+
 ```bash
-sudo apt update
-sudo apt install -y php-cli php-mysql php-curl php-gd php-zip \
-  php-xml php-mbstring php-bcmath mariadb-server ffmpeg git curl unzip
+sudo apt-get update -y
+sudo apt-get install -y ca-certificates curl git unzip openssl
+sudo apt-get install -y \
+  php-cli php-mysql php-mbstring php-curl php-xml php-bcmath php-gd php-zip php-ldap \
+  mysql-server ffmpeg
 ```
+
+`install.sh` additionally installs `haproxy` (and `certbot` when TLS is requested);
+skip that if you front the server yourself (§10).
+
+Two load-bearing details in that list:
+
+- **`php-ldap` is required.** `ext-ldap` is a hard `composer.json` requirement
+  (S314) — omitting it makes §6's `composer install` refuse to resolve. Every
+  other required extension is already covered: `ctype`, `exif`, `fileinfo`,
+  `iconv`, `posix`, `sockets` ship in `php8.3-common` (pulled by `php-cli`);
+  `dom`/`libxml`/`simplexml` come with `php-xml`; `hash`, `json`, `filter`,
+  `openssl`, `pcntl`, `random`, `sodium`, `zlib` are built into the
+  `php8.3-cli` binary.
+- **No `php-xdebug` on purpose.** The apt package self-enables
+  (`conf.d/20-xdebug.ini`) on every SAPI, and loading it at coroutine teardown
+  causes production faults; workers must not boot with xdebug (the installer
+  even disarms enablements left by older releases).
+
+Verify the interpreter you just installed is 8.3+ before continuing:
+
+```bash
+php -r 'echo PHP_VERSION, "\n";'   # 8.3.x / 8.4.x / 8.5.x / 9.x — install.sh warns otherwise
+```
+
+**Ubuntu 22.04 (PHP 8.1) / Debian 12 (PHP 8.2)** ship older PHP in the bare
+`php-*` names. Install PHP 8.3 from the community repo and use the explicit
+version pins — the same list, `php8.3-`-suffixed, including `php8.3-ldap`:
+
+```bash
+# Ubuntu — ondrej/php PPA:
+sudo add-apt-repository -y ppa:ondrej/php
+
+# Debian 12 — sury.org repo:
+sudo apt-get install -y apt-transport-https lsb-release ca-certificates wget
+sudo wget -qO /etc/apt/trusted.gpg.d/php.gpg https://packages.sury.org/php/apt.gpg
+echo "deb https://packages.sury.org/php/ $(lsb_release -sc) main" | sudo tee /etc/apt/sources.list.d/php.list
+
+sudo apt-get update -y
+sudo apt-get install -y \
+  php8.3-cli php8.3-mysql php8.3-mbstring php8.3-curl php8.3-xml php8.3-bcmath \
+  php8.3-gd php8.3-zip php8.3-ldap mysql-server ffmpeg
+```
+
+Make sure `php` on `PATH` is the 8.3 build (`sudo update-alternatives --config php`).
 
 ### 2b. Fedora (DNF)
 
@@ -55,8 +109,11 @@ First enable RPM Fusion for a full FFmpeg build:
 ```bash
 sudo dnf install -y https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-$(rpm -E %fedora).noarch.rpm
 sudo dnf install -y php-cli php-mysqlnd php-curl php-gd php-zip php-xml \
-  php-mbstring php-bcmath mariadb-server ffmpeg git curl unzip
+  php-mbstring php-bcmath php-ldap mariadb-server ffmpeg git curl unzip
 ```
+
+(`php-ldap` is the same hard extension requirement as §2a; Fedora's F40+ default
+PHP is 8.3.)
 
 ### 2c. PHP Composer (all distros)
 
@@ -91,10 +148,26 @@ user; if your database is remote or renamed, override the matching `DB_*` var in
 ```bash
 sudo mysql_secure_installation
 
+# install.sh creates grants for BOTH '127.0.0.1' (the TCP target) and
+# 'localhost' — Ubuntu's reverse-DNS resolves 127.0.0.1 to localhost, and a
+# PDO connection then matches the 'localhost' row. Without it: "Access denied
+# for user 'phlix'@'localhost'" even though the configured host is 127.0.0.1.
 sudo mysql -e "CREATE DATABASE phlix CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
-sudo mysql -e "CREATE USER 'phlix'@'127.0.0.1' IDENTIFIED BY 'your_strong_password';"
-sudo mysql -e "GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, INDEX, REFERENCES ON phlix.* TO 'phlix'@'127.0.0.1';"
+sudo mysql -e "CREATE USER IF NOT EXISTS 'phlix'@'127.0.0.1' IDENTIFIED BY 'your_strong_password';"
+sudo mysql -e "CREATE USER IF NOT EXISTS 'phlix'@'localhost' IDENTIFIED BY 'your_strong_password';"
+sudo mysql -e "GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, INDEX, REFERENCES, DROP ON phlix.* TO 'phlix'@'127.0.0.1';"
+sudo mysql -e "GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, INDEX, REFERENCES, DROP ON phlix.* TO 'phlix'@'localhost';"
 sudo mysql -e "FLUSH PRIVILEGES;"
+
+# Connection budget (R19-16): the documented pool maths needs ~140 connections
+# against MySQL 8's stock max_connections of 151 — zero headroom, surfacing as
+# a "Too many connections" 500-storm exactly when the server is busiest.
+# install.sh raises the ceiling where it owns the server (SET PERSIST is
+# MySQL-8-only: online, survives restart, idempotent; MariaDB has no PERSIST
+# and an external DB host must not fail the install, so the script does this
+# best-effort and only warns on failure):
+sudo mysql -e "SET PERSIST max_connections = 300;" 2>/dev/null || \
+  echo "Could not raise max_connections — verify it covers the pool budget: mysql -e \"SHOW VARIABLES LIKE 'max_connections'\""
 ```
 
 Replace `your_strong_password` with a real strong password (`openssl rand -base64 24` works).
@@ -111,13 +184,17 @@ sudo mkdir -p /var/phlix/{config,data,logs,backups} /var/log/phlix /var/run/phli
 sudo chown -R phlix:phlix /var/phlix /var/log/phlix /var/run/phlix
 ```
 
+`install.sh` additionally drops a PAM limits file for the service user, but note that
+systemd does **not** read `/etc/security/limits.conf` — the effective file-descriptor
+ceiling for the daemon is the unit's `LimitNOFILE=` line (§9), not the PAM drop-in.
+
 ---
 
 ## 5. Clone phlix-server
 
 ```bash
-sudo mkdir -p /var/www/phlix
-sudo git clone https://github.com/detain/phlix-server.git /var/www/phlix
+sudo mkdir -p /var/www
+sudo git clone --depth 1 --branch master https://github.com/detain/phlix-server.git /var/www/phlix
 cd /var/www/phlix
 ```
 
@@ -128,49 +205,146 @@ cd /var/www/phlix
 With Composer installed (§2c):
 
 ```bash
-sudo composer install --no-dev --optimize-autoloader
-sudo mkdir -p /var/www/phlix/.logs /var/www/phlix/templates_c
+sudo COMPOSER_ALLOW_SUPERUSER=1 composer install --no-dev --optimize-autoloader --no-interaction
+sudo mkdir -p /var/www/phlix/.logs /var/www/phlix/templates_c \
+  /var/www/phlix/var/plugins /var/www/phlix/var/themes /var/www/phlix/var/cache \
+  /var/artwork /var/subtitles /var/cache/phlix/anidb
 sudo chown -R phlix:phlix /var/www/phlix
+sudo chown phlix:phlix /var/artwork /var/subtitles /var/cache/phlix/anidb
 ```
+
+`/var/artwork` (cover art cache), `/var/subtitles` (downloaded subtitle files) and
+`/var/cache/phlix/anidb` (the AniDB plugin's offline title-dump index) are written by the
+service at runtime and must be owned by `phlix`; `install.sh` creates and chowns all of
+them here, and the systemd unit re-admits them through `ReadWritePaths=` (§9).
 
 ---
 
 ## 7. Configure environment
 
-The systemd unit loads variables from `/etc/phlix/env`:
+The systemd unit loads variables from `/etc/phlix/env`. The block below mirrors, verbatim,
+the env file `scripts/install.sh` generates. Only values the script expands at run time
+differ here: the generated timestamp reads `<UTC timestamp>`, `DB_PASSWORD`, `JWT_SECRET`
+and `PHLIX_DOMAIN` stay the page's placeholders (§3 above / the `sed` line below), and the
+flag-dependent lines show the default branch the script writes when `--tls`,
+`--tmdb-api-key`, `--hub-url`, `--db-*` / `--http-port` are not passed:
 
 ```bash
 sudo tee /etc/phlix/env >/dev/null <<'EOF'
-# Phlix Media Server environment
+# Phlix Media Server environment — generated by install.sh on <UTC timestamp>
+# Loaded via the systemd unit's EnvironmentFile= directive.
 
-# config/database.php reads every DB var from the environment. The defaults
-# target a local single-host install (127.0.0.1:3306 / phlix / phlix), so a
-# stock install only needs DB_PASSWORD. Override DB_HOST / DB_PORT /
-# DB_DATABASE / DB_USER here if your database is remote or renamed.
+# Database credentials. config/database.php reads DB_HOST / DB_PORT /
+# DB_NAME (|| DB_DATABASE) / DB_USER (|| DB_USERNAME) / DB_PASSWORD — these are
+# the keys that actually drive the connection, so a non-default --db-* install
+# MUST write them (older installs wrote only the PHLIX_DATABASE_* aliases below,
+# which the code does NOT read, and silently ran against the default DB).
+# The PHLIX_DATABASE_* lines are recorded aliases the uninstaller reads to
+# locate the database/user — keep them in sync with the DB_* values above.
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_NAME=phlix
+DB_USER=phlix
 DB_PASSWORD=your_strong_password
+PHLIX_DATABASE_HOST=127.0.0.1
+PHLIX_DATABASE_PORT=3306
+PHLIX_DATABASE_NAME=phlix
+PHLIX_DATABASE_USER=phlix
 
-# 32-byte hex JWT signing secret — the name the server actually reads
-# (AuthServicesProvider refuses to boot on a missing or placeholder value).
-# Leave it empty here; the sed command below injects a real random secret.
-JWT_SECRET=
-# Note: PHLIX_SECRET_KEY is a docker-entrypoint-only alias (the entrypoint
-# copies it into JWT_SECRET). It is not read by the systemd/bare-metal path,
-# so it is deliberately absent from this file.
-
+# Public hostname for hub-paired subdomains / DLNA / CORS.
 PHLIX_DOMAIN=your-server.example.com
+
+# Whether the server is served over TLS (set from --tls/--no-tls). Drives the
+# scheme of the public URL advertised to the hub during pairing.
+PHLIX_TLS_ENABLED=0
+
+# The port the daemon binds (rider R-SERVER-22). Pinned to HTTP_PORT above on
+# purpose: HAProxy's backend and the installer healthcheck dial HTTP_PORT,
+# while the Workerman listener binds whatever ListenEndpoints.php reads from
+# this file (EnvironmentFile= in the unit). Without this row a --http-port
+# install leaves the daemon on 8096 behind a proxy pointed at the custom port.
+PHLIX_HTTP_PORT=8096
+
+# JWT signing secret (REQUIRED). The server refuses to boot without a unique,
+# non-default value: it signs auth JWTs and (HMAC-derived) media signed URLs,
+# so a missing/guessable key makes both forgeable. Rotate with
+# `openssl rand -hex 32` to invalidate all existing tokens.
+JWT_SECRET=
+
+# TRUSTED_PROXIES (SV-4.15): comma-separated reverse-proxy IPs/CIDRs whose
+# X-Forwarded-For / X-Real-IP headers are TRUSTED when deriving the real client
+# IP used to key auth rate-limiting. UNSET = loopback-only default
+# (127.0.0.0/8,::1/128), which is CORRECT for the standard single-box install
+# where nginx/HAProxy front Phlix over 127.0.0.1. Set it to your proxy's
+# IP/CIDR ONLY if a NON-loopback reverse proxy / load-balancer fronts this
+# server — otherwise every client is rate-limited under the proxy's single IP.
+# Do NOT add broad RFC1918 ranges on a loopback-proxy box: that re-enables
+# X-Forwarded-For spoofing by LAN clients.
+#TRUSTED_PROXIES=127.0.0.0/8,::1/128
+
 PHLIX_LOG_LEVEL=info
 PHLIX_ENV=production
 
-# Optional integrations
+# Persistent, writable cache dir for the anidb plugin's offline title-dump
+# index (title_index.json). Also a systemd ReadWritePath (below). The plugin
+# reads this after an explicit ctor arg / cache_dir setting, before falling
+# back to sys_get_temp_dir().
+PHLIX_ANIDB_CACHE_DIR=/var/cache/phlix/anidb
+
+# Persistent home for the HLS segment cache (transcoded variants + segments;
+# config/server.php hls.segment_dir). Unset, the default
+# sys_get_temp_dir()/phlix_hls lives INSIDE the unit's PrivateTmp namespace and
+# is wiped on every restart — each cold first-play then re-pays 3–6.6 s of
+# inline segment transcode. Keep this line so the cache survives restarts; the
+# 8 GiB / 3 h budget governs it identically wherever it lives. An unusable
+# value (relative, non-writable, uncreatable) aborts boot with a clear message
+# rather than silently degrading playback.
+PHLIX_SEGMENT_DIR=/var/phlix/hls
+
+# --- Optional integrations (uncomment / fill in to enable) ---
 #TMDB_API_KEY=
+
+# Hub relay — set PHLIX_RELAY_ENABLED=1 and PHLIX_HUB_URL once paired via
+# scripts/pair-with-hub.php; see docs/install/linux.md.
 #PHLIX_HUB_URL=
-#PHLIX_RELAY_ENABLED=1
+#PHLIX_RELAY_ENABLED=0
+
+# --- Optional tunables (commented; all have safe code defaults) ---
+# Minimum free bytes on the HLS segment-cache filesystem before an on-demand
+# encode is attempted (below this => fast 503 + Retry-After + a sweep, instead
+# of FFmpeg hitting ENOSPC). Default 500 MiB (config/server.php).
+#HLS_MIN_DISK_SPACE_BYTES=524288000
+#
+# Per-surface auth rate limits (SV-4.15): *_MAX = attempts, *_WINDOW = seconds.
+# Absent => RateLimitProfiles::defaults(). Surfaces: register, refresh,
+# webauthn_start, webauthn_finish, jwks, ws_connect.
+#RATE_LIMIT_REGISTER_MAX=
+#RATE_LIMIT_REGISTER_WINDOW=
+#RATE_LIMIT_REFRESH_MAX=
+#RATE_LIMIT_REFRESH_WINDOW=
+#RATE_LIMIT_WEBAUTHN_START_MAX=
+#RATE_LIMIT_WEBAUTHN_START_WINDOW=
+#RATE_LIMIT_WEBAUTHN_FINISH_MAX=
+#RATE_LIMIT_WEBAUTHN_FINISH_WINDOW=
+#RATE_LIMIT_JWKS_MAX=
+#RATE_LIMIT_JWKS_WINDOW=
+#RATE_LIMIT_WS_CONNECT_MAX=
+#RATE_LIMIT_WS_CONNECT_WINDOW=
 EOF
 # The heredoc is quoted, so expand the secret here instead:
 sudo sed -i "s|^JWT_SECRET=$|JWT_SECRET=$(openssl rand -hex 32)|" /etc/phlix/env
-sudo chmod 600 /etc/phlix/env
+sudo chmod 640 /etc/phlix/env
 sudo chown root:phlix /etc/phlix/env
 ```
+
+`JWT_SECRET=` is intentionally empty in the template: `install.sh` mints a fresh
+`openssl rand -hex 32` at install time (and `--update` preserves the existing value); the
+`sed` line above does the same for the manual path. The server refuses to boot on a
+missing or placeholder secret.
+
+Note: `PHLIX_SECRET_KEY` is a docker-entrypoint-only alias (the entrypoint copies it into
+`JWT_SECRET`). It is not read by the systemd/bare-metal path, so it is deliberately absent
+from this file — and from the generated env file.
 
 ---
 
@@ -196,14 +370,18 @@ downgraded to notes rather than failures, so re-runs are safe.
 
 ## 9. systemd service unit
 
-Save this as `/etc/systemd/system/phlix-server.service`:
+Save this as `/etc/systemd/system/phlix-server.service`. It mirrors, verbatim, the unit
+`scripts/install.sh` writes (its expansion defaults: service user `phlix`, install path
+`/var/www/phlix`, data/log/run dirs below):
 
 ```ini
 [Unit]
 Description=Phlix Media Server
-Documentation=https://detain.github.io/phlix-docs/
+Documentation=https://docs.phlix.media
 After=network.target mysql.service
 Wants=mysql.service
+StartLimitIntervalSec=500
+StartLimitBurst=5
 
 [Service]
 Type=simple
@@ -212,24 +390,83 @@ Group=phlix
 WorkingDirectory=/var/www/phlix
 EnvironmentFile=/etc/phlix/env
 Environment="PHLIX_ENV=production"
+# Swoole's RemoteObject bridge (used when a coroutine runs a hooked stream op,
+# e.g. the plugin catalog/install HTTPS fetch) writes a lock to $HOME/.swoole.
+# The user's real home (/home/phlix) is hidden by ProtectHome=true, so
+# point HOME at a ReadWritePath (/var/www/phlix/var) — otherwise Swoole throws
+# "failed to open lock file[…/.swoole/remote-object-server.lock]" and the Plugins
+# page blanks out.
+Environment="HOME=/var/www/phlix/var"
+# Workerman daemon — start.php is the root-level bootstrap (mirrors
+# webman's pattern: thin entry → boot HTTP/WebSocket workers from
+# config). public/ remains the document root for static assets.
 ExecStart=/usr/bin/php /var/www/phlix/start.php start
-ExecReload=/bin/kill -SIGUSR1 $MAINPID
+# SIGUSR2 is Workerman's GRACEFUL reload: children drain in-flight requests
+# before exiting. SIGUSR1 is the NON-graceful one (children stop immediately
+# and a SIGKILL arms after stopTimeout) — a reload on it hard-cuts the :8097
+# SyncPlay WS workers, in-flight HLS/transcode segment delivery and the hub
+# relay tunnel. The admin restart endpoint (AdminRestartController) sends
+# SIGUSR2; systemctl reload must not be the worse path of the two.
+ExecReload=/bin/kill -SIGUSR2 $MAINPID
 ExecStop=/bin/kill -SIGTERM $MAINPID
 Restart=on-failure
 RestartSec=5s
+TimeoutStopSec=30
+TimeoutStartSec=30
+
+# Swoole 6's io_uring event loop pins locked memory; the default 8 MB
+# RLIMIT_MEMLOCK is too small for the worker pool, so io_uring init fails
+# with ENOMEM and workers intermittently drop connections (random 502s).
+# Lift the cap so io_uring initialises cleanly.
+LimitMEMLOCK=infinity
+
+# File-descriptor ceiling for the master and every worker it forks. systemd
+# does NOT read /etc/security/limits.conf, so this line — not the PAM drop-in
+# scripts/install.sh also writes — is what the daemon actually gets. The
+# systemd default is soft 1024 / hard 524288, and Workerman keeps one fd per
+# live connection: an HTTP worker serving HLS holds a socket per client plus
+# the open segment files, so a 1024 soft cap is reachable under load and
+# surfaces as "Too many open files" with clients dropped mid-stream.
+LimitNOFILE=1048576
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=phlix-server
 
 NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=true
-ReadWritePaths=/var/phlix /var/log/phlix /var/run/phlix /var/www/phlix/.logs /var/www/phlix/templates_c /var/www/phlix/var /var/artwork /var/subtitles /var/cache/phlix/anidb
+ReadWritePaths=/var/phlix /var/log/phlix /var/run/phlix /var/www/phlix/.logs /var/www/phlix/templates_c /var/www/phlix/var /var/artwork /var/cache/phlix/anidb
 RestrictNamespaces=true
 LockPersonality=true
 RemoveIPC=true
+# Extra kernel/privilege protections (parity with phlix-hub). All safe for this
+# service: it does software transcoding (ffmpeg shells out) and optional DVB/DLNA,
+# none of which need to load kernel modules, change the clock/hostname, manage
+# cgroups, create suid files, or use realtime scheduling. Deliberately NOT setting
+# PrivateDevices (would hide /dev/dvb tuners + any /dev/dri), MemoryDenyWriteExecute
+# (breaks PHP JIT/opcache), or SystemCallFilter (Swoole io_uring is syscall-sensitive
+# — cf. the io_uring reboot incident).
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+ProtectHostname=true
+ProtectClock=true
+RestrictSUIDSGID=true
+RestrictRealtime=true
 
 [Install]
 WantedBy=multi-user.target
 ```
+
+The `ReadWritePaths=` line above is the fresh-install list; the default HLS segment cache
+(`PHLIX_SEGMENT_DIR=/var/phlix/hls`, §7) sits under the listed `/var/phlix`. On
+pre-existing units `install.sh --update` idempotently appends missing paths —
+`/var/www/phlix/var` (plugin/theme writes), `/var/www/phlix/config` (hub-pairing Ed25519
+key state), `/var/artwork`, `/var/subtitles` (downloaded subtitle writes),
+`/var/cache/phlix/anidb`, and a non-default `PHLIX_SEGMENT_DIR`. If you installed by hand
+and use subtitle downloads, add `/var/subtitles` to the line yourself.
 
 Enable and start:
 

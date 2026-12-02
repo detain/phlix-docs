@@ -48,3 +48,24 @@
 .VPDoc .content-container {
   max-width: 900px;
 }
+
+/* Accessibility (phlix-docs-060): the theme marks the current-page nav link
+   with brand color alone. The theme hook also stamps aria-current="page";
+   this pairs the announcement with a non-color visual cue (an underline) so
+   the state survives color-vision deficiency and forced-colors modes. */
+.VPNavBarMenuLink[aria-current="page"],
+.VPMenuLink a[aria-current="page"],
+.VPSidebar .link[aria-current="page"] {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+
+/* Accessibility (phlix-docs-090): .vp-doc tables are display:block with
+   overflow-x:auto, so the theme hook makes overflowing ones focusable with
+   tabindex="0"; this is the visible keyboard-focus ring on that scroll box
+   (negative offset keeps the ring inside the content column). */
+.vp-doc table[tabindex="0"]:focus-visible {
+  outline: 2px solid var(--vp-c-brand-1);
+  outline-offset: -2px;
+}

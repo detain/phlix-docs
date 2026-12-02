@@ -20,37 +20,49 @@ hero:
       link: /glossary
 
 features:
-  - icon: 🐧
+  - icon:
+      src: /icons/install.svg
+      alt: ""
     title: Install
     details: "Linux, Docker, Windows, macOS, and Kubernetes installation guides"
     link: /install/linux
     linkText: View install guides
 
-  - icon: 📚
+  - icon:
+      src: /icons/libraries.svg
+      alt: ""
     title: Libraries
     details: "Organize and browse your movies, TV shows, music, photos, books, and audiobooks"
     link: /libraries/overview
     linkText: Library docs
 
-  - icon: 📱
+  - icon:
+      src: /icons/clients.svg
+      alt: ""
     title: Clients
     details: "Web portal plus first-party apps shipping for Windows and the terminal — iOS, Android, Samsung Tizen, and Roku builds are ready but their store listings are not published yet; see each client page for today's install path"
     link: /clients/overview
     linkText: View clients
 
-  - icon: 🔧
+  - icon:
+      src: /icons/advanced.svg
+      alt: ""
     title: Advanced
     details: "Hardware transcoding, Live TV/DVR, reverse proxy, backup & restore, and ARR integration"
     link: /advanced/hardware-transcoding
     linkText: Advanced guides
 
-  - icon: ⚛️
+  - icon:
+      src: /icons/architecture.svg
+      alt: ""
     title: Architecture & Internals
     details: "Server & hub architecture, plugin SDK, pairing protocol, event reference, and test harness"
     link: /dev/architecture-server
     linkText: Engineering docs
 
-  - icon: 🌐
+  - icon:
+      src: /icons/hub-admin.svg
+      alt: ""
     title: Hub Admin
     details: "Deploy and manage a Phlix Hub — relay tuning, abuse handling, data-handling guidance, and federation policy"
     link: /hub-admin/overview

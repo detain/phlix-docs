@@ -28,11 +28,13 @@ between them while tracking bytes and idle state.
 
 ---
 
-## ⚠️ Design Conflict: Two Relay Designs
+## Design Conflict: Two Relay Designs
 
+::: warning Design conflict
 This plan reconciles two competing relay designs in the codebase.
 Failing to account for this would produce a hub that is incompatible
 with the existing server-side relay implementation.
+:::
 
 ### C.6 HTTP-proxy-over-WS (existing, shipping)
 
@@ -348,13 +350,15 @@ Accept the server's outbound WS, authenticate via HELLO, and manage `Tunnel` sta
 **Deliverable:** `src/Relay/Tunnel.php`, `src/Relay/TunnelManager.php`,
 updated `src/Hub/RelaySessionManager.php`, `tests/Unit/Relay/TunnelTest.php`
 
-**⚠️ Server-side coordination required:** `phlix-server/src/Hub/RelayMessageFramer.php`
+::: warning Server-side coordination required
+`phlix-server/src/Hub/RelayMessageFramer.php`
 currently implements the C.6 binary format. The server must be updated in
 parallel to use the new frame types (0x01–0x08) in Phase 2. Specifically:
 `RelayMessageFramer` constants need new values (or a new `RelayMultiplexer`
 class), and `RelayConsumer` needs to send the JSON HELLO before entering
 binary mode and handle `TYPE_CLIENT_CONNECT` / `TYPE_CLIENT_DISCONNECT`
 frames.
+:::
 
 ---
 

@@ -9,7 +9,7 @@ description: Connect your Phlix Server to a Phlix Hub for remote access and mult
 
 ## TL;DR
 
-Claiming links your self-hosted Phlix server to a Phlix Hub account so you can access it remotely without configuring port forwarding or a VPN. As the server admin, you generate a short claim code from your server's Settings, paste it into the Hub dashboard, and the Hub immediately gains access to your server's libraries and live streams.
+Claiming links your self-hosted Phlix server to a Phlix Hub account so you can access it remotely without configuring port forwarding or a VPN. As the server admin, you start **Hub Pairing** from your server's **Admin → Remote Access** page, click **Initiate Pairing** to get a short claim code, enter it on the Hub dashboard, and the Hub immediately gains access to your server's libraries and live streams.
 
 <!-- screenshots TBD — text-first -->
 
@@ -17,21 +17,21 @@ Claiming links your self-hosted Phlix server to a Phlix Hub account so you can a
 
 Work through these steps on both your server and the Hub dashboard.
 
-### 1 — Server Admin: Open Hub Settings
+### 1 — Server Admin: Open Remote Access
 
 On your Phlix server, sign in as an administrator and navigate to:
 
-**Settings → Hub**
+**Admin → Remote Access**
 
-If this is the first time opening Hub settings, you will be prompted to set a friendly server name (e.g. "Living Room Server" or "NAS-Phlix") which will appear in the Hub dashboard.
+Expand the **Hub Pairing** section. Its status reads "Not paired", or "Paired" with the server ID if the server is already linked.
 
-### 2 — Server Admin: Generate a Claim Code
+### 2 — Server Admin: Initiate Pairing
 
-Click **Generate Claim Code**.
+Click **Initiate Pairing**. A dialog opens: enter your Hub's URL and a friendly server name (e.g. "Living Room Server" or "NAS-Phlix") — the name is what will appear in the Hub dashboard — and confirm.
 
-A code in the format `XXXX-XXXX` (four letters, hyphen, four letters) appears on screen with a **10-minute expiry countdown**. The code is case-insensitive.
+The dialog then shows the claim code: four characters, hyphen, four characters (like `XXXX-XXXX`). The alphabet includes digits as well as letters and deliberately omits the confusable characters `I`, `O`, `0`, and `1`, so a code is unambiguous to read and type. The code is case-insensitive and is valid for **10 minutes**.
 
-Record the code and switch to your Hub dashboard. The countdown begins immediately — complete the Hub dashboard steps before the 10 minutes elapse. If the code expires, generate a new one from the server.
+Record the code and switch to your Hub dashboard. Complete the Hub dashboard steps before the 10 minutes elapse; if the code expires, initiate pairing again to get a fresh one.
 
 > [!NOTE]
 > The 10-minute expiry is intentional. A short window reduces the risk of a claim code being intercepted or reused if it has been shared over an insecure channel.
@@ -48,21 +48,22 @@ entry point.)
 
 The Hub immediately verifies the code with your server. On success:
 
-- Your server appears in **My Servers** with the name you set in step 1
+- Your server appears in **My Servers** with the name you set in step 2
 - The server's libraries become available to any Hub user you grant access to
 - The Hub relay tunnel is established, enabling remote playback
 
 ### 4 — Verify the Connection
 
-Back on your Phlix server's **Settings → Hub** page, the status changes to **Connected** and shows the Hub URL you are connected to.
+Back on your Phlix server, click **Poll for Completion** in the pairing dialog. The server confirms the claim with the Hub, the dialog closes, and the **Hub Pairing** section on the **Admin → Remote Access** page now reads **Paired** and lists the server ID and the Hub URL you are connected to.
 
 On the Hub dashboard, the server card shows a green "Online" indicator. Clicking the server opens the Hub's server detail view, which displays the server's libraries and current playback status.
 
 ## CLI Alternative
 
 Server administrators who prefer the command line can pair from the server with
-the `pair-with-hub.php` script. Unlike the web flow, the *server* generates the
-claim code here and you enter it on the Hub dashboard:
+the `pair-with-hub.php` script. It performs the same flow as the web dialog: it
+requests a claim code from the Hub, prints it for you to enter on the Hub
+dashboard, and polls automatically until the claim completes:
 
 ```bash
 php scripts/pair-with-hub.php https://hub.phlix.example.com "Living Room Server"
@@ -77,7 +78,7 @@ prints the server ID, stores the enrollment, and starts the heartbeat loop:
 
 ```text
 Pairing initiated.
-Claim code: ABCD-1234
+Claim code: W7QK-4ZRB
 Enter this code at https://hub.phlix.example.com/claim-server
 Claimed! Server ID: <uuid>
 Pairing complete. Server is now connected to the hub.
@@ -101,7 +102,7 @@ inaccessible to Hub users immediately.
 
 **Symptom:** The Hub dashboard shows "Claim code is invalid or has expired" when you try to submit the code.
 
-**Fix:** Return to your server's **Settings → Hub** and click **Generate Claim Code** to get a fresh code. Work quickly — the new code also expires after 10 minutes. Ensure you start the Hub dashboard step before generating a new code so the window is as short as possible.
+**Fix:** Return to your server's **Admin → Remote Access** page, expand **Hub Pairing**, and run **Initiate Pairing** again to get a fresh code. Work quickly — the new code also expires after 10 minutes. Ensure you start the Hub dashboard step before generating a new code so the window is as short as possible.
 
 ### Server has already been claimed
 
@@ -119,7 +120,7 @@ inaccessible to Hub users immediately.
 
 **Symptom:** "Invalid claim code" even though you are certain the code was entered correctly.
 
-**Fix:** Claim codes are case-insensitive, but hyphens are required — format must be `XXXX-XXXX`. If you are copy-pasting, ensure no extra spaces or invisible characters were included. Generate a fresh code and try again, entering it manually to rule out clipboard issues.
+**Fix:** The Hub ignores formatting differences: it strips spaces and hyphens and uppercases the input, so `dr4q 7axb`, `DR4Q-7AXB`, and `DR4Q7AXB` are all the same code. If a correctly typed code is still rejected, the code has almost certainly expired (they live for 10 minutes) rather than failed a format check. Initiate pairing again for a fresh code; if it still fails, check for extra invisible characters from copy-pasting and retype it manually.
 
 ## Next Steps
 

@@ -70,7 +70,7 @@ It opens the join form with the ID filled in — the person still has to be sign
 
 ### On mobile
 
-In the mobile player, tap the **SyncPlay** button in the overlay controls to open the create/join sheet. On the create tab, the **Public Room** switch is on by default; switching it off reveals an optional **Password** field. The join tab takes a **Room ID** and a **Password** field ("if the room has one"), and the app digests the password on the device — only the SHA-256 gate goes on the sync socket. The browse tab lists the server's open rooms.
+In the mobile player, tap the **SyncPlay** button in the overlay controls to open the create/join sheet. On the create tab, the **Public Room** switch is on by default; switching it off reveals an optional **Password** field. The join tab takes a **Room ID** and a **Password** field ("if the room has one"), and the app digests the password on the device — only the SHA-256 gate goes on the sync socket. The browse tab lists the rooms the server makes visible to your account — locked rooms appear there just like open ones, without a badge — so the **Join** tab is the path for a password room.
 
 ### On Roku
 

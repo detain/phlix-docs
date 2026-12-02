@@ -2,7 +2,17 @@
 
 ## TL;DR
 
-The Hub is a Workerman HTTP + WebSocket server that holds server claim codes, validates Ed25519 enrollment tokens, runs a 60-second heartbeat loop with each paired server, multiplexes relay tunnels for remote client access, and issues HS256 user-session JWTs. Its primary UI is the shared Vue SPA (`@phlix/ui`) served at `/app`. This guide covers the hub-specific architecture, the complete pairing protocol flow (claim code → enrollment JWT → heartbeat → user-session JWT), relay tunnel design (outbound WS from server to hub, client multiplexing), namespace map, and debug recipes. If pairing fails, check the 10-minute claim-code expiry and the heartbeat logs. If a relay tunnel drops, check the relay logs. If auth is failing, check the audit log.
+The Hub is a Workerman HTTP + WebSocket server. In one line, it:
+
+- holds server claim codes;
+- validates Ed25519 enrollment tokens;
+- runs a 60-second heartbeat loop with each paired server;
+- multiplexes relay tunnels for remote client access;
+- issues HS256 user-session JWTs.
+
+Its primary UI is the shared Vue SPA (`@phlix/ui`) served at `/app`. This guide covers the hub-specific architecture, the complete pairing protocol flow (claim code → enrollment JWT → heartbeat → user-session JWT), relay tunnel design (outbound WS from server to hub, client multiplexing), namespace map, and debug recipes.
+
+If pairing fails, check the 10-minute claim-code expiry and the heartbeat logs. If a relay tunnel drops, check the relay logs. If auth is failing, check the audit log.
 
 ---
 

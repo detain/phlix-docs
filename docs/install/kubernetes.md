@@ -308,13 +308,11 @@ ingress:
 ```
 
 `router.entrypoints` is the real Traefik Ingress annotation among those older
-guides cited; the router-service and custom-request-headers keys they list
-alongside it are not Traefik ingress-route annotations and are not needed here.
-Traefik forwards a WebSocket `Upgrade` on an HTTP route automatically, but that
-is moot for the SyncPlay worker: per the chart note above, `:8097` is not
-reachable through any Ingress and needs the L4 route from the previous
-subsection. If you do need request-header rewriting for the HTTP API, use a
-Traefik `Middleware` CRD rather than an invented annotation.
+guides cited. About the rest of what they listed:
+
+- The router-service and custom-request-headers keys are not Traefik ingress-route annotations and are not needed here.
+- Traefik forwards a WebSocket `Upgrade` on an HTTP route automatically, but that is moot for the SyncPlay worker: per the chart note above, `:8097` is not reachable through any Ingress and needs the L4 route from the previous subsection.
+- If you do need request-header rewriting for the HTTP API, use a Traefik `Middleware` CRD rather than an invented annotation.
 
 ---
 
@@ -346,7 +344,11 @@ without editing the chart is possible server-side via `PHLIX_HTTP_PORT` /
 no longer match, so prefer the chart defaults inside Kubernetes.
 :::
 
-Passwords and keys are **required** — the chart's `templates/secret.yaml` wraps both in `required`, so an empty `config.database_password` or `config.secret_key` fails `helm template`/`helm install` loudly. (A template-time guard additionally refuses a family of copy-paste placeholder values — `secret`, `change-me`, `replace-me`, `password`, `test`, `demo`, `dev`, … — so install genuinely stalls if you leave an example string in place.) A third `required` guard sits in `templates/deployment.yaml` on `config.database_host`: the chart ships no database, so an unset host fails the install with `config.database_host is required` instead of booting a pod doomed to CrashLoopBackOff.
+Passwords and keys are **required**. The chart enforces this loudly, in three places:
+
+- `templates/secret.yaml` wraps both `config.database_password` and `config.secret_key` in `required`, so an empty value fails `helm template`/`helm install`.
+- A template-time guard refuses a family of copy-paste placeholder values (`secret`, `change-me`, `replace-me`, `password`, `test`, `demo`, `dev`, …), so install genuinely stalls if you leave an example string in place.
+- A third `required` guard sits in `templates/deployment.yaml` on `config.database_host`: the chart ships no database, so an unset host fails the install with `config.database_host is required` instead of booting a pod doomed to CrashLoopBackOff.
 
 Prefer feeding real values through a **local, uncommitted secrets file** rather than the command line — `--set` puts the secret in your shell history and in the process argv while helm runs, visible to anyone who can list processes:
 

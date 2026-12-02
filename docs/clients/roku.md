@@ -41,12 +41,21 @@ On first open (no saved address yet), the channel shows a **Connect to server** 
 
 ## Hub Connection
 
-There is no separate "Hub login" switch. Instead: on the **Connect screen**, enter your Hub URL instead of a server URL, then sign in with your Hub account as usual. The channel detects that it reached a Hub right after login and shows a **server picker** listing your claimed servers with their online/offline status — pick one and every request is routed through the Hub relay to that server, so nothing on the server side needs router configuration.
+There is no separate "Hub login" switch. Instead:
+
+- On the **Connect screen**, enter your Hub URL instead of a server URL, then sign in with your Hub account as usual.
+- The channel detects that it reached a Hub right after login and shows a **server picker** listing your claimed servers with their online/offline status.
+- Pick one, and every request is routed through the Hub relay to that server, so nothing on the server side needs router configuration.
 
 To switch servers later, sign out and back in (the picker returns). To go back to a direct connection, re-enter the direct server URL on the Connect screen.
 
 > [!NOTE]
-> **SyncPlay / Watch Together:** This feature is **direct-connection only** on Roku. The channel speaks plain, unencrypted WebSocket (`ws://`) directly to your server's SyncPlay port **8097** — Roku's socket API has no TLS support at all, so `wss://` is impossible for this client, and the Hub relay's HTTP proxy carries no WebSocket traffic. In hub mode the Watch Together overlay opens with "Watch Together isn't available in hub mode yet". On a LAN this works as-is; remotely you would need the server's plaintext `:8097` reachable by the Roku (not recommended without a VPN).
+> **SyncPlay / Watch Together:** This feature is **direct-connection only** on Roku:
+>
+> - The channel speaks plain, unencrypted WebSocket (`ws://`) directly to your server's SyncPlay port **8097**.
+> - Roku's socket API has no TLS support at all, so `wss://` is impossible for this client.
+> - The Hub relay's HTTP proxy carries no WebSocket traffic, so hub mode has no path to the worker: the Watch Together overlay opens with "Watch Together isn't available in hub mode yet".
+> - On a LAN this works as-is; remotely you would need the server's plaintext `:8097` reachable by the Roku (not recommended without a VPN).
 
 ## What Can Go Wrong
 

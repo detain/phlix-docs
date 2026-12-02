@@ -67,7 +67,10 @@ When traffic **is** relayed through the Hub, all of the above passes through the
 
 ## How the Web Portal Stores Tokens
 
-Phlix's API authenticates with **JWTs** ([what's a bearer token?](/glossary)). Who *holds* the token depends on the client class. A same-origin browser session of the web portal runs in **cookie custody**: on login the server (or hub) sets `HttpOnly` + `Secure` + `SameSite=Lax` session and refresh cookies alongside the JSON response, the app sends them with every same-origin call, and scripts on the page can read **neither** token — there is no `localStorage` copy to exfiltrate. Apps pointed at a cross-origin API base, and every non-browser client (TVs, phones, consoles, CLI), run in **bearer custody**: the token is held by the app and sent as an `Authorization: Bearer` header, which no browser will auto-attach.
+Phlix's API authenticates with **JWTs** ([what's a bearer token?](/glossary)). Who *holds* the token depends on the client class:
+
+- **Cookie custody** — a same-origin browser session of the web portal. On login the server (or hub) sets `HttpOnly` + `Secure` + `SameSite=Lax` session and refresh cookies alongside the JSON response, and the app sends them with every same-origin call. Scripts on the page can read **neither** token — there is no `localStorage` copy to exfiltrate.
+- **Bearer custody** — apps pointed at a cross-origin API base, and every non-browser client (TVs, phones, consoles, CLI). The token is held by the app and sent as an `Authorization: Bearer` header, which no browser will auto-attach.
 
 Be aware of the trade-offs this makes:
 

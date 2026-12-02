@@ -526,7 +526,7 @@ phlix-shared and phlix-server changes for Phase 0 land first.
 
 ---
 
-## Related Files
+## See Also
 
 ### phlix-shared (new — Phase 0)
 

@@ -288,7 +288,7 @@ Hub-side `relay_sessions` table (`migrations/004_relay_sessions.sql`) tracks one
 
 ---
 
-## Related Documents
+## See Also
 
 - [docs/dev/relay/frame-decoder.md](relay/frame-decoder.md) — Hub-side streaming decoder / encoder reference
 - [docs/dev/architecture-hub.md](architecture-hub.md) — Hub listeners and port map

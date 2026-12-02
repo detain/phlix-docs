@@ -141,6 +141,6 @@ Bazarr manages subtitles separately from Sonarr/Radarr. Verify Bazarr is pointed
 
 ---
 
-## More detail
+## See Also
 
 Developer documentation for the underlying ARR API client library (which runs in the `detain/phlix-shared` package) is at [/dev/arr-clients](/dev/arr-clients). This covers the Sonarr/Radarr/Prowlarr/Bazarr API wrappers, their configuration options, and how to extend them.

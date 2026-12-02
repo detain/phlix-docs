@@ -7,7 +7,7 @@ description: Phlix statistics collection and access
 
 Phlix collects usage and activity statistics — playback events, library changes, user activity, and storage snapshots — and exposes them via the admin API for dashboards, analytics, and retention planning.
 
-## What It Is
+## TL;DR
 
 The `StatsCollector` service records events into `stats_*` tables (`stats_playback_events`, `stats_library_changes`, `stats_user_activity`, `stats_storage`). The `DashboardService` then aggregates this data into now-playing streams, top users, top media, and storage summaries. All stats are queryable via REST endpoints under `/api/v1/admin/stats/`.
 

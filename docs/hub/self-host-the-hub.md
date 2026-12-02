@@ -22,7 +22,7 @@ operational concerns. The full runbook lives in the hub-admin section.
 - [Hub-admin monitoring & alerting](../hub-admin/monitoring-alerting.md) — keep the
   hub healthy in production.
 
-## Related
+## See Also
 
 - [What is the Hub?](what-is-the-hub.md) — overview of hub features.
 - [Claim your server to the Hub](claim-server.md) — connect a server to your hub.

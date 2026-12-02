@@ -27,7 +27,7 @@ admin can manage anyone's.
 
 ## 1. Access Schedules (bedtime windows)
 
-### How they work
+### How It Works
 
 You add a window — days of the week, a start time, an end time, plus an **Active**
 switch so you can park a rule without deleting it. While the clock is inside a matching

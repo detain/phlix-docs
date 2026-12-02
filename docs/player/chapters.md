@@ -213,7 +213,7 @@ Chapter support on mobile uses the same API with platform-specific UI:
 }
 ```
 
-## Related Documentation
+## Related Pages
 
 - [Comskip / Live](/developers/comskip-live) — Commercial detection
 - [Chromaprint](/developers/chromaprint) — Audio fingerprinting

@@ -132,7 +132,7 @@ Named here so nobody re-derives the design plan and mistakes it for the code: th
 | Wire vocabulary | `phlix-contracts` `src/errors.ts` (`csrf.invalid_origin` family), `src/auth.ts` (`COOKIE_MODE`) | | |
 | Settings schema | `phlix-shared` `schemas/server-settings.schema.json` (`auth.cookie.*`) | | |
 
-## Related pages
+## Related Pages
 
 - [Privacy & security — how the web portal stores tokens](/privacy-security)
 - [Server architecture](/dev/architecture-server) · [Hub architecture](/dev/architecture-hub)

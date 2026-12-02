@@ -7,7 +7,7 @@ description: Configure webhook notifications for server events
 
 Webhooks allow Phlix to send real-time HTTP notifications to external services when events occur on your server. This enables integration with Slack, Discord, Telegram, MQTT brokers, and any HTTP endpoint that can verify a signature header — every delivery carries both the modern `X-Phlix-Signature-V2` and the legacy `X-Phlix-Signature`.
 
-## What It Is
+## TL;DR
 
 The webhook system dispatches events via signed HTTP POST requests to configured endpoints. Each request includes a JSON payload with event type, timestamp, and event-specific data. Webhook URLs can be registered, listed, tested, and deleted via the admin API. Retries (configurable, default 2) are attempted on failure, and failure counts are tracked per webhook.
 

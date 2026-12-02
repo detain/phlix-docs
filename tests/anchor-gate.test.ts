@@ -12,6 +12,8 @@
  *
  *   - a fixture whose anchors all resolve            -> exit 0
  *   - the same fixture with one anchor made bad      -> exit 1, names the href
+ *   - the same fixture with one nav-style path made bad (S-docs-16)
+ *                                                    -> exit 1, names the path
  *
  * The second case is the permanent replacement for a one-off manual mutation.
  * Neuter the detection logic and it goes red here, in `npm test`, which both
@@ -56,13 +58,16 @@ afterAll(() => {
 })
 
 /** Builds a fixture site. `bad` selects which link is deliberately broken. */
-function buildFixture(name: string, bad: 'none' | 'same-page' | 'cross-page'): string {
+function buildFixture(name: string, bad: 'none' | 'same-page' | 'cross-page' | 'dead-path'): string {
   const dir = join(fixtureRoot, name)
   mkdirSync(join(dir, 'sub'), { recursive: true })
 
   const samePageHref = bad === 'same-page' ? '#no-such-slug' : '#local-heading'
   const crossPageHref =
     bad === 'cross-page' ? '/sub/target.html#no-such-slug' : '/sub/target.html#remote-heading'
+  // S-docs-16: an on-site path link with no fragment — the nav/sidebar shape.
+  const pathOnlyHref =
+    bad === 'dead-path' ? '/sub/dead-nav-page.html' : '/sub/target.html'
 
   writeFileSync(
     join(dir, 'index.html'),
@@ -72,7 +77,7 @@ function buildFixture(name: string, bad: 'none' | 'same-page' | 'cross-page'): s
         `<a href="${crossPageHref}">cross page</a>` +
         `<a href="https://example.com/x#whatever">off site</a>` +
         `<a href="mailto:a@b.c">mail</a>` +
-        `<a href="/sub/target.html">no fragment</a>` +
+        `<a href="${pathOnlyHref}">no fragment</a>` +
         `<a href="#">bare hash</a>`
     )
   )
@@ -130,14 +135,28 @@ describe('anchor gate — verdicts', () => {
     expect(r.stderr).toContain('1 dead anchor(s) found')
   })
 
-  it('does not count off-site, fragment-less or bare-# links as anchors', () => {
+  it('fails a planted-bad on-site PATH link with no fragment — the nav/sidebar half (S-docs-16)', () => {
+    // Before S-docs-16 the gate counted fragment-less links and skipped them, so
+    // a typo'd nav/sidebar entry could ship green. The clean fixture's
+    // `/sub/target.html` still resolves and is reported as checked, never as a
+    // failure; this fixture plants the same shape pointing at a missing page.
+    const r = runGate(buildFixture('bad-dead-path', 'dead-path'))
+    expect(r.status).toBe(1)
+    expect(r.stderr).toContain('/sub/dead-nav-page.html')
+    expect(r.stderr).toContain('target page not found in build output')
+    expect(r.stderr).toContain('0 dead anchor(s) found, 1 dead path(s) found')
+  })
+
+  it('does not count off-site or bare-# links, and checks fragment-less links as path targets', () => {
     const r = runGate(buildFixture('clean-counts', 'none'))
-    // 2 on-site fragment links; the https/mailto/no-fragment/bare-# ones are
-    // classified, not checked. `sub/target.html` adds its own self link.
+    // 2 on-site fragment links checked; the https/mailto/bare-# ones are
+    // classified, not checked; the no-fragment one is checked as a path target.
+    // `sub/target.html` adds its own self link.
     expect(r.stdout).toMatch(/3 unique #fragment link\(s\) checked/)
     expect(r.stdout).toMatch(/2 off-site/)
     expect(r.stdout).toMatch(/1 without a fragment/)
     expect(r.stdout).toMatch(/1 bare "#" skipped/)
+    expect(r.stdout).toContain('0 dead anchor(s) found, 0 dead path(s) found')
   })
 })
 

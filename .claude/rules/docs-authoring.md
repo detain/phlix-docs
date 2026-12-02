@@ -62,6 +62,7 @@ one you are relying on:
 | page path — `/reference/no-such-page` | VitePress `ignoreDeadLinks: false` | always |
 | same-page anchor — `#no-such-slug` | `scripts/check-anchor-links.mjs` | S192 |
 | cross-page anchor — `/reference/api#no-such-slug` | `scripts/check-anchor-links.mjs` | S192 |
+| on-site path link with no fragment — a config/nav/sidebar `link:` like `/advanced/typo` | `scripts/check-anchor-links.mjs` (path-target half: resolves against the built page map, real `docs/public` assets like `.yaml` included) | S-docs-16 |
 
 ⚠ **`ignoreDeadLinks: false` alone does NOT check anchors.** Measured 2026-08-03
 (S192), four mutations each built and each restored by file copy + `md5sum`: a

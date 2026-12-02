@@ -35,6 +35,7 @@ npm test                # vitest suite in tests/ — CI runs it before docs:buil
 | internal **page path** — `/reference/no-such-page` | VitePress (`ignoreDeadLinks: false`) |
 | **same-page anchor** — `#no-such-slug` | `scripts/check-anchor-links.mjs` |
 | **cross-page anchor** — `/reference/api#no-such-slug` | `scripts/check-anchor-links.mjs` |
+| **nav/sidebar path link** — a theme-emitted `/advanced/typo` with no fragment | `scripts/check-anchor-links.mjs` (S-docs-16) |
 
 VitePress's `ignoreDeadLinks: false` validates page paths **only**. Measured
 2026-08-03 (S192), four mutations each built and each restored by file copy +
@@ -47,6 +48,11 @@ validated and the fragment is simply discarded.
 `scripts/check-anchor-links.mjs` runs after `vitepress build` and reads the
 emitted HTML in `docs/.vitepress/dist`, comparing every on-site `<a href>`
 fragment against the `id=` attributes actually rendered on the target page. It
+also checks on-site links that carry **no fragment** — the shape a nav/sidebar
+`link:` emits — resolving each against the set of pages actually built, so a
+typo'd config path fails the gate too (S-docs-16; VitePress's own dead-link
+check covers page paths, but this closes the config-emitted class from the
+built-output side, the same evidence the anchor half uses). It
 reads the built output rather than the markdown so it never has to re-implement
 VitePress's slugify rules and cannot drift from them. It also refuses to report
 success if it scanned nothing — a missing `dist`, no HTML, or no

@@ -34,6 +34,13 @@
 // it enforces: it sees every `<a href>` that actually ships, including links
 // emitted by theme components, not only the ones a markdown regex would find.
 //
+// Since S-docs-16 that breadth pays the other way too: on-site links WITHOUT a
+// fragment (nav/sidebar entries and other theme-emitted path links) are resolved
+// against the dist page map. VitePress's dead-link check validates page paths
+// found in markdown, but config-emitted nav/sidebar hrefs are not markdown links
+// a reader can rely on it to catch here — a typo'd sidebar entry used to ship
+// green. Same build output, same page map, no new information sources.
+//
 // FAILING LOUD
 // ------------
 // A checker that finds nothing because it scanned nothing is worse than no
@@ -110,20 +117,25 @@ function guessSource(distFile, distRoot) {
   return null;
 }
 
-function findSourceLine(srcFile, fragment) {
+/** Locate the line in the markdown source that carries `needle` (a `#fragment`
+ *  for anchor links, the bare href for path-only links; report help only). */
+function findSourceLine(srcFile, needle) {
   if (!srcFile) return null;
   const lines = readFileSync(srcFile, 'utf8').split('\n');
-  const needle = '#' + fragment;
   for (let i = 0; i < lines.length; i++) {
     if (lines[i].includes(needle)) return i + 1;
   }
   return null;
 }
 
-/** Resolve an on-site href to the dist HTML file it targets. */
-function resolveTarget(href, fromFile, distRoot, base, pages) {
+/** Resolve an on-site href to the dist HTML file it targets. Handles hrefs with
+ *  a fragment and path-only hrefs (no `#` at all, the S-docs-16 class).
+ *  `allowAssetFile` widens a path-only link's target to any real file in the
+ *  build output (a docs/public asset such as an OpenAPI .yaml); fragment links
+ *  keep page-only resolution, since only pages carry the `id`s they check. */
+function resolveTarget(href, fromFile, distRoot, base, pages, allowAssetFile = false) {
   const hash = href.indexOf('#');
-  let path = href.slice(0, hash);
+  let path = hash >= 0 ? href.slice(0, hash) : href;
   const q = path.indexOf('?');
   if (q >= 0) path = path.slice(0, q);
   if (path === '') return fromFile;
@@ -145,6 +157,12 @@ function resolveTarget(href, fromFile, distRoot, base, pages) {
   if (pages.has(file)) return file;
   for (const candidate of [file + '.html', join(file, 'index.html')]) {
     if (pages.has(candidate)) return candidate;
+  }
+  // Path-only escape hatch: a real file inside dist (e.g. a copied public asset).
+  // Contained to distRoot on purpose — a relative href must not be able to make
+  // the gate stat files outside the build output.
+  if (allowAssetFile && file.startsWith(distRoot + '/') && existsSync(file) && statSync(file).isFile()) {
+    return file;
   }
   return null;
 }
@@ -172,6 +190,8 @@ async function main() {
   const pages = new Map();
   /** deduped by from+href, because nav/sidebar/outline links repeat per page. */
   const candidates = new Map();
+  /** S-docs-16: on-site hrefs with no fragment, deduped the same way. */
+  const pathCandidates = new Map();
 
   for (const file of htmlFiles) {
     const html = readFileSync(file, 'utf8');
@@ -190,14 +210,18 @@ async function main() {
       const href = m[1];
       if (OFF_SITE.test(href)) { offSite++; continue; }
       const hash = href.indexOf('#');
-      if (hash < 0) { noFragment++; continue; }
-      if (hash === href.length - 1) { bareHash++; continue; } // href="…#"
+      if (hash >= 0 && hash === href.length - 1) { bareHash++; continue; } // href="#" or "page#"
       // Key on a JSON-encoded pair, not `file + separator + href`. JSON escaping
       // makes the encoding injective, so two distinct (file, href) pairs can never
       // collapse into one key no matter what characters a path or an href contains.
       // Do not "simplify" this back to string concatenation: a colliding key would
       // silently drop a link from the check, which is the one failure this gate
       // must never have.
+      if (hash < 0) {
+        noFragment++;
+        pathCandidates.set(JSON.stringify([file, href]), { file, href });
+        continue;
+      }
       candidates.set(JSON.stringify([file, href]), { file, href, fragment: href.slice(hash + 1) });
     }
   }
@@ -235,26 +259,45 @@ async function main() {
     });
   }
 
+  // S-docs-16: on-site links with no fragment. A dead one here is a nav/sidebar
+  // or theme-emitted path that resolves to nothing in the build output — the
+  // class markdown-side link checking was never measured to cover, so this gate
+  // is the only thing standing between a typo'd config link and a shipped 404.
+  // Path-only links may also target published static assets (docs/public/*.yaml
+  // etc.) which exist in dist but are not HTML pages, so allow any real file.
+  for (const { file, href } of pathCandidates.values()) {
+    const target = resolveTarget(href, file, distRoot, base, pages, true);
+    if (target !== null) continue;
+    failures.push({ file, href, fragment: null, reason: 'target page not found in build output' });
+  }
+
   console.log(
     `[anchor-gate] ${htmlFiles.length} page(s), ${candidates.size} unique #fragment link(s) ` +
-      `checked (${offSite} off-site, ${noFragment} without a fragment, ${bareHash} bare "#" skipped).`
+      `checked (${offSite} off-site, ${noFragment} without a fragment checked as path targets, ` +
+      `${bareHash} bare "#" skipped).`
   );
 
+  const anchorFailures = failures.reduce((n, f) => n + (f.fragment === null ? 0 : 1), 0);
+  const pathFailures = failures.length - anchorFailures;
+
   if (failures.length === 0) {
-    console.log('[anchor-gate] 0 dead anchor(s) found.');
+    console.log('[anchor-gate] 0 dead anchor(s) found, 0 dead path(s) found.');
     return 0;
   }
 
   failures.sort((a, b) => (a.file + a.href).localeCompare(b.file + b.href));
   for (const f of failures) {
     const src = guessSource(f.file, distRoot);
-    const line = findSourceLine(src, f.fragment);
+    const line = findSourceLine(src, f.fragment === null ? f.href : '#' + f.fragment);
     const where = src
       ? `${relative(REPO_ROOT, src)}${line ? ':' + line : ''}`
       : `${relative(distRoot, f.file)} (built page)`;
-    console.error(`(!) Dead anchor ${f.href} in ${where} — ${f.reason}`);
+    const kind = f.fragment === null ? 'Dead path' : 'Dead anchor';
+    console.error(`(!) ${kind} ${f.href} in ${where} — ${f.reason}`);
   }
-  console.error(`[anchor-gate] ${failures.length} dead anchor(s) found.`);
+  console.error(
+    `[anchor-gate] ${anchorFailures} dead anchor(s) found, ${pathFailures} dead path(s) found.`
+  );
   console.error(
     'Anchor ids come from the emitted HTML. Check the target page\'s real ids: ' +
       `grep -oE '<h[1-6] id="[^"]+"' docs/.vitepress/dist/<page>.html`

@@ -1,12 +1,14 @@
 # Shared schemas & catalogs developer guide
 
-> **Note** — The schema files described here are **data**, not PHP. They ship
-> bundled under `phlix-shared/schemas/` and are located at runtime through the
-> pure `Phlix\Shared\Schema\SchemaPaths` helper. Reading the files is left to
-> the consumer (phlix-server, the admin SPA) — `phlix-shared` itself stays
-> [Zero I/O](./arr-clients#architecture-note-why-i-o-in-phlix-shared); see
-> [`phlix-shared/AGENTS.md`](https://github.com/detain/phlix-shared/blob/main/AGENTS.md)
-> for the full charter.
+::: info
+The schema files described here are **data**, not PHP. They ship
+bundled under `phlix-shared/schemas/` and are located at runtime through the
+pure `Phlix\Shared\Schema\SchemaPaths` helper. Reading the files is left to
+the consumer (phlix-server, the admin SPA) — `phlix-shared` itself stays
+[Zero I/O](./arr-clients#architecture-note-why-i-o-in-phlix-shared); see
+[`phlix-shared/AGENTS.md`](https://github.com/detain/phlix-shared/blob/main/AGENTS.md)
+for the full charter.
+:::
 
 ## Overview
 

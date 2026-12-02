@@ -4,11 +4,15 @@ The Live TV / DVR API provides admin-gated endpoints for managing TV tuners, cha
 electronic program guide (EPG) data, DVR recordings, and series recording rules. All
 endpoints are under `/api/v1/admin/livetv` and require admin authentication.
 
-> **Note:** DVB-T support is deferred to a future step. The DVB-T tuner driver
-> endpoints (`DvbtTunerDriver::performChannelScan` and related) are not implemented.
+::: info
+DVB-T support is deferred to a future step. The DVB-T tuner driver
+endpoints (`DvbtTunerDriver::performChannelScan` and related) are not implemented.
+:::
 
-> **Note:** Step 2.5 adds a React SPA page (`LiveTvPage`) at `/admin/live-tv` that
-> consumes these endpoints. See the [UI Usage](#ui-usage) section below.
+::: info
+Step 2.5 adds a React SPA page (`LiveTvPage`) at `/admin/live-tv` that
+consumes these endpoints. See the [UI Usage](#ui-usage) section below.
+:::
 
 ---
 

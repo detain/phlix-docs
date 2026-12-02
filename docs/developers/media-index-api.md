@@ -90,8 +90,9 @@ Treat a jump on those fields as approximate.
 
 ### Error Handling
 
-> [!TIP]
-> **Graceful fallback:** If the server does not implement this endpoint (older versions), it returns a `404`. The client receives the 404 and falls back to `{field, buckets: [], total: 0}` — the adaptive rail is hidden and browsing continues normally with no error shown.
+::: tip
+**Graceful fallback:** If the server does not implement this endpoint (older versions), it returns a `404`. The client receives the 404 and falls back to `{field, buckets: [], total: 0}` — the adaptive rail is hidden and browsing continues normally with no error shown.
+:::
 
 Any non-ok HTTP response (401, 404, 500, etc.) is treated the same way: the rail is hidden, no error surfaces to the user.
 

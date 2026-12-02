@@ -7,11 +7,13 @@ description: The Phlix channel for Roku streaming players, installed by develope
 
 **Since:** 0.18.0
 
-> [!NOTE]
-> **Device verification status:** The Roku channel was remediated in 2026 (phases R0–R9) but has **never been tested on physical hardware** due to no device being available. Static analysis (brighterscript `bsc`, `make verify-runtime`) is the only automated quality bar. Functional testing requires a physical Roku device or emulator.
+::: info
+**Device verification status:** The Roku channel was remediated in 2026 (phases R0–R9) but has **never been tested on physical hardware** due to no device being available. Static analysis (brighterscript `bsc`, `make verify-runtime`) is the only automated quality bar. Functional testing requires a physical Roku device or emulator.
+:::
 
-> [!TIP]
-> The Phlix channel for Roku brings your media library to any Roku streaming device. The channel is **not published in the Roku Channel Store yet** — today it is installed by developer sideload. Open it, enter your server (or Hub) URL on the Connect screen, sign in with your account, and start streaming.
+::: tip
+The Phlix channel for Roku brings your media library to any Roku streaming device. The channel is **not published in the Roku Channel Store yet** — today it is installed by developer sideload. Open it, enter your server (or Hub) URL on the Connect screen, sign in with your account, and start streaming.
+:::
 
 ## Install / Store Links
 
@@ -27,8 +29,9 @@ description: The Phlix channel for Roku streaming players, installed by develope
 3. In a browser on the same network, open `http://<ROKU_IP>` (the device web interface), go to the **Installer**, upload `phlix.zip`, and click **Install**.
 4. The channel appears on your home screen as a developer channel.
 
-> [!NOTE]
-> If you build from source instead of downloading the package, `make package` produces `phlix.zip` and `make install` pushes it straight to a dev-enabled device. Store submission (`make package-signed`) requires a real Roku code-signing certificate and is documented in the repository's publishing guide.
+::: info
+If you build from source instead of downloading the package, `make package` produces `phlix.zip` and `make install` pushes it straight to a dev-enabled device. Store submission (`make package-signed`) requires a real Roku code-signing certificate and is documented in the repository's publishing guide.
+:::
 
 ### First Launch
 
@@ -49,13 +52,14 @@ There is no separate "Hub login" switch. Instead:
 
 To switch servers later, sign out and back in (the picker returns). To go back to a direct connection, re-enter the direct server URL on the Connect screen.
 
-> [!NOTE]
-> **SyncPlay / Watch Together:** This feature is **direct-connection only** on Roku:
->
-> - The channel speaks plain, unencrypted WebSocket (`ws://`) directly to your server's SyncPlay port **8097**.
-> - Roku's socket API has no TLS support at all, so `wss://` is impossible for this client.
-> - The Hub relay's HTTP proxy carries no WebSocket traffic, so hub mode has no path to the worker: the Watch Together overlay opens with "Watch Together isn't available in hub mode yet".
-> - On a LAN this works as-is; remotely you would need the server's plaintext `:8097` reachable by the Roku (not recommended without a VPN).
+::: info
+**SyncPlay / Watch Together:** This feature is **direct-connection only** on Roku:
+
+- The channel speaks plain, unencrypted WebSocket (`ws://`) directly to your server's SyncPlay port **8097**.
+- Roku's socket API has no TLS support at all, so `wss://` is impossible for this client.
+- The Hub relay's HTTP proxy carries no WebSocket traffic, so hub mode has no path to the worker: the Watch Together overlay opens with "Watch Together isn't available in hub mode yet".
+- On a LAN this works as-is; remotely you would need the server's plaintext `:8097` reachable by the Roku (not recommended without a VPN).
+:::
 
 ## What Can Go Wrong
 

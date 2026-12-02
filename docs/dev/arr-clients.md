@@ -1,13 +1,15 @@
 # Arr API clients developer guide
 
-> **Note** — The `Arr/` classes are the sole exception to the `phlix-shared`
-> "Zero I/O" policy. They perform real HTTP calls (via an injectable transport, curl by default) because they model
-> cross-repository integration for media indexers (Sonarr, Radarr, Prowlarr,
-> Bazarr). `TrashGuidesProvider` additionally performs an optional local
-> `config/trash_guides.php` read — a filesystem `include` that resolves inside
-> the package's own root (see its section below). See
-> [`phlix-shared/AGENTS.md`](https://github.com/detain/phlix-shared/blob/main/AGENTS.md)
-> for the full rationale.
+::: info
+The `Arr/` classes are the sole exception to the `phlix-shared`
+"Zero I/O" policy. They perform real HTTP calls (via an injectable transport, curl by default) because they model
+cross-repository integration for media indexers (Sonarr, Radarr, Prowlarr,
+Bazarr). `TrashGuidesProvider` additionally performs an optional local
+`config/trash_guides.php` read — a filesystem `include` that resolves inside
+the package's own root (see its section below). See
+[`phlix-shared/AGENTS.md`](https://github.com/detain/phlix-shared/blob/main/AGENTS.md)
+for the full rationale.
+:::
 
 ## Overview
 

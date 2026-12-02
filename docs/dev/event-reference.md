@@ -69,9 +69,11 @@ throw — clean plugin disable cycles matter more than strict bookkeeping.
 Every event also exposes the `int $timestamp` field (UNIX seconds at
 construction) inherited from `Phlix\Shared\Events\AbstractEvent`.
 
-> **Note on manifest aliases.** PSR-14 dispatch in Phlix is keyed by
-> event class FQCN — string topics are not used internally. The
-> "manifest alias" column documents the string identifier that Phase
-> A.4's plugin loader will map to the FQCN when a plugin manifest
-> declares `"events": ["phlix.playback.started"]`. Application code
-> outside plugin manifests should always use the FQCN form.
+::: info Note on manifest aliases
+PSR-14 dispatch in Phlix is keyed by
+event class FQCN — string topics are not used internally. The
+"manifest alias" column documents the string identifier that Phase
+A.4's plugin loader will map to the FQCN when a plugin manifest
+declares `"events": ["phlix.playback.started"]`. Application code
+outside plugin manifests should always use the FQCN form.
+:::

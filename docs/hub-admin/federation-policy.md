@@ -15,7 +15,9 @@ PUT    /api/v1/me/federation/peers/{id}/relay
 PUT    /api/v1/me/federation/peers/{id}/admin-delegation
 ```
 
-> **Note:** The endpoints above are real and served by `FederationController`, gated behind admin authentication. See [Federation REST API](#federation-rest-api) for the complete route list.
+::: info
+The endpoints above are real and served by `FederationController`, gated behind admin authentication. See [Federation REST API](#federation-rest-api) for the complete route list.
+:::
 
 ---
 

@@ -61,13 +61,14 @@ Each HDHomeRun model specifies a maximum number of simultaneous streams (commonl
 
 ## 3. Setting Up a USB DVB-T Tuner (Linux)
 
-> [!WARNING]
-> **Experimental / not yet functional.** USB DVB-T tuner support is a stub in
-> the current build: frequency scanning returns no channels (the signal engine's
-> tune step is a placeholder). The steps below describe the intended workflow but
-> will not import channels today. For working Live TV, use an **HDHomeRun** tuner
-> (§2) or **IPTV / M3U** (§4), or import channels manually. DVB-T USB scanning is
-> tracked on the roadmap.
+::: warning
+**Experimental / not yet functional.** USB DVB-T tuner support is a stub in
+the current build: frequency scanning returns no channels (the signal engine's
+tune step is a placeholder). The steps below describe the intended workflow but
+will not import channels today. For working Live TV, use an **HDHomeRun** tuner
+(§2) or **IPTV / M3U** (§4), or import channels manually. DVB-T USB scanning is
+tracked on the roadmap.
+:::
 
 ### Requirements
 

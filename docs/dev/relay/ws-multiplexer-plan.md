@@ -224,10 +224,12 @@ the leading field (it returns `$seq`).
 | `TYPE_DISCONNECTED` | 0x07 | H→C | 0 | `{"reason":"..."}` |
 | `TYPE_ERROR` | 0x08 | H↔any | 0 | `{"code":"...","message":"..."}` |
 
-> **Note:** `TYPE_HELLO` and `TYPE_HELLO_ACK` are exchanged as JSON text
-> before binary mode is entered. Binary mode begins immediately after the
-> `hello_ack` is sent/received. The binary encoder/decoder is NOT used for
-> the initial handshake.
+::: info
+`TYPE_HELLO` and `TYPE_HELLO_ACK` are exchanged as JSON text
+before binary mode is entered. Binary mode begins immediately after the
+`hello_ack` is sent/received. The binary encoder/decoder is NOT used for
+the initial handshake.
+:::
 
 ---
 
@@ -308,8 +310,10 @@ interface. The Hub's `Relay\FrameDecoder` implements `RelayWireCodec`.
 **Deliverable:** `src/Relay/Frame.php`, `src/Relay/FrameDecoder.php`,
 `tests/Unit/Relay/FrameTest.php`, `tests/Unit/Relay/FrameDecoderTest.php`
 
-> **Note:** `RelayFrameType` and `RelayFrame` live in `phlix-shared`
-> (Phase 0). The Hub imports them from there — no duplication.
+::: info
+`RelayFrameType` and `RelayFrame` live in `phlix-shared`
+(Phase 0). The Hub imports them from there — no duplication.
+:::
 
 ---
 

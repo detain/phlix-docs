@@ -33,8 +33,9 @@ The dialog then shows the claim code: four characters, hyphen, four characters (
 
 Record the code and switch to your Hub dashboard. Complete the Hub dashboard steps before the 10 minutes elapse; if the code expires, initiate pairing again to get a fresh one.
 
-> [!NOTE]
-> The 10-minute expiry is intentional. A short window reduces the risk of a claim code being intercepted or reused if it has been shared over an insecure channel.
+::: info
+The 10-minute expiry is intentional. A short window reduces the risk of a claim code being intercepted or reused if it has been shared over an insecure channel.
+:::
 
 ### 3 — Hub Dashboard: Claim the Server
 

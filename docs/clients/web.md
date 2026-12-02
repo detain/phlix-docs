@@ -7,8 +7,9 @@ description: The Phlix web portal — stream from any modern browser with nothin
 
 **Since:** 0.18.0
 
-> [!TIP]
-> The Phlix web portal runs in any modern browser — no software to install. Navigate to your server's (or your Hub's) web address, sign in, and start streaming immediately. Works on Chrome, Firefox, Safari, and Edge.
+::: tip
+The Phlix web portal runs in any modern browser — no software to install. Navigate to your server's (or your Hub's) web address, sign in, and start streaming immediately. Works on Chrome, Firefox, Safari, and Edge.
+:::
 
 ## Install / Store Links
 
@@ -90,9 +91,10 @@ The rail **adapts its bucket labels to the current sort field**:
 The rail re-fetches automatically whenever the sort field changes, so switching from
 `name-asc` to `year-desc` swaps the A–Z rail for a decade rail.
 
-> [!TIP]
-> **Server compatibility:** On older servers that don't implement `GET /api/v1/media/index`,
-> the rail silently hides (graceful 404 fallback). Browsing works normally.
+::: tip
+**Server compatibility:** On older servers that don't implement `GET /api/v1/media/index`,
+the rail silently hides (graceful 404 fallback). Browsing works normally.
+:::
 
 ### TV & anime series
 
@@ -133,12 +135,13 @@ server has at least one library of that type — for example, the **Books** link
 Books library exists. While the library list is still loading right after sign-in these entries
 stay hidden (rather than flashing in and then disappearing), and **Search** is always available.
 
-> [!NOTE]
-> These media-type pages, plus the **Security** (passkeys/WebAuthn) tab on **Settings**
-> (`/app/settings/security`), are served by the Vue SPA at `/app`. The Vue SPA is now the **only** web portal —
-> the older server-rendered (Smarty) page equivalents have been removed, and any legacy page URL
-> (e.g. `/login`, `/library`, `/player/{id}`, `/music`, `/books`, `/audiobooks`, `/photo`) now redirects to
-> its `/app` counterpart.
+::: info
+These media-type pages, plus the **Security** (passkeys/WebAuthn) tab on **Settings**
+(`/app/settings/security`), are served by the Vue SPA at `/app`. The Vue SPA is now the **only** web portal —
+the older server-rendered (Smarty) page equivalents have been removed, and any legacy page URL
+(e.g. `/login`, `/library`, `/player/{id}`, `/music`, `/books`, `/audiobooks`, `/photo`) now redirects to
+its `/app` counterpart.
+:::
 
 Notes:
 

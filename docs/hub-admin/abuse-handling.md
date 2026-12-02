@@ -15,12 +15,13 @@ servers, relay sessions, shared-library grants, media requests, invites and
 webhooks. Admin actions are recorded to the audit log (`audit_logs`), which is
 viewable at `/app/admin/audit-logs` and via `GET /api/v1/me/audit-logs`.
 
-> [!IMPORTANT]
-> There is **no `bin/hub.php` CLI**. The Hub has exactly two entry points:
-> the resident daemon `php start.php {start|stop|restart|reload|status}`, and the
-> one-shot tool `php bin/phlix <cmd>` whose only commands are `migrate` and
-> `smoke:jwt`. All moderation is done through the Admin Console or the
-> `/api/v1/admin/*` JSON API — not the shell.
+::: warning
+There is **no `bin/hub.php` CLI**. The Hub has exactly two entry points:
+the resident daemon `php start.php {start|stop|restart|reload|status}`, and the
+one-shot tool `php bin/phlix <cmd>` whose only commands are `migrate` and
+`smoke:jwt`. All moderation is done through the Admin Console or the
+`/api/v1/admin/*` JSON API — not the shell.
+:::
 
 ---
 
@@ -76,11 +77,12 @@ viewable at `/app/admin/audit-logs` and via `GET /api/v1/me/audit-logs`.
 - If you need a server gone immediately and cannot reach the owner, deleting the
   owning account is the available lever.
 
-> [!NOTE]
-> A built-in "suspend without deleting" capability for servers or users is **not
-> implemented**. If you need a reversible hold, your only equivalent today is to
-> coordinate with the owner; account deletion is permanent (subject to the
-> cascade described above).
+::: info
+A built-in "suspend without deleting" capability for servers or users is **not
+implemented**. If you need a reversible hold, your only equivalent today is to
+coordinate with the owner; account deletion is permanent (subject to the
+cascade described above).
+:::
 
 ### Audit Logging
 
@@ -97,13 +99,14 @@ viewable at `/app/admin/audit-logs` and via `GET /api/v1/me/audit-logs`.
 
 ## GDPR Data Handling
 
-> [!IMPORTANT]
-> The Hub has **no built-in GDPR tooling** — there is no data-export command or
-> endpoint and no automated "right to be forgotten" workflow. What exists is:
-> a user can read their **own** recorded activity via `GET /api/v1/me/audit-logs`,
-> and an admin can delete an account (with the cascade described below). A full
-> data export must be produced by the operator querying MySQL directly. See
-> [GDPR & Data Rights](./gdpr-data-rights.md).
+::: warning
+The Hub has **no built-in GDPR tooling** — there is no data-export command or
+endpoint and no automated "right to be forgotten" workflow. What exists is:
+a user can read their **own** recorded activity via `GET /api/v1/me/audit-logs`,
+and an admin can delete an account (with the cascade described below). A full
+data export must be produced by the operator querying MySQL directly. See
+[GDPR & Data Rights](./gdpr-data-rights.md).
+:::
 
 ### What the Hub Stores Per User
 

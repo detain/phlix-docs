@@ -7,8 +7,9 @@ description: The terminal (TUI) client — browse poster grids and play media in
 
 **Since:** 0.10.0
 
-> [!TIP]
-> The Phlix console client is a full-window terminal (TUI) application for browsing media libraries, viewing poster grids, and playing media — all rendered in your terminal using sixel, kitty, iTerm2, or ANSI half-block graphics.
+::: tip
+The Phlix console client is a full-window terminal (TUI) application for browsing media libraries, viewing poster grids, and playing media — all rendered in your terminal using sixel, kitty, iTerm2, or ANSI half-block graphics.
+:::
 
 ## Install / Download
 

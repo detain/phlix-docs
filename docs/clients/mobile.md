@@ -7,8 +7,9 @@ description: The Phlix iOS and Android app — APK sideload builds today, store 
 
 **Since:** 0.18.0
 
-> [!TIP]
-> The Phlix mobile app runs on iOS 15+ and Android 10+. It is **not published in the App Store or Google Play yet** — for Android, download the APK from the GitHub releases page; for iOS, the app must currently be built from source.
+::: tip
+The Phlix mobile app runs on iOS 15+ and Android 10+. It is **not published in the App Store or Google Play yet** — for Android, download the APK from the GitHub releases page; for iOS, the app must currently be built from source.
+:::
 
 ## Install / Store Links
 
@@ -29,8 +30,9 @@ There is no App Store or TestFlight listing yet. To run Phlix on an iPhone or iP
 3. Enable **Install unknown apps** for your browser (or file manager) in the device's security settings.
 4. Open the downloaded APK and follow the on-screen prompts.
 
-> [!NOTE]
-> The pre-release APK is a development build, updated whenever the app changes. If you prefer to compile it yourself, the release APK lands at `android/app/build/outputs/apk/release/app-release.apk` after a source build.
+::: info
+The pre-release APK is a development build, updated whenever the app changes. If you prefer to compile it yourself, the release APK lands at `android/app/build/outputs/apk/release/app-release.apk` after a source build.
+:::
 
 ### First Launch
 

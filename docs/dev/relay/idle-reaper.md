@@ -75,7 +75,9 @@ $reapedCount = $reaper->tick();
 2. Collects tunnels where `$tunnel->isStale($threshold)` returns `true`.
 3. Calls `$tunnelManager->closeTunnel($serverId, 'timeout')` for each stale tunnel.
 
-> **Note:** Tunnels are collected first to avoid concurrent modification during iteration when `closeTunnel()` modifies the tunnel collection.
+::: info
+Tunnels are collected first to avoid concurrent modification during iteration when `closeTunnel()` modifies the tunnel collection.
+:::
 
 ```php
 // Manual trigger (e.g. from a test)

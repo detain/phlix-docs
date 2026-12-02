@@ -7,8 +7,9 @@ description: The Phlix app for 2018-and-newer Samsung Smart TVs, sideloaded as a
 
 **Since:** 0.18.0
 
-> [!TIP]
-> The Phlix app for Samsung Smart TVs runs on 2018 and newer Samsung TVs powered by Tizen. Enable Developer Mode on your TV, sideload the `.wgt` package from a USB drive, then open the app and enter your server URL.
+::: tip
+The Phlix app for Samsung Smart TVs runs on 2018 and newer Samsung TVs powered by Tizen. Enable Developer Mode on your TV, sideload the `.wgt` package from a USB drive, then open the app and enter your server URL.
+:::
 
 ## Install / Store Links
 
@@ -25,8 +26,9 @@ description: The Phlix app for 2018-and-newer Samsung Smart TVs, sideloaded as a
 3. Set **Developer Mode** to **On**.
 4. The TV will prompt you to restart. Confirm and wait for the TV to reboot.
 
-> [!NOTE]
-> Developer Mode must remain **On** for sideloaded apps to run. Turning it off will remove all sideloaded applications.
+::: info
+Developer Mode must remain **On** for sideloaded apps to run. Turning it off will remove all sideloaded applications.
+:::
 
 ### Step 2 — Sideload the `.wgt` File
 
@@ -42,8 +44,9 @@ description: The Phlix app for 2018-and-newer Samsung Smart TVs, sideloaded as a
 
 The TV must be able to reach your Phlix server — usually that means the same local network. Avoid connecting the TV to a "guest" network that isolates devices from each other.
 
-> [!NOTE]
-> The Tizen app connects directly to your server. Signing in to the Hub is **not** available on this platform yet, so there is no built-in way to reach a server that is not directly reachable from your TV's network. If you want TV-style access while away from home, the practical options today are a [VPN](../hub/remote-access.md) back to your home network, or a properly secured HTTPS reverse proxy in front of your server. (Watch-together also needs the separate SyncPlay port **8097** reachable — see [Watch together](../advanced/syncplay.md).)
+::: info
+The Tizen app connects directly to your server. Signing in to the Hub is **not** available on this platform yet, so there is no built-in way to reach a server that is not directly reachable from your TV's network. If you want TV-style access while away from home, the practical options today are a [VPN](../hub/remote-access.md) back to your home network, or a properly secured HTTPS reverse proxy in front of your server. (Watch-together also needs the separate SyncPlay port **8097** reachable — see [Watch together](../advanced/syncplay.md).)
+:::
 
 ## Configuration
 

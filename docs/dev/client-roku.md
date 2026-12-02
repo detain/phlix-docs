@@ -1100,18 +1100,19 @@ make package
 
 ## 11. Device Verification Status
 
-> [!IMPORTANT]
-> This channel has **never been tested on physical hardware** — no Roku device has been available during development. The only automated quality gate is static analysis:
-> - `npx bsc --project bsconfig.json` — zero diagnostics required
-> - `make verify-runtime` — 11 grep-based runtime-defect checks
-> - `make validate-manifest` — manifest fields present
-> - `make validate-xml` — all XML files valid
->
-> Functional testing requires a physical Roku device or emulator. The following features are **unverified** without a device:
-> - Boot flow (R1) — auth check on startup
-> - Playback (R2) — actual video rendering
-> - SyncPlay (R4.1) — WebSocket group sync
-> - Paging (R5) — pagination of large libraries
+::: warning
+This channel has **never been tested on physical hardware** — no Roku device has been available during development. The only automated quality gate is static analysis:
+- `npx bsc --project bsconfig.json` — zero diagnostics required
+- `make verify-runtime` — 11 grep-based runtime-defect checks
+- `make validate-manifest` — manifest fields present
+- `make validate-xml` — all XML files valid
+
+Functional testing requires a physical Roku device or emulator. The following features are **unverified** without a device:
+- Boot flow (R1) — auth check on startup
+- Playback (R2) — actual video rendering
+- SyncPlay (R4.1) — WebSocket group sync
+- Paging (R5) — pagination of large libraries
+:::
 
 For real-time diagnostics during development, connect via Telnet on port 8085 — see `docs/debugging.md` and `docs/architecture-apitask.md` in the phlix-roku-client repo for the full opcode-dispatch reference.
 

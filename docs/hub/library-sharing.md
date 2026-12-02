@@ -168,10 +168,11 @@ All endpoints require authentication (`Authorization: Bearer <jwt>` or the `phli
 
 ### 2. Share target email not found (API-direct shares only)
 
-> [!NOTE]
-> This only applies if you call the API directly — no hub page sends this request.
-> Normal sharing is done with [invite links](./invite-links.md), which are not tied
-> to any email address.
+::: info
+This only applies if you call the API directly — no hub page sends this request.
+Normal sharing is done with [invite links](./invite-links.md), which are not tied
+to any email address.
+:::
 
 **Symptom:** `POST /api/v1/me/shares` returns `404 user_not_found` and the share is not created.
 

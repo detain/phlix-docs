@@ -12,8 +12,9 @@ permissions:
   contents: read
 
 jobs:
-  # Runs the same three commands the deploy job runs, so a broken docs build
-  # goes red BEFORE merge instead of after it.
+  # Runs every command the deploy job runs, plus the `typecheck` gate (the
+  # script package.json documents but that no job used to execute), so a broken
+  # docs build or a type drift goes red BEFORE merge instead of after it.
   #
   # Deliberately has NO `if:` condition. A job that is skipped reports the
   # `skipped` conclusion, which GitHub counts as SUCCESS for a required status
@@ -40,6 +41,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      - run: npm run typecheck
       - run: npm run docs:build
 
   # Publishing path. Steps are unchanged; the Pages permissions and the

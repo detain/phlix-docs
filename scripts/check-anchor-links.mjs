@@ -55,7 +55,7 @@
 // emitted two placeholder pages has no dead links and would ship a clean
 // scan of almost nothing. So the gate also requires the build output to look
 // like the real site. By default it fails unless at least DEFAULT_MIN_PAGES
-// HTML pages are present. Reference figures, measured 2026-12-04 against this
+// HTML pages are present. Reference figures, measured 2026-12-03 against this
 // repository: 169 tracked .md sources under docs/, and 170 emitted .html from
 // a full clean build (169 content pages plus VitePress's generated
 // 404.html). A floor of 150 leaves headroom for page merges and trips when
@@ -86,7 +86,7 @@ const SRC_DIR = join(REPO_ROOT, 'docs');
 /** Corpus floor (S-docs-55): fewer HTML pages than this means the build
  *  collapsed or changed shape, and a "0 dead links" verdict over a stub
  *  corpus is exactly the false green this gate exists to prevent. Sized from
- *  the real build (170 emitted .html as of 2026-12-04) with headroom for
+ *  the real build (170 emitted .html as of 2026-12-03) with headroom for
  *  legitimate page merges; override with --min-pages, fixtures set it low. */
 const DEFAULT_MIN_PAGES = 150;
 

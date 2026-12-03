@@ -521,7 +521,7 @@ export default defineConfig({
   //
   // Corpus authority is the build gate, not this comment: the anchor gate
   // fails below its `--min-pages` build-corpus floor (default 150 — see
-  // scripts/check-anchor-links.mjs). For context only, measured 2026-12-04:
+  // scripts/check-anchor-links.mjs). For context only, measured 2026-12-03:
   // 169 tracked .md sources under `docs/`, and 170 emitted .html from a full
   // clean build (169 content pages plus VitePress's generated `404.html`). If
   // a future figure and the floor disagree, the floor is right.
@@ -529,7 +529,7 @@ export default defineConfig({
   // Scoped deliberately to `old/**` only. `archive/` sits at the repository
   // root, outside VitePress's `docs` srcDir, so it is already unreachable by
   // the build and needs no exclusion. No live page links into `old/**`
-  // (re-verified 2026-12-04 against both the markdown source and the emitted
+  // (re-verified 2026-12-03 against both the markdown source and the emitted
   // HTML), so excluding it creates no dead links for the anchor gate to trip
   // over.
   srcExclude: ['old/**'],

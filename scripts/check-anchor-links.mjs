@@ -45,17 +45,35 @@
 // ------------
 // A checker that finds nothing because it scanned nothing is worse than no
 // checker. If the dist tree is missing, or has no HTML, or yields no
-// fragment-bearing links at all, this exits non-zero saying the gate could not
-// run rather than reporting success.
+// fragment-bearing links at all, or falls below the corpus floor described
+// next, this exits non-zero saying the gate could not run rather than
+// reporting success.
+//
+// BUILD-CORPUS FLOOR (S-docs-55)
+// ------------------------------
+// Every verdict above is vacuously true on a stub corpus: a build that
+// emitted two placeholder pages has no dead links and would ship a clean
+// scan of almost nothing. So the gate also requires the build output to look
+// like the real site. By default it fails unless at least DEFAULT_MIN_PAGES
+// HTML pages are present. Reference figures, measured 2026-12-04 against this
+// repository: 169 tracked .md sources under docs/, and 170 emitted .html from
+// a full clean build (169 content pages plus VitePress's generated
+// 404.html). A floor of 150 leaves headroom for page merges and trips when
+// the corpus has collapsed or changed shape — the failure prose counts in
+// comments used to rot before anyone noticed (phlix-docs-089), so the floor,
+// not the narrative, is the load-bearing number. Synthetic fixtures (see
+// tests/anchor-gate.test.ts) pass --min-pages to stay meaningful at their
+// size, which is why this is a flag and not a bare constant.
 //
 // Usage:
 //   node scripts/check-anchor-links.mjs
-//   node scripts/check-anchor-links.mjs --dist=<dir> --base=</prefix/>
+//   node scripts/check-anchor-links.mjs --dist=<dir> --base=</prefix/> --min-pages=<n>
 //
-// The two flags exist so the gate's own behaviour can be tested against a
-// synthetic fixture tree (see tests/anchor-gate.test.ts). Without them the base
-// is read from docs/.vitepress/config.ts, so it can never disagree with the
-// site's real base.
+// The flags exist so the gate's own behaviour can be tested against a
+// synthetic fixture tree (see tests/anchor-gate.test.ts); fixtures set
+// --min-pages because they are two pages, not the site. Without --base the
+// base is read from docs/.vitepress/config.ts, so it can never disagree with
+// the site's real base. Without --min-pages the floor is DEFAULT_MIN_PAGES.
 
 import { readdirSync, readFileSync, statSync, existsSync } from 'node:fs';
 import { join, dirname, resolve, relative } from 'node:path';
@@ -64,6 +82,13 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DEFAULT_DIST = join(REPO_ROOT, 'docs', '.vitepress', 'dist');
 const SRC_DIR = join(REPO_ROOT, 'docs');
+
+/** Corpus floor (S-docs-55): fewer HTML pages than this means the build
+ *  collapsed or changed shape, and a "0 dead links" verdict over a stub
+ *  corpus is exactly the false green this gate exists to prevent. Sized from
+ *  the real build (170 emitted .html as of 2026-12-04) with headroom for
+ *  legitimate page merges; override with --min-pages, fixtures set it low. */
+const DEFAULT_MIN_PAGES = 150;
 
 /** An `id` attribute sitting inside a real element tag. Escaped code samples
  *  render `<` as `&lt;`, so `id="…"` shown in a fenced example is not counted
@@ -172,6 +197,18 @@ async function main() {
   const distRoot = args.dist ? resolve(args.dist) : DEFAULT_DIST;
   const base = args.base ?? (await readBaseFromConfig());
 
+  // Fail fast on a malformed floor: a typo'd --min-pages that silently
+  // disabled the floor would be the exact hole the floor exists to close.
+  const rawMinPages = args['min-pages'] ?? String(DEFAULT_MIN_PAGES);
+  if (!/^\d+$/.test(rawMinPages)) {
+    console.error(
+      `[anchor-gate] cannot run: --min-pages=${JSON.stringify(rawMinPages)} ` +
+        'is not a non-negative integer.'
+    );
+    return 1;
+  }
+  const minPages = Number(rawMinPages);
+
   if (!existsSync(distRoot)) {
     console.error(
       `[anchor-gate] cannot run: no build output at ${distRoot}. ` +
@@ -183,6 +220,21 @@ async function main() {
   const htmlFiles = walkHtml(distRoot);
   if (htmlFiles.length === 0) {
     console.error(`[anchor-gate] cannot run: no .html files under ${distRoot}.`);
+    return 1;
+  }
+
+  // S-docs-55 build-corpus floor: checked before any link verdict so a stub
+  // build fails with the true diagnosis (collapsed corpus) instead of a
+  // vacuous clean scan or an unrelated scanner-broken message.
+  if (htmlFiles.length < minPages) {
+    console.error(
+      `[anchor-gate] cannot run: build-corpus floor tripped — ` +
+        `${htmlFiles.length} HTML page(s) under ${distRoot}, below the ` +
+        `--min-pages floor of ${minPages}. A corpus that small is a build that ` +
+        'collapsed or changed shape, not docs that are clean; the gate refuses ' +
+        'to certify it. Re-run with an explicit --min-pages if this corpus is ' +
+        'intended (synthetic fixtures do).'
+    );
     return 1;
   }
 
@@ -272,7 +324,8 @@ async function main() {
   }
 
   console.log(
-    `[anchor-gate] ${htmlFiles.length} page(s), ${candidates.size} unique #fragment link(s) ` +
+    `[anchor-gate] ${htmlFiles.length} page(s) (--min-pages=${minPages} floor met), ` +
+      `${candidates.size} unique #fragment link(s) ` +
       `checked (${offSite} off-site, ${noFragment} without a fragment checked as path targets, ` +
       `${bareHash} bare "#" skipped).`
   );

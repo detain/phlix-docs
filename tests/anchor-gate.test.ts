@@ -14,10 +14,18 @@
  *   - the same fixture with one anchor made bad      -> exit 1, names the href
  *   - the same fixture with one nav-style path made bad (S-docs-16)
  *                                                    -> exit 1, names the path
+ *   - a corpus under the --min-pages build floor (S-docs-55)
+ *                                                    -> exit 1, refuses to certify
  *
  * The second case is the permanent replacement for a one-off manual mutation.
  * Neuter the detection logic and it goes red here, in `npm test`, which both
  * CI jobs run before `docs:build`.
+ *
+ * S-docs-55 also flipped the gate's default corpus floor to a real-site size
+ * (150), so the fixture runner below pins `--min-pages=1` on every ordinary
+ * fixture run — two-page fixtures are not the site. The dedicated floor suite
+ * passes the flag explicitly (including omitting it) to prove the default is
+ * armed and the boundary is `>=`.
  *
  * @copyright 2026 Joe Huss <detain@interserver.net>
  */
@@ -34,11 +42,13 @@ const repoRoot = join(__dirname, '..')
 const scriptPath = join(repoRoot, 'scripts/check-anchor-links.mjs')
 
 /** Run the gate against a fixture dist tree. Fixtures use base '/' so the run
- *  never depends on the real site config. */
-function runGate(distDir: string, base = '/') {
+ *  never depends on the real site config, and pin --min-pages=1 so the
+ *  S-docs-55 build-corpus floor does not trip on two-page fixtures — the
+ *  floor's own behaviour is exercised by the dedicated suite below. */
+function runGate(distDir: string, base = '/', extra: string[] = ['--min-pages=1']) {
   return spawnSync(
     process.execPath,
-    [scriptPath, `--dist=${distDir}`, `--base=${base}`],
+    [scriptPath, `--dist=${distDir}`, `--base=${base}`, ...extra],
     { encoding: 'utf-8' }
   )
 }
@@ -207,6 +217,51 @@ describe('anchor gate — refuses to report a false zero', () => {
     const r = runGate(sample)
     expect(r.status).toBe(1)
     expect(r.stderr).toContain('#from-a-code-sample')
+  })
+})
+
+describe('anchor gate — build-corpus floor (S-docs-55)', () => {
+  it('refuses to certify a corpus that falls under an explicit --min-pages floor', () => {
+    // The same every-anchor-clean fixture the pass case above uses: two
+    // pages. With the floor at three, every link check would come up clean,
+    // and the gate must STILL fail — a collapsed corpus is exactly the shape
+    // a green-but-vacuous scan hides.
+    const dir = buildFixture('floor-below', 'none')
+    const r = runGate(dir, '/', ['--min-pages=3'])
+    expect(r.status).toBe(1)
+    expect(r.stderr).toContain('build-corpus floor tripped')
+    expect(r.stderr).toContain('--min-pages floor of 3')
+    // Fails before any link verdict is computed or printed.
+    expect(r.stdout).toBe('')
+  })
+
+  it('certifies the same corpus when the floor is met — the boundary is >=', () => {
+    const dir = buildFixture('floor-met', 'none')
+    const r = runGate(dir, '/', ['--min-pages=2'])
+    expect(r.status).toBe(0)
+    expect(r.stdout).toContain('--min-pages=2 floor met')
+    expect(r.stdout).toContain('0 dead anchor(s) found')
+  })
+
+  it('enforces the real-site default floor when --min-pages is not passed', () => {
+    // The CI invocation is `node scripts/check-anchor-links.mjs` with no
+    // flags (package docs:build). If the default floor ever degraded to
+    // absent, that run would silently go back to certifying stub corpora.
+    // A two-page fixture trips the shipped default just like a collapsed
+    // real build would.
+    const dir = buildFixture('floor-default', 'none')
+    const r = runGate(dir, '/', [])
+    expect(r.status).toBe(1)
+    expect(r.stderr).toContain('build-corpus floor tripped')
+    expect(r.stderr).toContain('floor of 150')
+  })
+
+  it('rejects a non-integer --min-pages instead of silently skipping the floor', () => {
+    const dir = buildFixture('floor-invalid', 'none')
+    const r = runGate(dir, '/', ['--min-pages=two'])
+    expect(r.status).toBe(1)
+    expect(r.stderr).toContain('cannot run')
+    expect(r.stderr).toContain('non-negative integer')
   })
 })
 

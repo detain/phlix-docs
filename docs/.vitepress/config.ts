@@ -507,19 +507,31 @@ export default defineConfig({
   // contained those pages —
   // this exclusion is therefore not a fix to what ships.
   //
-  // What it does fix is the local-vs-CI divergence. On a developer checkout the
-  // two files are present, VitePress happily builds them, and every locally
-  // measured figure silently disagrees with CI: 159 pages locally vs 157 in a
-  // clean checkout, with the anchor gate's link corpus inflated to match. That
-  // gap has already cost review time, because a local corpus number cannot be
-  // compared against the CI one. Excluding the directory makes a local
-  // `npm run docs:build` produce the same corpus CI does.
+  // What it does fix is the local-vs-CI divergence. On a developer machine the
+  // archive is present (its file count varies per machine), VitePress happily
+  // builds whatever is there, and every locally measured figure silently
+  // disagrees with CI, with the anchor gate's link corpus inflated to match.
+  // That gap has already cost review time. The exact pair this comment used to
+  // quote — "159 pages locally vs 157 in a clean checkout", over "two files" —
+  // had rotted within months of being written: prose corpus counts decay
+  // (phlix-docs-089 / S-docs-55), which is why they no longer live here. The
+  // divergence this exclusion removes is structural, not numeric; excluding
+  // the directory makes a local `npm run docs:build` produce the same corpus
+  // CI does.
+  //
+  // Corpus authority is the build gate, not this comment: the anchor gate
+  // fails below its `--min-pages` build-corpus floor (default 150 — see
+  // scripts/check-anchor-links.mjs). For context only, measured 2026-12-04:
+  // 169 tracked .md sources under `docs/`, and 170 emitted .html from a full
+  // clean build (169 content pages plus VitePress's generated `404.html`). If
+  // a future figure and the floor disagree, the floor is right.
   //
   // Scoped deliberately to `old/**` only. `archive/` sits at the repository
   // root, outside VitePress's `docs` srcDir, so it is already unreachable by
   // the build and needs no exclusion. No live page links into `old/**`
-  // (verified against both the markdown source and the emitted HTML), so
-  // excluding it creates no dead links for the anchor gate to trip over.
+  // (re-verified 2026-12-04 against both the markdown source and the emitted
+  // HTML), so excluding it creates no dead links for the anchor gate to trip
+  // over.
   srcExclude: ['old/**'],
   ignoreDeadLinks: false
 })

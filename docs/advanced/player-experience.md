@@ -1,3 +1,8 @@
+---
+title: Player Experience
+description: Skip intro and outro segments, set a sleep timer, and use Picture-in-Picture while watching in the Phlix player
+---
+
 # Player Experience
 
 **Since:** 0.12.0

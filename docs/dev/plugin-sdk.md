@@ -1,3 +1,8 @@
+---
+title: Plugin SDK — internals reference
+description: For phlix-server contributors extending the plugin loader, adding plugin slots, or documenting new container bindings
+---
+
 # Plugin SDK — internals reference
 
 This document is for **phlix-server contributors** who want to extend

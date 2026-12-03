@@ -1,3 +1,8 @@
+---
+title: Install phlix-server on macOS
+description: Install phlix-server on macOS 12+ in roughly 15 minutes using Homebrew or MacPorts
+---
+
 # Install phlix-server on macOS
 
 ## TL;DR

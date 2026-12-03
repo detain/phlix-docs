@@ -1,3 +1,8 @@
+---
+title: Live TV / DVR API
+description: Admin-gated endpoints for managing TV tuners, channels, EPG data, DVR recordings, and series rules under /api/v1/admin/livetv
+---
+
 # Live TV / DVR API
 
 The Live TV / DVR API provides admin-gated endpoints for managing TV tuners, channels,

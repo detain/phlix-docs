@@ -1,3 +1,8 @@
+---
+title: Theme Media (H.6)
+description: Automatic playback of theme music and backdrop video when users browse a library, using files placed at the library root
+---
+
 # Theme Media (H.6)
 
 **Since:** 0.14.0

@@ -1,3 +1,8 @@
+---
+title: Phlix Media Server API Reference
+description: The REST API at /api/v1 returning JSON — JWT bearer authentication, endpoint auth notes, and full operation coverage
+---
+
 # Phlix Media Server API Reference
 
 **Since:** 0.18.0

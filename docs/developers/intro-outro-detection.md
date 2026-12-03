@@ -1,3 +1,8 @@
+---
+title: Intro/Outro Detection
+description: Automatic intro and outro marker detection by clustering audio fingerprints across episodes
+---
+
 # Intro/Outro Detection
 
 ## Overview

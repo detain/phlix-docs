@@ -1,3 +1,8 @@
+---
+title: Pairing Protocol Specification
+description: The specification for establishing trust between a self-hosted phlix-server instance and a phlix-hub instance
+---
+
 # Pairing Protocol Specification
 
 **Version:** 1.0  

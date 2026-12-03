@@ -1,3 +1,8 @@
+---
+title: Mobile client build guide (iOS & Android)
+description: Developer build spec for the Phlix mobile apps built on React Native with native Kotlin and Swift modules
+---
+
 # Mobile client build guide (iOS & Android)
 
 > Developer build spec for the Phlix mobile apps — React Native 0.76+ with native modules (Kotlin/Swift).

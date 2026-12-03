@@ -1,3 +1,8 @@
+---
+title: Last.fm Scrobble Plugin — Developer Guide
+description: The Last.fm API protocol, scrobble semantics, session key management, and configuration behind the catalog plugin
+---
+
 # Last.fm Scrobble Plugin — Developer Guide
 
 **Since:** 0.15.0

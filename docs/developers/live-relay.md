@@ -1,3 +1,8 @@
+---
+title: HLS Live TV Relay — Developer Guide
+description: Relaying HLS Live TV streams through the Hub RelayConsumer WebSocket tunnel so remote clients can watch live television
+---
+
 # HLS Live TV Relay — Developer Guide
 
 **Since:** 0.12.0

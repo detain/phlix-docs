@@ -1,3 +1,8 @@
+---
+title: Contributing to Phlix
+description: Everything needed to contribute across the Phlix repositories — server, hub, clients, and plugins
+---
+
 # Contributing to Phlix
 
 Everything you need to contribute across all Phlix repositories — server, hub, clients, and plugins.

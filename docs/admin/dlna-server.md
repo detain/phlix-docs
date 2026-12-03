@@ -1,3 +1,8 @@
+---
+title: DLNA Server (Admin Console)
+description: The DLNA Server page in the admin console — UPnP ContentDirectory status, on-demand toggle, and LAN discovery behavior
+---
+
 # DLNA Server
 
 The DLNA Server page (`/admin/dlna-server`) in the admin console shows whether the

@@ -1,3 +1,8 @@
+---
+title: Music Metadata Providers
+description: The music metadata provider architecture in Phlix — implementation, configuration, and how to extend providers
+---
+
 # Music Metadata Providers
 
 This document describes the music metadata provider architecture in Phlix, covering provider implementation, configuration, and extension.

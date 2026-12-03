@@ -1,3 +1,8 @@
+---
+title: Music & Audio
+description: Music playback in Phlix — gapless playback, crossfade options, hi-res audio up to 24-bit/192kHz, and ReplayGain normalization
+---
+
 # Music & Audio
 
 **Since:** 0.14.0

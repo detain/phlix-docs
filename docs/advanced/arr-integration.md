@@ -1,3 +1,8 @@
+---
+title: ARR Integration
+description: User-facing guide to wiring Sonarr, Radarr, and Bazarr into Phlix for automated media management
+---
+
 # ARR Integration
 
 **Since:** 0.18.0

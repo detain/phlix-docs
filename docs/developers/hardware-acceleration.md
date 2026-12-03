@@ -1,3 +1,8 @@
+---
+title: Hardware Acceleration Guide
+description: GPU-accelerated transcoding in Phlix — encoder detection across NVENC, VAAPI, QSV, VideoToolbox, AMF, and V4L2
+---
+
 # Hardware Acceleration Guide
 
 **Since:** 0.11.0

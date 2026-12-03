@@ -1,3 +1,8 @@
+---
+title: Privacy & Security
+description: What Phlix does and does not see — no telemetry by default, media on your hardware, and the honest limits of the Hub relay
+---
+
 # Privacy & Security
 
 **Since:** 0.18.0

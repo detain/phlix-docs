@@ -1,3 +1,8 @@
+---
+title: Skip Button Protocol
+description: How the server communicates intro and outro skip boundaries to clients, and what clients do with those timestamps
+---
+
 # Skip Button Protocol
 
 ## Overview

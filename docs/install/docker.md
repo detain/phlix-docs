@@ -1,3 +1,8 @@
+---
+title: Install phlix-server via Docker
+description: Deploy phlix-server in roughly 10 minutes with the published ghcr.io image and Docker Compose v2
+---
+
 # Install phlix-server via Docker
 
 ## TL;DR

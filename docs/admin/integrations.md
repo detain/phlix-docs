@@ -1,3 +1,8 @@
+---
+title: Integrations
+description: The integration points Phlix offers with external services, and how each one is configured and managed independently
+---
+
 # Integrations
 
 Phlix supports several integration points with external services. Each integration is configured and managed independently.

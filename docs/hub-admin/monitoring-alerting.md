@@ -1,3 +1,8 @@
+---
+title: "Hub-Admin: Monitoring & Alerting"
+description: The Hub liveness endpoint, the admin metrics API, and what to alert on when there is no Prometheus scrape endpoint
+---
+
 # Hub-Admin: Monitoring & Alerting
 
 ## TL;DR

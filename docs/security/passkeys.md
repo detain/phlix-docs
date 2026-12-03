@@ -1,3 +1,8 @@
+---
+title: Passkeys User Guide
+description: Signing in with passkeys — passwordless public-key authentication that resists phishing
+---
+
 # Passkeys User Guide
 
 Passkeys are a modern, passwordless authentication method that uses public-key

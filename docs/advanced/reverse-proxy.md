@@ -1,3 +1,8 @@
+---
+title: Reverse Proxy Configuration
+description: Running Phlix behind nginx, Caddy, or Apache — TLS termination, subfolder paths, the two listeners, and the proxy environment variables
+---
+
 # Reverse Proxy Configuration
 
 **Since:** 0.18.0

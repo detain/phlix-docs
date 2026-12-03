@@ -1,3 +1,8 @@
+---
+title: Trailers and Extras
+description: Local Trailers folders, the -trailer.mkv naming convention, and TMDB trailer URLs in Phlix
+---
+
 # Trailers and Extras
 
 **Since:** 0.14.0

@@ -1,3 +1,8 @@
+---
+title: DLNA Server
+description: Phlix's built-in DLNA/UPnP MediaServer — SSDP broadcast, device discovery on the local network, and streaming to DLNA clients
+---
+
 # DLNA Server
 
 **Since:** 0.12.0

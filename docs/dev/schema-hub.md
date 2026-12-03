@@ -1,3 +1,8 @@
+---
+title: Hub database schema
+description: Canonical walkthrough of the phlix-hub MySQL schema — the why and the fit, with migrations as the source of truth
+---
+
 # Hub database schema
 
 This document is the canonical reference for the `phlix-hub` MySQL

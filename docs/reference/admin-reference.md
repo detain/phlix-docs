@@ -1,3 +1,8 @@
+---
+title: Admin Reference
+description: The single admin landing page for environment variables, CLI commands, and config files that drive Phlix server operation
+---
+
 # Admin Reference
 
 **Since:** 0.18.0

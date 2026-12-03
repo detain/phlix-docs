@@ -1,3 +1,8 @@
+---
+title: FrameDecoder / FrameEncoder
+description: Low-level binary framing classes on the Hub relay — the streaming decoder and the facade encoder around the shared codec
+---
+
 # FrameDecoder / FrameEncoder
 
 **Applies to:** Hub (phlix-hub)

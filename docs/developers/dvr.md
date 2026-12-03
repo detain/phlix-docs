@@ -1,3 +1,8 @@
+---
+title: DVR Developer Guide
+description: Architecture, configuration, and integration points of the scheduled and series-based recording system on Recorder.php
+---
+
 # DVR Developer Guide
 
 ## Overview

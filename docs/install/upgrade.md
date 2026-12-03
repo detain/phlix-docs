@@ -1,3 +1,8 @@
+---
+title: Upgrading Phlix
+description: Updating an existing Phlix installation to a newer version, and the known breaking-change patterns to check first
+---
+
 # Upgrading Phlix
 
 **Since:** 0.18.0

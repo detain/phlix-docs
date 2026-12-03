@@ -1,3 +1,8 @@
+---
+title: Streaming Protocols
+description: HLS and DASH adaptive streaming support in Phlix and how clients pick quality from network and device conditions
+---
+
 # Streaming Protocols
 
 Phlix Media Server supports two adaptive streaming protocols: **HLS** (HTTP Live Streaming) and **DASH** (Dynamic Adaptive Streaming over HTTP). Both protocols enable adaptive bitrate streaming, allowing clients to select appropriate quality levels based on network conditions and device capabilities.

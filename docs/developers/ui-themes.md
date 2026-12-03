@@ -1,3 +1,8 @@
+---
+title: UI Theme Plugin Guide
+description: Building ui-theme plugins that restyle the web portal with validated semantic CSS token maps and no CSP relaxation
+---
+
 # UI Theme Plugin Guide
 
 ## Overview

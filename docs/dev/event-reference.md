@@ -1,3 +1,8 @@
+---
+title: Event reference
+description: The typed PSR-14 events the Phlix server publishes and how plugins subscribe to playback, scan, and auth lifecycle
+---
+
 # Event reference
 
 The Phlix server publishes a small, typed set of PSR-14 events. Plugins

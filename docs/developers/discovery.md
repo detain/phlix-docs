@@ -1,3 +1,8 @@
+---
+title: SSDP + mDNS Discovery
+description: The two network discovery protocols Phlix uses to find devices such as tuners and renderers on the local network
+---
+
 # SSDP + mDNS Discovery
 
 **Since:** 0.12.0

@@ -1,3 +1,8 @@
+---
+title: Device Sessions
+description: Settings → Sessions lists every device signed in to your account and lets you sign any of them out
+---
+
 # Device Sessions
 
 ## TL;DR

@@ -1,3 +1,8 @@
+---
+title: Install phlix-server on Linux
+description: Install phlix-server on Ubuntu, Debian, or Fedora in roughly 15 minutes with system packages, Composer, and systemd
+---
+
 # Install phlix-server on Linux
 
 ## TL;DR

@@ -1,3 +1,8 @@
+---
+title: Media Requests API Reference
+description: The media requests API endpoints for creating, listing, and deleting requests and for admin approval
+---
+
 # Media Requests API Reference
 
 Base URL: `/api/v1`

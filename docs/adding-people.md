@@ -1,3 +1,8 @@
+---
+title: Adding People to Your Household
+description: Decide between a local profile, a library share, or a Hub invite when bringing another person into your Phlix server
+---
+
 # Adding People to Your Household
 
 There are three different things people usually mean by "add someone to Phlix", and they

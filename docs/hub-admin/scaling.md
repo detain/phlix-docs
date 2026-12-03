@@ -1,3 +1,8 @@
+---
+title: "Hub-Admin: Scaling"
+description: Scaling a Hub across instances — stateless JWT, MariaDB-backed state, and the in-process relay caveat
+---
+
 # Hub-Admin: Scaling
 
 ## TL;DR

@@ -1,3 +1,8 @@
+---
+title: Parental & Session Controls
+description: The three kinds of guardrails every profile on your server can carry, and how ratings and sessions enforce them
+---
+
 # Parental & Session Controls
 
 **Since:** 0.16.0

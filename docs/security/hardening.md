@@ -1,3 +1,8 @@
+---
+title: Security Hardening Checklist
+description: A sequenced checklist for hardening a production Phlix deployment, highest-severity risks first
+---
+
 # Security Hardening Checklist
 
 **Since:** 0.18.0

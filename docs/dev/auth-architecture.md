@@ -1,3 +1,8 @@
+---
+title: "Auth architecture: bearer and cookie custody"
+description: The two simultaneous authentication styles Phlix serves — bearer-token clients across the estate and HttpOnly cookie custody for browsers
+---
+
 # Auth architecture: bearer and cookie custody
 
 ## TL;DR

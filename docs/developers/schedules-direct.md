@@ -1,3 +1,8 @@
+---
+title: Schedules Direct EPG Integration
+description: Syncing authoritative TV guide data — listings, series info, artwork, and ratings — from the Schedules Direct JSON API
+---
+
 # Schedules Direct EPG Integration
 
 **Since:** 0.12.0

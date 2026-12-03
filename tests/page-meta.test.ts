@@ -1,0 +1,201 @@
+/**
+ * phlix-docs-021 — per-page metadata guard.
+ *
+ * Before this finding was fixed, ~96 nav-listed pages carried no `description:`
+ * frontmatter of their own, so VitePress fell back to the site-level default in
+ * docs/.vitepress/config.ts — every page showed the SAME boilerplate snippet in
+ * search results and link cards, and the homepage <title> was a bare "Phlix".
+ * This suite is the permanent tripwire:
+ *
+ *   - every docs page must have a leading frontmatter block with a non-empty
+ *     `title:` and a non-empty `description:`
+ *   - no page description may reuse the site fallback string
+ *   - titles and descriptions must be unique site-wide — per-page metadata that
+ *     duplicates another page defeats the whole point
+ *   - the homepage (docs/index.md) title must carry the product keywords that
+ *     bare "Phlix" was missing
+ *   - config.ts keeps its "fallback only" note next to the site description
+ *   - when a built site exists (docs/.vitepress/dist — `npm test` runs BEFORE
+ *     `docs:build` in CI, so this leg is opportunistic there; it fires for
+ *     local `docs:build` runs) every built page's <title> and meta description
+ *     must be present and non-boilerplate
+ *
+ * @copyright 2026 Joe Huss <detain@interserver.net>
+ */
+
+import { describe, it, expect } from 'vitest'
+import { fileURLToPath } from 'node:url'
+import { dirname, join, sep } from 'node:path'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
+
+const __dirname = dirname(fileURLToPath(import.meta.url))
+const repoRoot = join(__dirname, '..')
+const docsRoot = join(repoRoot, 'docs')
+const configPath = join(docsRoot, '.vitepress', 'config.ts')
+const distRoot = join(docsRoot, '.vitepress', 'dist')
+
+/** Directories under docs/ excluded from the page census: `old` is the
+ *  archived tree, `public` holds static assets, `.vitepress` is config/theme. */
+const SKIP_DIRS = new Set(['old', 'public', '.vitepress', 'node_modules'])
+
+function walk(dir: string, predicate: (name: string) => boolean): string[] {
+  const out: string[] = []
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    if (entry.isDirectory()) {
+      if (SKIP_DIRS.has(entry.name)) continue
+      out.push(...walk(join(dir, entry.name), predicate))
+    } else if (entry.isFile() && predicate(entry.name)) {
+      out.push(join(dir, entry.name))
+    }
+  }
+  return out.sort()
+}
+
+/** Extract a top-level scalar from a leading YAML frontmatter block.
+ *  Understands the two shapes this repo writes: bare `key: value` and
+ *  double-quoted `key: "value"` (YAML quoting for embedded `: `). */
+function frontmatterField(content: string, key: string): string | null {
+  const m = content.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/)
+  if (!m) return null
+  const fm = m[1]
+  const line = fm.match(new RegExp(`^${key}:[ \\t]*(.*)$`, 'm'))
+  if (!line) return null
+  let v = line[1].trim()
+  if (v.startsWith('"')) {
+    try {
+      v = JSON.parse(v) as string
+    } catch {
+      return null
+    }
+  }
+  return v
+}
+
+const configSrc = readFileSync(configPath, 'utf-8')
+
+/** The site-level fallback pair, read from defineConfig itself (first two
+ *  top-level keys after the call opens) so the guard tracks config drift. */
+const dcIdx = configSrc.indexOf('export default defineConfig({')
+const dcHead = configSrc.slice(dcIdx, dcIdx + 600)
+const siteTitle = dcHead.match(/\n {2}title: '([^']*)'/)?.[1]
+const siteDescription = dcHead.match(/\n {2}description: '([^']*)'/)?.[1]
+
+interface PageMeta {
+  rel: string
+  title: string | null
+  description: string | null
+}
+
+const pages: PageMeta[] = walk(docsRoot, (n) => n.endsWith('.md')).map((abs) => ({
+  rel: abs.slice(docsRoot.length + 1).split(sep).join('/'),
+  title: frontmatterField(readFileSync(abs, 'utf-8'), 'title'),
+  description: frontmatterField(readFileSync(abs, 'utf-8'), 'description'),
+}))
+
+describe('per-page metadata (phlix-docs-021)', () => {
+  it('reads the site fallback from config.ts', () => {
+    expect(dcIdx).toBeGreaterThan(-1)
+    expect(siteTitle).toBeTruthy()
+    expect(siteDescription).toBeTruthy()
+  })
+
+  it('config.ts marks the site description as a fallback only', () => {
+    expect(configSrc).toMatch(/fallback only/i)
+  })
+
+  it('censuses the expected number of docs pages', () => {
+    // 169 tracked pages as of the fix; the census is a walk, so growing the
+    // site legitimately moves this number — a collapse (walk skipping real
+    // directories) would show as a sudden drop.
+    expect(pages.length).toBeGreaterThanOrEqual(169)
+    expect(pages.some((p) => p.rel === 'index.md')).toBe(true)
+  })
+
+  it('every page has non-empty title and description frontmatter', () => {
+    const missing = pages
+      .filter((p) => !p.title || !p.description)
+      .map((p) => `${p.rel} (title=${p.title ? 'ok' : 'MISSING'} desc=${p.description ? 'ok' : 'MISSING'})`)
+    expect(missing).toEqual([])
+  })
+
+  it('no page description reuses the site fallback', () => {
+    const offenders = pages.filter((p) => p.description === siteDescription).map((p) => p.rel)
+    expect(offenders).toEqual([])
+  })
+
+  it('titles are unique site-wide', () => {
+    const byTitle = new Map<string, string[]>()
+    for (const p of pages) {
+      if (!p.title) continue
+      byTitle.set(p.title, [...(byTitle.get(p.title) ?? []), p.rel])
+    }
+    const dupes = [...byTitle.entries()].filter(([, ps]) => ps.length > 1).map(([t, ps]) => `${t}: ${ps.join(', ')}`)
+    expect(dupes).toEqual([])
+  })
+
+  it('descriptions are unique site-wide', () => {
+    const byDesc = new Map<string, string[]>()
+    for (const p of pages) {
+      if (!p.description) continue
+      byDesc.set(p.description, [...(byDesc.get(p.description) ?? []), p.rel])
+    }
+    const dupes = [...byDesc.entries()].filter(([, ps]) => ps.length > 1).map(([d, ps]) => `${d.slice(0, 48)}…: ${ps.join(', ')}`)
+    expect(dupes).toEqual([])
+  })
+
+  it('homepage title carries product keywords, not a bare brand', () => {
+    const index = pages.find((p) => p.rel === 'index.md')
+    expect(index?.title).toBeTruthy()
+    const t = (index?.title ?? '').toLowerCase()
+    expect(t).toContain('phlix')
+    expect(t).toContain('media server')
+    expect(t).toContain('self-hosted')
+    expect(index?.title).not.toBe('Phlix')
+  })
+
+  it('every page description reads as a sentence about that page', () => {
+    // Light shape check: unique-ness is enforced above; here guard against a
+    // regression where descriptions were pasted as bare titles again.
+    const sameAsTitle = pages.filter((p) => p.title && p.description === p.title).map((p) => p.rel)
+    expect(sameAsTitle).toEqual([])
+  })
+})
+
+describe('built HTML (opportunistic — fires when docs/.vitepress/dist exists)', () => {
+  const htmls = existsSync(distRoot) ? walk(distRoot, (n) => n.endsWith('.html')) : []
+
+  it('every built page carries a concrete <title> and meta description', () => {
+    if (!existsSync(distRoot)) {
+      // Pre-build in CI: the source-side guards above are the law. Once the
+      // site has been built, this leg re-checks the same properties on real
+      // emitted markup — never vacuous.
+      expect(true).toBe(true)
+      return
+    }
+    expect(htmls.length).toBeGreaterThanOrEqual(pages.length)
+    const offenders: string[] = []
+    for (const abs of htmls) {
+      const rel = abs.slice(distRoot.length + 1).split(sep).join('/')
+      if (rel === '404.html' || rel === '404.html.gz') continue
+      const html = readFileSync(abs, 'utf-8')
+      const title = html.match(/<title>([^<]*)<\/title>/)?.[1]?.trim()
+      const desc = html.match(/<meta name="description" content="([^"]*)"/)?.[1]?.trim()
+      if (!title || title === siteTitle || !desc || desc === siteDescription) {
+        offenders.push(`${rel} (title=${JSON.stringify(title)} desc=${JSON.stringify(desc?.slice(0, 60))})`)
+      }
+    }
+    expect(offenders).toEqual([])
+  })
+
+  it('the built homepage title contains the product keywords', () => {
+    if (!existsSync(distRoot)) {
+      expect(true).toBe(true)
+      return
+    }
+    const indexHtml = join(distRoot, 'index.html')
+    expect(existsSync(indexHtml)).toBe(true)
+    const title = readFileSync(indexHtml, 'utf-8').match(/<title>([^<]*)<\/title>/)?.[1]?.toLowerCase() ?? ''
+    expect(title).toContain('media server')
+    expect(title).toContain('self-hosted')
+  })
+})

@@ -45,6 +45,11 @@ const streamingProvidersGroup = {
 
 export default defineConfig({
   title: 'Phlix',
+  // Site-level fallback ONLY. Every docs page must carry its own unique
+  // `description:` frontmatter (phlix-docs-021: one shared meta description
+  // made ~96 nav entries show the same search snippet). The pair of guards
+  // in tests/page-meta.test.ts — source frontmatter + built-HTML meta tags —
+  // keeps any page from shipping on this line.
   description: 'Phlix Media Server documentation — end-user, developer, and hub-admin guides',
   base: '/phlix-docs/',
   lastUpdated: true,

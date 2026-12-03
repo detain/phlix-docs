@@ -1,3 +1,8 @@
+---
+title: Install phlix-server on Kubernetes
+description: Deploy phlix-server on Kubernetes in roughly 10 minutes using Helm
+---
+
 # Install phlix-server on Kubernetes
 
 ## TL;DR

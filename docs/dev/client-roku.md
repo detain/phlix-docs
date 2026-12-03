@@ -1,3 +1,8 @@
+---
+title: Roku client build guide
+description: Developer build spec for the Phlix Roku channel in BrightScript and SceneGraph, including codec and container support
+---
+
 # Roku client build guide
 
 > Developer build spec for the Phlix Roku channel — BrightScript / SceneGraph (RSG).

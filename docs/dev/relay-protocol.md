@@ -1,3 +1,8 @@
+---
+title: Relay Protocol Specification
+description: The shipped relay wire contract — rewritten against the FrameCodec and RelayFrameType single source of truth in phlix-shared
+---
+
 # Relay Protocol Specification
 
 **Version:** 1.1

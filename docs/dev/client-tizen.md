@@ -1,3 +1,8 @@
+---
+title: Samsung Tizen client build guide
+description: Developer build spec for the Phlix Samsung Smart TV app on the Tizen Web API with HTML5 and JavaScript
+---
+
 # Samsung Tizen client build guide
 
 > Developer build spec for the Phlix Samsung Smart TV app — HTML5/JavaScript, Tizen Web API.

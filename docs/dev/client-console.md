@@ -1,3 +1,8 @@
+---
+title: Console client build guide
+description: Developer build spec for the Phlix terminal (TUI) client on PHP 8.3+ with the SugarCraft stack
+---
+
 # Console client build guide
 
 > Developer build spec for the Phlix terminal (TUI) client — PHP 8.3+, SugarCraft stack.

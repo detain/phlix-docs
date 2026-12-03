@@ -1,4 +1,6 @@
 ---
+title: Phlix — self-hosted media server for movies, TV, music, photos & home videos
+description: Official Phlix documentation — install a self-hosted media server for movies, TV shows, music, and photos, with guides for users, developers, and hub administrators
 layout: home
 
 hero:

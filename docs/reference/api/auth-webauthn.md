@@ -1,3 +1,8 @@
+---
+title: WebAuthn / Passkey API Reference
+description: The WebAuthn endpoints for starting and completing passkey registration and login, listing credentials, and deleting them
+---
+
 # WebAuthn / Passkey API Reference
 
 Base URL: `/api/v1`

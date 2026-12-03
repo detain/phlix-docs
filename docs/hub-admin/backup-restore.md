@@ -1,5 +1,5 @@
 ---
-title: Backup & Restore
+title: Hub Backup & Restore
 description: Hub backup and disaster recovery runbook — database, signing key, secrets
 ---
 

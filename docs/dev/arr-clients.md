@@ -1,3 +1,8 @@
+---
+title: Arr API clients developer guide
+description: How Phlix talks to Sonarr, Radarr, Prowlarr, and Bazarr over their REST APIs, and why these classes are the shared zero-I/O exception
+---
+
 # Arr API clients developer guide
 
 ::: info

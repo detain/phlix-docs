@@ -1,3 +1,8 @@
+---
+title: Admin SPA (admin-ui)
+description: The admin single-page app scaffold — nav, router, typed API client, and shared components behind the admin console
+---
+
 # Admin SPA (admin-ui)
 
 > **Audience:** contributors working on the `phlix-server` admin console.

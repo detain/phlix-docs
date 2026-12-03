@@ -1,3 +1,8 @@
+---
+title: Trickplay Thumbnails
+description: Thumbnail seek previews generated during transcoding (BIF grids) so clients can visually scrub through a video
+---
+
 # Trickplay Thumbnails
 
 **Since:** 0.11.0

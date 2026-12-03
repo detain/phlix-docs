@@ -1,3 +1,8 @@
+---
+title: Windows Client Developer Documentation
+description: How the Electron-based Phlix Windows client consumes @phlix/ui and adds Windows platform integration
+---
+
 # Windows Client Developer Documentation
 
 ## Overview

@@ -1,3 +1,8 @@
+---
+title: Tunnel / TunnelManager / ClientConnection
+description: High-level Hub relay management for bidirectional WebSocket tunnels between the Hub and servers, and the multiplexed client connections
+---
+
 # Tunnel / TunnelManager / ClientConnection
 
 **Applies to:** Hub (phlix-hub)

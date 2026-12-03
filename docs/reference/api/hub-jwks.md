@@ -1,3 +1,8 @@
+---
+title: JWKS API
+description: The Ed25519 public key document the server publishes so the Hub can verify server-signed JWTs
+---
+
 # JWKS API
 
 The server publishes its Ed25519 **public** key(s) as a JWKS document so the Hub

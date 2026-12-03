@@ -1,3 +1,8 @@
+---
+title: Coroutine runtime (Workerman 5 + Swoole)
+description: The Swoole coroutine runtime model behind Workerman 5, its entry-point hook, and the support\Context migration
+---
+
 # Coroutine runtime (Workerman 5 + Swoole)
 
 > **Audience:** new contributors writing handlers, middleware, controllers,

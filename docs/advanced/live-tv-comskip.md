@@ -1,3 +1,8 @@
+---
+title: Comskip Integration for Live TV Recordings
+description: Automatic commercial detection and chapter storage for completed Live TV recordings, powered by Comskip
+---
+
 # Comskip Integration for Live TV Recordings
 
 **Feature:** Automatic commercial detection and chapter storage for Live TV recordings

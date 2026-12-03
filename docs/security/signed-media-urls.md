@@ -1,3 +1,8 @@
+---
+title: Signed media URLs
+description: How Phlix mints short-lived signed media URLs so players and images can request bytes without an Authorization header
+---
+
 # Signed media URLs
 
 Phlix gates every endpoint that serves **media bytes** — video, audio, images,

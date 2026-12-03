@@ -1,3 +1,8 @@
+---
+title: HDHomeRun Tuner Driver
+description: Network-attached HDHomeRun tuners — SSDP discovery, the HTTP tuning API, and stream ingestion into the live pipeline
+---
+
 # HDHomeRun Tuner Driver
 
 **Since:** 0.12.0

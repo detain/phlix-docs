@@ -1,3 +1,8 @@
+---
+title: "Hub Admin: Install & First Boot"
+description: Running a self-hosted Phlix Hub via Docker or source — database, JWT secret, public domain, and TLS at a reverse proxy
+---
+
 # Hub Admin: Install & First Boot
 
 ## TL;DR

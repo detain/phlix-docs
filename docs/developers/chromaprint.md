@@ -1,3 +1,8 @@
+---
+title: ChromaPrint Integration
+description: Audio fingerprinting via libchromaprint and AcoustID for episode grouping and intro or outro skip detection
+---
+
 # ChromaPrint Integration
 
 ## Overview

@@ -1,3 +1,8 @@
+---
+title: Watch Together (SyncPlay)
+description: Keep playback in lockstep across devices so a household or remote friends start, pause, and seek as one, coordinated by your server
+---
+
 # Watch Together (SyncPlay)
 
 **Since:** 0.17.0

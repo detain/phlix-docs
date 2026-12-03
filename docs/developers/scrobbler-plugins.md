@@ -1,3 +1,8 @@
+---
+title: Scrobbler Plugin Guide
+description: Building scrobbler plugins that submit playback data to services like Last.fm or Trakt.tv and sync watch history
+---
+
 # Scrobbler Plugin Guide
 
 ## Overview

@@ -1,3 +1,8 @@
+---
+title: Smart Playlists Developer Guide
+description: How smart playlists derive membership from JSON DSL rules evaluated against the media library
+---
+
 # Smart Playlists Developer Guide
 
 **Since:** 0.14.0

@@ -1,3 +1,8 @@
+---
+title: Environment Variables
+description: The curated census of environment variables that matter for running the server and Hub, each with its default
+---
+
 # Environment Variables
 
 Reference list of the environment variables that matter for operating the Phlix

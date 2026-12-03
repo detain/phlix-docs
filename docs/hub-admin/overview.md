@@ -1,3 +1,8 @@
+---
+title: Hub Admin Overview
+description: Running and operating a self-hosted Phlix Hub — the cloud directory and reverse-tunnel relay behind reach-anywhere servers
+---
+
 # Hub Admin Overview
 
 The **Hub Admin** section covers running and operating a self-hosted [Phlix Hub](../hub/what-is-the-hub.md) —

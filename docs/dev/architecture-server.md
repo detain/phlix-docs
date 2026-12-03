@@ -1,3 +1,8 @@
+---
+title: Server architecture
+description: The bootstrap path and dependency-injection container of the Phlix Media Server, developer companion to CLAUDE.md and AGENTS.md
+---
+
 # Server architecture
 
 This page summarises the bootstrap path and the dependency-injection container

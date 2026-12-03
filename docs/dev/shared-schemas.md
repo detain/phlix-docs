@@ -1,3 +1,8 @@
+---
+title: Shared schemas & catalogs developer guide
+description: The six machine-readable documents bundled under phlix-shared/schemas that keep server, Hub, SPAs, and contracts in sync
+---
+
 # Shared schemas & catalogs developer guide
 
 ::: info

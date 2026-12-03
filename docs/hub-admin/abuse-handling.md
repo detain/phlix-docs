@@ -1,3 +1,8 @@
+---
+title: "Hub-Admin: Abuse Handling"
+description: How hub operators act on DMCA and abuse notices through the Admin Console and admin API, and what the Hub can and cannot remove
+---
+
 # Hub-Admin: Abuse Handling
 
 ## TL;DR

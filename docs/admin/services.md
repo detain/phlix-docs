@@ -1,3 +1,8 @@
+---
+title: Services
+description: The admin console Services page for connecting and disconnecting the Trakt.tv and Last.fm scrobbling integrations
+---
+
 # Services
 
 The Services page (`/admin/services`) in the admin console provides connect/disconnect

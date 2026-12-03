@@ -1,3 +1,8 @@
+---
+title: TLS Certificates for Server Subdomains (Operator Runbook)
+description: How TLS certificates are provisioned for the per-server subdomains the Hub allocates at enrollment
+---
+
 # TLS Certificates for Server Subdomains (Operator Runbook)
 
 This runbook describes how TLS certificates are provisioned for the

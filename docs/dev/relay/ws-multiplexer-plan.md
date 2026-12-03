@@ -1,3 +1,8 @@
+---
+title: WebSocket Multiplexed Relay Tunnel — Implementation Plan
+description: The completed implementation plan for the multiplexed WebSocket relay tunnel that replaced the RelayController 501 stub
+---
+
 # WebSocket Multiplexed Relay Tunnel — Implementation Plan
 
 ```yaml

@@ -1,3 +1,8 @@
+---
+title: Hub architecture
+description: How the Phlix Hub is built as a Workerman HTTP plus WebSocket server, and what each part is responsible for
+---
+
 # Hub architecture
 
 ## TL;DR

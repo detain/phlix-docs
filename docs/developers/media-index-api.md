@@ -1,3 +1,8 @@
+---
+title: Media Index API
+description: Bucket-based navigation data for the adaptive library index rail, with per-value offsets instead of flat pagination
+---
+
 # Media Index API
 
 **Since:** 0.14.0

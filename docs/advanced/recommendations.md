@@ -1,3 +1,8 @@
+---
+title: Recommendations & Discovery
+description: The three discovery surfaces in Phlix — Explore, Watch History, and Similar or Because You Watched — and how they are built
+---
+
 # Recommendations & Discovery
 
 **Since:** 0.15.0

@@ -1,3 +1,8 @@
+---
+title: Collections
+description: Named groups of media items — manually curated or derived from smart playlist rules — with sort order and nesting
+---
+
 # Collections
 
 **Since:** 0.14.0 (per-user ownership added later via `migrations/112_collections_created_by.sql`)

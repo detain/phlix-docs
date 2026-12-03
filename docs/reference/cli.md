@@ -1,3 +1,8 @@
+---
+title: CLI Reference
+description: The bin/phlix console commands shipped with the server and hub, plus the standalone scripts they do not cover
+---
+
 # CLI Reference
 
 The Phlix Media Server and the Phlix Hub each ship a `bin/phlix` console

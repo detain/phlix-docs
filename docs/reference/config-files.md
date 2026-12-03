@@ -1,3 +1,8 @@
+---
+title: Config Files Reference
+description: What each key in the core config/*.php files of phlix-server controls, for the settings an operator tunes most
+---
+
 # Config Files Reference
 
 **Since:** 0.18.0

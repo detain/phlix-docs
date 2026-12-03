@@ -1,3 +1,8 @@
+---
+title: Remote Access
+description: The admin console Remote Access page — Hub pairing, subdomain, relay tunnel, port forward, and network health sections
+---
+
 # Remote Access
 
 The Remote Access page (`/app/admin/remote-access`) in the admin console provides

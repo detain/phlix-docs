@@ -1,3 +1,8 @@
+---
+title: Subtitle Processing
+description: Developer documentation for subtitle processing in Phlix Media Server — extraction, conversion, and delivery paths
+---
+
 # Subtitle Processing
 
 **Scope**: Developer documentation for subtitle processing in Phlix Media Server

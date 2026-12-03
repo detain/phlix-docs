@@ -1,3 +1,8 @@
+---
+title: Debug Recipes
+description: Common debugging scenarios and the commands that diagnose them, starting with the aggregated application and error logs
+---
+
 # Debug Recipes
 
 **Since:** 0.18.0

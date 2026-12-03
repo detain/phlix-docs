@@ -1,3 +1,8 @@
+---
+title: Appearance and Themes
+description: How Phlix themes change the web portal look, and the three rules that explain almost every theme did not change report
+---
+
 # Appearance and Themes
 
 ## TL;DR

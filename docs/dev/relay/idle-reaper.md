@@ -1,3 +1,8 @@
+---
+title: IdleReaper
+description: Periodic Hub cleanup that closes stale server tunnels idle past the threshold without receiving frames
+---
+
 # IdleReaper
 
 **Applies to:** Hub (phlix-hub)

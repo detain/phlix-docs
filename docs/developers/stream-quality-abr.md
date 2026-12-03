@@ -1,3 +1,8 @@
+---
+title: Stream Quality / Adaptive Bitrate (ABR)
+description: The multi-variant HLS ABR ladder Phlix serves for transcoded playback, and how players climb and drop between quality rungs
+---
+
 # Stream Quality / Adaptive Bitrate (ABR)
 
 Phlix serves a **multi-variant HLS ABR ladder** for transcoded playback: one master

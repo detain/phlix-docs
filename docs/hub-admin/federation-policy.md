@@ -1,3 +1,8 @@
+---
+title: "Hub-Admin: Federation Policy"
+description: The federation.enabled gate on hub-to-hub federation — boot and runtime overrides, refused mutations, and listener behavior
+---
+
 # Hub-Admin: Federation Policy
 
 ## TL;DR

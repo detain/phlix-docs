@@ -1,3 +1,8 @@
+---
+title: Comskip Commercial Skip for Live TV Recordings
+description: How completed Live TV recordings are processed through Comskip and the detected commercial segments stored as chapters
+---
+
 # Comskip Commercial Skip for Live TV Recordings
 
 **Since:** 0.12.0

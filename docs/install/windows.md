@@ -1,3 +1,8 @@
+---
+title: Install phlix-server on Windows
+description: Running phlix-server on Windows 10 or 11 through WSL2 and Ubuntu, the supported deployment path
+---
+
 # Install phlix-server on Windows
 
 ## TL;DR

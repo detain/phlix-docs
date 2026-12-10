@@ -575,9 +575,23 @@ export default defineConfig({
   // on og:image, and registering the debt beats emitting a dead or invented
   // url.
   transformHead({ pageData }) {
-    // VitePress's virtual pages (the generated 404) carry an empty
-    // relativePath; they have no canonical form, so they get no meta layer.
-    if (!pageData.relativePath) return []
+    // The error page is the "404.md" render slot: with no custom docs/404.md
+    // the build substitutes its notFoundPageData (relativePath "404.md",
+    // isNotFound: true — verified against the installed vitepress 1.6.4
+    // source 2026-12-10; an r1 review convicted this lane's earlier claim
+    // that the 404 arrives with an empty relativePath — that describes
+    // filePath, never relativePath), and a custom docs/404.md would still be
+    // served at 404.html. A 404 must never advertise itself as canonical or
+    // indexable, so every render of that slot gets no meta layer. The empty
+    // arm stays as a pure defensive guard: no 1.6.4 build path passes an
+    // empty relativePath, and one would collapse to the site-root url and
+    // collide with the real index page's canonical.
+    if (
+      pageData.isNotFound ||
+      pageData.relativePath === '404.md' ||
+      !pageData.relativePath
+    )
+      return []
 
     // Same url shape the sitemap generator emits (index.md collapses to its
     // directory; .md becomes .html because cleanUrls is false), so canonical

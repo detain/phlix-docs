@@ -417,12 +417,50 @@ describe('VitePress Configuration', () => {
     expect(await canonicalOf('index.md')).toBe('https://detain.github.io/phlix-docs/')
   })
 
-  it('transformHead skips the virtual 404 page', async () => {
+  it('transformHead skips the 404 error page on the payload vitepress actually passes', async () => {
     const configModule = (await import('../docs/.vitepress/config.ts')) as any
-    const head = await configModule.default.transformHead({
-      pageData: { relativePath: '', title: '404', description: '' },
+    // Real cure proof (FIX-docs r1 MAJOR): vitepress 1.6.4 renders the error
+    // page through the "404.md" slot with notFoundPageData — relativePath
+    // "404.md" + isNotFound: true, verified against the installed generator
+    // source. The pre-cure build emitted a bogus canonical/og/ld+json set on
+    // dist/404.html; the pin below is anchored to that real shape, not to a
+    // fabricated empty path.
+    const generated404 = await configModule.default.transformHead({
+      pageData: {
+        relativePath: '404.md',
+        filePath: '',
+        title: '404',
+        description: 'Not Found',
+        headers: [],
+        frontmatter: { sidebar: false, layout: 'page' },
+        lastUpdated: 0,
+        isNotFound: true,
+      },
     })
-    expect(head).toEqual([])
+    expect(generated404).toEqual([])
+    // A custom docs/404.md (same slot, isNotFound absent) is still the 404
+    // page at 404.html — skipped too.
+    const custom404 = await configModule.default.transformHead({
+      pageData: { relativePath: '404.md', title: 'Custom 404', description: 'd' },
+    })
+    expect(custom404).toEqual([])
+    // Defensive arm pinned for guard legitimacy ONLY: no 1.6.4 build path
+    // passes an empty relativePath; if one ever did, the url derivation
+    // would collapse onto the site root and collide with the index page's
+    // canonical, so it must return the empty head. This is not the 404
+    // mechanism — the pins above are.
+    const emptyPath = await configModule.default.transformHead({
+      pageData: { relativePath: '', title: 't', description: 'd' },
+    })
+    expect(emptyPath).toEqual([])
+    // Anti-over-skip: a CONTENT page that merely ends in 404.md (nested in a
+    // directory, rendered at dev/relay/404.html as a real page) must still
+    // get the layer — pins strict slot equality, so an endsWith-style drift
+    // would redden here.
+    const content = await configModule.default.transformHead({
+      pageData: { relativePath: 'dev/relay/404.md', title: 't', description: 'd' },
+    })
+    expect(content.some((entry: any) => entry[0] === 'link' && entry[1].rel === 'canonical')).toBe(true)
   })
 
   // ── S-docs-53: redirect stubs for historically-moved slugs ────────────

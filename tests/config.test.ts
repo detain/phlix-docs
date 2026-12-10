@@ -7,7 +7,7 @@
 import { describe, it, expect } from 'vitest'
 import { fileURLToPath } from 'url'
 import { dirname, join } from 'path'
-import { existsSync, readFileSync } from 'fs'
+import { existsSync, readFileSync, readdirSync } from 'fs'
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = dirname(__filename)
@@ -41,9 +41,16 @@ describe('VitePress Configuration', () => {
     expect(configContent).toContain('Phlix Media Server')
   })
 
-  it('config has base path set correctly', () => {
+  it('config has base path set correctly', async () => {
+    // Rotated for S-docs-20: base now reads from the hoisted SITE_BASE
+    // constant (the single source shared by the sitemap hostname, the
+    // canonical/og:url layer, and the redirect-stub targets), so the text
+    // pin moved to the constant and the resolved config pins the wiring.
     const configContent = readFileSync(configPath, 'utf-8')
-    expect(configContent).toContain("base: '/phlix-docs/'")
+    expect(configContent).toContain("const SITE_BASE = '/phlix-docs/'")
+    expect(configContent).toContain('base: SITE_BASE')
+    const configModule = (await import('../docs/.vitepress/config.ts')) as any
+    expect(configModule.default.base).toBe('/phlix-docs/')
   })
 
   it('config has themeConfig with navigation', () => {
@@ -344,5 +351,117 @@ describe('VitePress Configuration', () => {
       '/security/',
       '/troubleshooting',
     ])
+  })
+
+  // ── S-docs-20: sitemap + OG/canonical/JSON-LD meta layer ──────────────
+
+  it('enables sitemap generation with the base-appended hostname', async () => {
+    // VitePress 1.6 emits sitemap.xml only when sitemap.hostname is set, and
+    // it does NOT prepend `base` to the emitted urls (verified against the
+    // v1.6.4 generateSitemap source), so the hostname must carry the base —
+    // without it every <loc> would point off-site at detain.github.io root.
+    const configContent = readFileSync(configPath, 'utf-8')
+    expect(configContent).toContain("const SITE_HOSTNAME = 'https://detain.github.io/phlix-docs/'")
+    const configModule = (await import('../docs/.vitepress/config.ts')) as any
+    expect(configModule.default.sitemap.hostname).toBe('https://detain.github.io/phlix-docs/')
+  })
+
+  it('transformHead emits the canonical + OG + Twitter + JSON-LD layer per page', async () => {
+    const configModule = (await import('../docs/.vitepress/config.ts')) as any
+    const head = await configModule.default.transformHead({
+      pageData: {
+        relativePath: 'dev/relay/tunnel.md',
+        title: 'Tunnel',
+        description: 'How the hub tunnel frames flow.',
+      },
+    })
+    const find = (tag: string, match: (props: any) => boolean) =>
+      head.find((entry: any) => entry[0] === tag && match(entry[1]))
+    const pageUrl = 'https://detain.github.io/phlix-docs/dev/relay/tunnel.html'
+    expect(find('link', (p) => p.rel === 'canonical' && p.href === pageUrl)).toBeTruthy()
+    for (const [property, content] of [
+      ['og:title', 'Tunnel'],
+      ['og:description', 'How the hub tunnel frames flow.'],
+      ['og:type', 'website'],
+      ['og:url', pageUrl],
+      ['og:site_name', 'Phlix'],
+    ]) {
+      expect(find('meta', (p) => p.property === property && p.content === content)).toBeTruthy()
+    }
+    // og:image must name a file that actually ships (the 1200x630 capture
+    // stays owed to S-docs-40's no-capture ruling — the property may point
+    // at a committed raster, never at a dangling or invented url).
+    expect(
+      find('meta', (p) => p.property === 'og:image' && p.content === 'https://detain.github.io/phlix-docs/apple-touch-icon.png')
+    ).toBeTruthy()
+    expect(existsSync(join(__dirname, '../docs/public/apple-touch-icon.png'))).toBe(true)
+    expect(find('meta', (p) => p.name === 'twitter:card' && p.content === 'summary')).toBeTruthy()
+    const script = find('script', (p) => p.type === 'application/ld+json')
+    expect(script).toBeTruthy()
+    const json = JSON.parse(script[2])
+    expect(json['@type']).toBe('WebPage')
+    expect(json.url).toBe(pageUrl)
+    expect(json.inLanguage).toBe('en-US')
+    expect(json.publisher['@type']).toBe('Organization')
+  })
+
+  it('transformHead collapses index pages exactly like the sitemap generator', async () => {
+    const configModule = (await import('../docs/.vitepress/config.ts')) as any
+    const canonicalOf = async (relativePath: string) => {
+      const head = await configModule.default.transformHead({
+        pageData: { relativePath, title: 't', description: 'd' },
+      })
+      return head.find((entry: any) => entry[0] === 'link' && entry[1].rel === 'canonical')[1].href
+    }
+    expect(await canonicalOf('dev/relay/index.md')).toBe('https://detain.github.io/phlix-docs/dev/relay/')
+    expect(await canonicalOf('index.md')).toBe('https://detain.github.io/phlix-docs/')
+  })
+
+  it('transformHead skips the virtual 404 page', async () => {
+    const configModule = (await import('../docs/.vitepress/config.ts')) as any
+    const head = await configModule.default.transformHead({
+      pageData: { relativePath: '', title: '404', description: '' },
+    })
+    expect(head).toEqual([])
+  })
+
+  // ── S-docs-53: redirect stubs for historically-moved slugs ────────────
+
+  it('every historically-moved slug ships a meta-refresh stub at its old url', async () => {
+    // The roster in config.ts and the files in docs/public are ONE contract:
+    // an entry without its stub file (dead old url), a stub whose refresh
+    // target drifted from the roster, or a target whose source page was
+    // deleted all fail here.
+    const configModule = (await import('../docs/.vitepress/config.ts')) as any
+    const base: string = configModule.default.base
+    const roster: Record<string, string> = configModule.MOVED_SLUG_REDIRECTS
+    // Roster size is the churn census from git (vanished tracked .md paths
+    // minus docs/old, paired 1:1 with the rename records, 2026-12-10):
+    // adding or retiring a moved slug must edit this number and the roster
+    // together — the deliberation is the point.
+    expect(Object.keys(roster).length).toBe(7)
+    for (const [oldPath, newPath] of Object.entries(roster)) {
+      const stubFile = join(__dirname, '../docs/public', `${oldPath}.html`)
+      expect(existsSync(stubFile), `missing redirect stub for ${oldPath}`).toBe(true)
+      const stub = readFileSync(stubFile, 'utf-8')
+      expect(stub).toContain(`<meta http-equiv="refresh" content="0;url=${base}${newPath}.html" />`)
+      expect(stub).toContain('<meta name="robots" content="noindex" />')
+      // The stub's anchor+refresh target must be a real source page.
+      expect(
+        existsSync(join(__dirname, '../docs', `${newPath}.md`)),
+        `redirect target ${newPath} has no source page`
+      ).toBe(true)
+    }
+    // The files on disk must never outgrow the roster in either direction.
+    const stubsOnDisk: string[] = []
+    const collect = (dir: string, prefix = '') => {
+      for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        const rel = prefix ? `${prefix}/${entry.name}` : entry.name
+        if (entry.isDirectory()) collect(join(dir, entry.name), rel)
+        else if (rel.endsWith('.html')) stubsOnDisk.push(rel.replace(/\.html$/, ''))
+      }
+    }
+    collect(join(__dirname, '../docs/public'))
+    expect(stubsOnDisk.sort()).toEqual(Object.keys(roster).sort())
   })
 })

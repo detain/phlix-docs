@@ -43,6 +43,59 @@ const streamingProvidersGroup = {
   ]
 }
 
+/**
+ * Canonical published location (S-docs-20). GitHub Pages serves this repo
+ * under the project base, and the VitePress sitemap generator does NOT
+ * prepend `base` to the page urls it emits (verified against the v1.6.4
+ * generateSitemap source: items are srcDir-relative paths with only the
+ * index-collapse and .md→.html substitutions applied), so the base must ride
+ * inside `hostname` — the rule stated in the sitemap-generation guide.
+ * SITE_BASE/SITE_HOSTNAME are the single origin pair: `base` below, every
+ * canonical/og:url from transformHead, the sitemap hostname, and the stub
+ * targets all derive from them, so a site move edits two lines, not five.
+ */
+const SITE_BASE = '/phlix-docs/'
+const SITE_HOSTNAME = 'https://detain.github.io/phlix-docs/'
+
+/**
+ * Redirect stubs for historically-moved slugs (S-docs-53, phlix-docs-087).
+ *
+ * Strategy, settled here because S-docs-53 gated on S-docs-20's head layer:
+ * STATIC files under `docs/public/`, not build-time generation.
+ * transformHead/transformPageData only run for pages the build renders, and
+ * an old slug renders nothing; a buildEnd generator would hand-roll a second
+ * head pipeline for seven static files. public/ ships verbatim, needs no
+ * build coupling, and is naturally absent from the sitemap (sitemap items
+ * come from the content-page scan). Stubs carry robots noindex — the
+ * redirect-stub posture already ratified for markdown stubs in
+ * .claude/rules/docs-authoring.md (S-docs-44).
+ *
+ * Roster provenance: re-derived at this tip from git — every `.md` path ever
+ * tracked, minus every currently-tracked path, minus `docs/old/**`
+ * (gitignored scratch that was never published). That census is EXACTLY the
+ * seven vanished slugs below, and it pairs one-to-one with the
+ * `git log --diff-filter=R` rename records, so no invented legacy url rides
+ * along. (The step body pointed at a churn list in an old config.ts docblock
+ * at :9-16; that text was superseded by the sidebar-grouping comment during
+ * the streaming-restructure and no longer exists — this census replaced it as
+ * the authority rather than trusting the stale pointer.)
+ *
+ * Keys and values are site-root-relative, WITHOUT the base and WITHOUT the
+ * `.html` suffix (cleanUrls is false, so live urls do carry it — each stub
+ * writes base+target+'.html' itself). tests/config.test.ts pins roster↔files
+ * both directions: a roster entry without its stub, or a stub whose target
+ * lost its source page, reddens the suite.
+ */
+export const MOVED_SLUG_REDIRECTS: Record<string, string> = {
+  'advanced/adding-people': 'adding-people',
+  'clients/skip-button-integration-brief': 'developers/skip-button-integration-brief',
+  'hub/relay/frame-decoder': 'dev/relay/frame-decoder',
+  'hub/relay/idle-reaper': 'dev/relay/idle-reaper',
+  'hub/relay/tunnel': 'dev/relay/tunnel',
+  'hub/relay/ws-multiplexer-plan': 'dev/relay/ws-multiplexer-plan',
+  'server-contracts-media': 'dev/server-contracts-media',
+}
+
 export default defineConfig({
   title: 'Phlix',
   // Site-level fallback ONLY. Every docs page must carry its own unique
@@ -51,7 +104,7 @@ export default defineConfig({
   // in tests/page-meta.test.ts — source frontmatter + built-HTML meta tags —
   // keeps any page from shipping on this line.
   description: 'Phlix Media Server documentation — end-user, developer, and hub-admin guides',
-  base: '/phlix-docs/',
+  base: SITE_BASE,
   lastUpdated: true,
   appearance: true, // light/dark toggle (VitePress default; replaces the non-existent themeConfig.darkModeSwitch)
   // The inline SVG data-URI entry renders in Chrome/Firefox, but Safari
@@ -499,6 +552,76 @@ export default defineConfig({
       smarty: 'twig',       // Smarty templates ≈ Twig's {…} delimited syntax
       caddy: 'nginx'        // Caddyfile ≈ nginx-style web-server config directives
     }
+  },
+  // Sitemap (S-docs-20, phlix-docs-020/051/093): the site published no
+  // sitemap.xml at all — VitePress emits one only when `sitemap.hostname` is
+  // set (a silent early-return otherwise, verified against the v1.6.4
+  // source). SITE_HOSTNAME already carries the base per the generator rule;
+  // <lastmod> tags come free from `lastUpdated: true` above.
+  sitemap: {
+    hostname: SITE_HOSTNAME,
+  },
+  // Per-page social/SEO head layer (S-docs-20). VitePress ships only
+  // <meta name="description"> — og:/twitter:/canonical and JSON-LD were never
+  // emitted, so shared links rendered as text-only cards and crawlers had no
+  // canonical url to prefer. The hook runs only in the static build (never
+  // dev), receives { pageData }, and the returned entries are merged into the
+  // page head automatically.
+  //
+  // og:image points at the committed apple-touch-icon raster — a file that
+  // actually ships today, so the property never dangles. A dedicated
+  // 1200x630 social capture stays OWED to S-docs-40; its no-capture owner
+  // ruling is precisely why this lane may not fabricate a screenshot to hang
+  // on og:image, and registering the debt beats emitting a dead or invented
+  // url.
+  transformHead({ pageData }) {
+    // VitePress's virtual pages (the generated 404) carry an empty
+    // relativePath; they have no canonical form, so they get no meta layer.
+    if (!pageData.relativePath) return []
+
+    // Same url shape the sitemap generator emits (index.md collapses to its
+    // directory; .md becomes .html because cleanUrls is false), so canonical
+    // and <loc> can never disagree.
+    const urlPath = pageData.relativePath
+      .replace(/(^|\/)index\.md$/, '$1')
+      .replace(/\.md$/, '.html')
+    const pageUrl = SITE_HOSTNAME + urlPath
+
+    const jsonLd = {
+      '@context': 'https://schema.org',
+      '@type': 'WebPage',
+      name: pageData.title,
+      description: pageData.description,
+      url: pageUrl,
+      inLanguage: 'en-US',
+      isPartOf: { '@type': 'WebSite', name: 'Phlix', url: SITE_HOSTNAME },
+      publisher: {
+        '@type': 'Organization',
+        name: 'Phlix',
+        url: SITE_HOSTNAME,
+        sameAs: 'https://github.com/detain/phlix-docs',
+      },
+    }
+
+    return [
+      ['link', { rel: 'canonical', href: pageUrl }],
+      ['meta', { property: 'og:title', content: pageData.title }],
+      ['meta', { property: 'og:description', content: pageData.description }],
+      ['meta', { property: 'og:type', content: 'website' }],
+      ['meta', { property: 'og:url', content: pageUrl }],
+      ['meta', { property: 'og:site_name', content: 'Phlix' }],
+      ['meta', { property: 'og:image', content: SITE_HOSTNAME + 'apple-touch-icon.png' }],
+      ['meta', { name: 'twitter:card', content: 'summary' }],
+      ['meta', { name: 'twitter:title', content: pageData.title }],
+      ['meta', { name: 'twitter:description', content: pageData.description }],
+      [
+        'script',
+        { type: 'application/ld+json' },
+        // \u003c stays valid JSON after parse and prevents a `</script>`
+        // sequence in authored text from closing the inline tag early.
+        JSON.stringify(jsonLd).replace(/</g, '\\u003c'),
+      ],
+    ]
   },
   cleanUrls: false,
   // `docs/old/` is a scratch archive of superseded planning notes. It is

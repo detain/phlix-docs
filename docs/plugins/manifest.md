@@ -163,7 +163,7 @@ for top-level keys that the schema does not allow.
    plugin.
 3. Lint your `plugin.json` against the schema (optional — the loader
    will validate again at install time):
-   ```sh
+   ```bash
    # If you have phlix-shared checked out next to phlix-server:
    npx ajv-cli validate -s ../phlix-shared/schemas/manifest.schema.json -d plugin.json
    # …or from a phlix-server install:

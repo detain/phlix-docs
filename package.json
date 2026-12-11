@@ -4,9 +4,11 @@
   "description": "Phlix Media Server documentation — end-user, developer, and hub-admin guides",
   "scripts": {
     "docs:dev": "vitepress dev docs",
-    "docs:build": "vitepress build docs && node scripts/check-anchor-links.mjs",
+    "docs:build": "vitepress build docs && node scripts/check-anchor-links.mjs && node scripts/check-screenshots.mjs",
     "docs:build:only": "vitepress build docs",
     "check:anchors": "node scripts/check-anchor-links.mjs",
+    "check:screenshots": "node scripts/check-screenshots.mjs",
+    "docs:capture": "node scripts/capture-screenshots.mjs",
     "docs:preview": "vitepress preview docs",
     "test": "vitest run",
     "test:watch": "vitest",

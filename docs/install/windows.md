@@ -15,7 +15,7 @@ phlix-server is a PHP 8.3+ media server with HLS streaming, WebSocket real-time 
 
 **Not supported:** running phlix-server natively on Windows (XAMPP, IIS, or a standalone `php.exe`). See §1c for why, and §2 for the WSL2 walkthrough.
 
-<!-- screenshots TBD — text-first -->
+<!-- phlix-capture:install-windows — pending screenshot; roster scripts/screenshots.manifest.mjs -->
 
 ---
 

@@ -45,7 +45,7 @@ and Disable are a persisted kill-switch that takes effect on the next server
 reload — they surface an honest "takes effect on next reload" notice rather than
 implying an instant on/off.
 
-<!-- Screenshot: admin-remote-access.png -->
+<!-- phlix-capture:admin-remote-access — pending screenshot; roster scripts/screenshots.manifest.mjs -->
 
 ---
 

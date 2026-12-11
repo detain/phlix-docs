@@ -573,7 +573,10 @@ export default defineConfig({
   // 1200x630 social capture stays OWED to S-docs-40; its no-capture owner
   // ruling is precisely why this lane may not fabricate a screenshot to hang
   // on og:image, and registering the debt beats emitting a dead or invented
-  // url.
+  // url. The debt is actionable, not just noted: scripts/screenshots.manifest.mjs
+  // carries the capture's size and path, and `npm run docs:capture` on a
+  // capture-ready host flips this literal to images/og-hero.png (test pins
+  // included) while the capture stays absent here.
   transformHead({ pageData }) {
     // The error page is the "404.md" render slot: with no custom docs/404.md
     // the build substitutes its notFoundPageData (relativePath "404.md",

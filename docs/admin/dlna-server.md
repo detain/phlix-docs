@@ -71,7 +71,7 @@ Both actions are idempotent: calling Start when already enabled (or Stop when al
 disabled) returns `409` and makes no change. If the settings store is unavailable the
 endpoint returns `503`.
 
-<!-- Screenshot: admin-dlna-server.png -->
+<!-- phlix-capture:admin-dlna-server — pending screenshot; roster scripts/screenshots.manifest.mjs -->
 
 ---
 

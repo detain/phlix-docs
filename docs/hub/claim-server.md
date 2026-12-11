@@ -11,7 +11,7 @@ description: Connect your Phlix Server to a Phlix Hub for remote access and mult
 
 Claiming links your self-hosted Phlix server to a Phlix Hub account so you can access it remotely without configuring port forwarding or a VPN. As the server admin, you start **Hub Pairing** from your server's **Admin → Remote Access** page, click **Initiate Pairing** to get a short claim code, enter it on the Hub dashboard, and the Hub immediately gains access to your server's libraries and live streams.
 
-<!-- screenshots TBD — text-first -->
+<!-- phlix-capture:claim-server — pending screenshot; roster scripts/screenshots.manifest.mjs -->
 
 ## Hub Claim Flow
 

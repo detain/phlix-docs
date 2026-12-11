@@ -530,6 +530,42 @@ casing family per heading, majority-dominant, with ties resolved to title
 case. Capitalization does not change a heading's anchor slug, so unifying
 casing never breaks in-page links.
 
+## Screenshot captures
+
+Pages that describe a visual surface (install flows ending in the web portal,
+admin settings screens, the social card) keep a machine-readable capture
+marker where the screenshot belongs — an invisible HTML comment of the form
+`<!-- phlix-capture:<id> ... -->` — and one roster entry naming the asset.
+The roster is `scripts/screenshots.manifest.mjs`: for every owed capture it
+records the exact file path, the required pixel dimensions, the page that
+embeds it, and an honest one-line description of **what** to photograph.
+Inspect it any time with `npm run docs:capture -- --list`.
+
+This estate builds the site on hosts with **no running Phlix instance and no
+browser capture environment**, so by owner ruling screenshots are never
+fabricated or committed blind here. The build-time gate
+(`scripts/check-screenshots.mjs`, run automatically at the end of
+`npm run docs:build`) therefore **passes while captures are absent**, printing
+each pending item, and fails loudly only on real bookkeeping defects: a marker
+deleted while its asset still doesn't exist, an embed whose file vanished, a
+committed PNG at the wrong size, or a marker the roster never promised. The
+debt stays visible without ever blocking a no-capture CI box.
+
+To complete a capture on a host that *can* run Phlix and take screenshots:
+
+1. Read the roster entry's `surface` and dimensions
+   (`npm run docs:capture -- --list`), run a matching Phlix instance, and
+   save the PNG at the entry's `file` path. Only the PNG header and exact
+   dimensions are validated — any capture method is fine.
+2. `npm run docs:capture` — the tool swaps each page marker for the proper
+   `![alt](/phlix-docs/images/<name>.png)` embed and, for the social card,
+   flips `og:image` in `docs/.vitepress/config.ts` plus its test pins.
+   Entries without their file yet are reported and skipped.
+3. Verify with `npm run check:screenshots && npm run docs:build && npm test`,
+   update the sitemap/`transformHead` prose comment if og:image changed,
+   add a CHANGELOG entry, and commit the images **and** the page flips
+   together.
+
 ---
 
 ## Next Steps

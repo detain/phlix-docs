@@ -82,7 +82,7 @@ toast is shown.
 
 Overrides **persist across restarts** — the database is the durable store.
 
-<!-- Screenshot: admin-settings-spa.png -->
+<!-- phlix-capture:admin-settings-spa — pending screenshot; roster scripts/screenshots.manifest.mjs -->
 
 
 

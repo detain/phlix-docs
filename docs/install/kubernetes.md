@@ -48,7 +48,7 @@ helm install phlix ./k8s/helm/phlix \
 
 Then open `https://phlix.example.com` in your browser.
 
-<!-- screenshots TBD — text-first -->
+<!-- phlix-capture:install-kubernetes — pending screenshot; roster scripts/screenshots.manifest.mjs -->
 
 ---
 

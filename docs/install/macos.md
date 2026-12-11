@@ -33,7 +33,7 @@ idempotent, so re-runs are safe.
 
 Then open `http://localhost:8096` in your browser.
 
-<!-- screenshots TBD — text-first -->
+<!-- phlix-capture:install-macos — pending screenshot; roster scripts/screenshots.manifest.mjs -->
 
 ---
 

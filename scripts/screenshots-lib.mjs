@@ -104,20 +104,21 @@ export function markerRegex(id) {
   return new RegExp(`<!-- phlix-capture:${id}(?: \\S[^\\n]*?)? -->`, 'g');
 }
 
-/** SITE_BASE is single-sourced from the site config (same rule the anchor
- *  gate follows for --base), so embed hrefs can never disagree with where
- *  the site is actually published. */
-export function readSiteBase(root) {
-  const config = readFileSync(join(root, 'docs/.vitepress/config.ts'), 'utf-8');
-  const m = /const SITE_BASE = '([^']+)';?/.exec(config);
-  if (!m) {
-    throw new RosterError('cannot parse SITE_BASE from docs/.vitepress/config.ts');
-  }
-  return m[1];
-}
+/** The ONE buildable markdown embed shape (r2 cure; executed evidence in
+ *  /tmp/opencode/phlix-plate-1211/gates/P9r2-proof-filled-build.txt and the
+ *  end-to-end legs in tests/screenshot-roster.test.ts): vitepress resolves
+ *  root-relative asset hrefs against publicDir (docs/public) and PREPENDS the
+ *  site base at build time, so a roster file at docs/public/images/x.png is
+ *  embedded as `/images/x.png` and served from /phlix-docs/images/x.png.
+ *  Base-injecting the href in markdown ('/phlix-docs/x.png' or
+ *  '/phlix-docs/images/x.png') is NOT buildable — vitepress tries to resolve
+ *  it as a module import and the build dies (Rollup failed to resolve).
+ *  SITE_BASE therefore must never appear in embedText; gate, fill tool and
+ *  docs all read the href from this single expression. */
+export const PUBLIC_IMAGE_ROOT = '/images/';
 
-export function embedText(entry, base) {
-  return `![${entry.alt}](${base}${entry.file.slice(IMAGES_PREFIX.length)})`;
+export function embedText(entry) {
+  return `![${entry.alt}](${PUBLIC_IMAGE_ROOT}${entry.file.slice(IMAGES_PREFIX.length)})`;
 }
 
 /**
@@ -125,8 +126,8 @@ export function embedText(entry, base) {
  * Returns { text, changed }. Throws on any state the tool must not guess at
  * (multiple markers; neither marker nor prior embed).
  */
-export function applyPageFill(pageText, entry, base) {
-  const embed = embedText(entry, base);
+export function applyPageFill(pageText, entry) {
+  const embed = embedText(entry);
   const markers = pageText.match(markerRegex(entry.id)) ?? [];
   if (markers.length > 1) {
     throw new RosterError(`${entry.id}: ${markers.length} markers on ${entry.page} (expected 1)`);

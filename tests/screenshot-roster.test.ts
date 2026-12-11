@@ -3,18 +3,24 @@
  *
  * Pins the owner-ratified capture shape end to end:
  *
- *   - GATE on synthetic fixture trees (same spawnSync + --root/--manifest/
- *     --base convention as tests/anchor-gate.test.ts): absent-and-marked is
- *     GREEN with pending notices, and every real defect class is RED —
- *     surrendered marker, dead embed, landed-asset-never-embedded, wrong-size
- *     PNG, orphan marker, marker on the wrong page, malformed roster, and the
- *     three og:image states.
+ *   - GATE on synthetic fixture trees (spawnSync + --root/--manifest fixture
+ *     convention): absent-and-marked is GREEN with pending notices, filled
+ *     state is GREEN, and every real defect class is RED — surrendered
+ *     marker, dead embed, landed-asset-never-embedded, wrong-size PNG, orphan
+ *     marker, marker on the wrong page, malformed roster, and the three
+ *     og:image states.
+ *   - CAPTURE TOOL end-to-end: real writes through capture-screenshots.mjs
+ *     (page embed + og flip with re-anchored pins) against a fixture tree via
+ *     --root, each landing gate-green at subprocess level — the fill path is
+ *     exercised with REAL writes, never only --dry-run/--list.
  *   - PURE transforms (screenshots-lib): marker→embed and og flips are
  *     idempotent and refuse to guess on drifted shapes.
- *   - LIVE-TREE invariants: every docs corpus `phlix-capture` marker has a
- *     roster entry on its own page; the roster's page files exist with their
- *     markers; package.json's docs:build chains build → anchors → screenshots
- *     (the exact order ci-wiring's run-line pins must not have to know).
+ *   - LIVE-TREE invariants, STATE-TOLERANT (r2 minor): per-entry coherence —
+ *     marker XOR embed, asset-present implies embedded-and-marker-free —
+ *     plus the live gate's rc0, so a legit capture fill does not redden the
+ *     suite; and package.json's docs:build chains build → anchors →
+ *     screenshots (the exact order ci-wiring's run-line pins must not have to
+ *     know).
  *
  * The lib is a .mjs module outside the tsconfig program, so it is loaded
  * through a computed specifier (typechecked as any) rather than a static
@@ -28,6 +34,7 @@ import { afterAll, describe, expect, it } from 'vitest'
 
 const repoRoot = join(__dirname, '..')
 const gateScript = join(repoRoot, 'scripts/check-screenshots.mjs')
+const captureScript = join(repoRoot, 'scripts/capture-screenshots.mjs')
 const libUrl = new URL('../scripts/screenshots-lib.mjs', import.meta.url).href
 const lib: any = await import(libUrl)
 
@@ -122,11 +129,19 @@ function runGate(dir: string, extra: string[] = []) {
       gateScript,
       `--root=${dir}`,
       `--manifest=${join(dir, 'scripts/screenshots.manifest.mjs')}`,
-      `--base=/`,
       ...extra,
     ],
     { encoding: 'utf-8', input: '' },
   )
+}
+
+/** Run the fill tool against a fixture tree (--root keeps every write inside
+ *  the scratch dir — the tool is never pointed at the live repo from tests). */
+function runCapture(dir: string, extra: string[] = []) {
+  return spawnSync(process.execPath, [captureScript, `--root=${dir}`, ...extra], {
+    encoding: 'utf-8',
+    input: '',
+  })
 }
 
 function read(dir: string, rel: string): string {
@@ -163,7 +178,7 @@ describe('screenshot gate — real defects fail loud', () => {
 
   it('reddens when a page embeds a file that does not exist (dead asset)', () => {
     const dir = buildFixture('dead-embed', {
-      pageText: () => `# Alpha\n\n${lib.embedText(PAGE, '/')}\n`,
+      pageText: () => `# Alpha\n\n${lib.embedText(PAGE)}\n`,
     })
     const r = runGate(dir)
     expect(r.status).toBe(1)
@@ -180,7 +195,7 @@ describe('screenshot gate — real defects fail loud', () => {
 
   it('reddens when a committed PNG header declares the wrong size', () => {
     const dir = buildFixture('wrong-size', {
-      pageText: () => `# Alpha\n\n${lib.embedText(PAGE, '/')}\n`,
+      pageText: () => `# Alpha\n\n${lib.embedText(PAGE)}\n`,
     })
     writeFileSync(join(dir, 'docs/public/images/alpha.png'), pngStub(800, 600))
     const r = runGate(dir)
@@ -265,20 +280,21 @@ describe('screenshot gate — real defects fail loud', () => {
 })
 
 describe('capture fill transforms — pure, idempotent, refuse-to-guess', () => {
-  const base = '/phlix-docs/'
-
-  it('applyPageFill swaps the marker for the embed, then no-ops', () => {
+  it('applyPageFill swaps the marker for the BUILDABLE embed, then no-ops', () => {
     const page = `# A\n\n${lib.markerText(PAGE.id)}\n`
-    const once = lib.applyPageFill(page, PAGE, base)
+    const once = lib.applyPageFill(page, PAGE)
     expect(once.changed).toBe(true)
-    expect(once.text).toContain(`![Alpha surface](${base}alpha.png)`)
+    // The canonical href is publicDir-root-relative ('/images/...') —
+    // vitepress prepends the site base at build time; a base-prefixed
+    // markdown href is unbuildable (r2 MAJOR, proven on a scratch clone).
+    expect(once.text).toContain('![Alpha surface](/images/alpha.png)')
     expect(once.text).not.toContain('phlix-capture')
-    const twice = lib.applyPageFill(once.text, PAGE, base)
+    const twice = lib.applyPageFill(once.text, PAGE)
     expect(twice.changed).toBe(false)
   })
 
   it('applyPageFill refuses when neither marker nor prior embed is present', () => {
-    expect(() => lib.applyPageFill('# A\n\nplain\n', PAGE, base)).toThrow(/roster drift/)
+    expect(() => lib.applyPageFill('# A\n\nplain\n', PAGE)).toThrow(/roster drift/)
   })
 
   it('applyOgFill flips the fallback literal once and never re-detects it', () => {
@@ -315,11 +331,21 @@ describe('live repo tree invariants', () => {
     expect(roster.filter((e) => e.kind === 'og-image').map((e) => e.id)).toEqual(['og-hero'])
   })
 
-  it('every roster page file exists and carries exactly its marker', async () => {
+  it('every roster page satisfies per-entry coherence (marker XOR embed, asset-consistent)', async () => {
     for (const entry of (await loadLiveRoster()).filter((e) => e.kind === 'page')) {
       const text = readFileSync(join(repoRoot, entry.page as string), 'utf-8')
-      const hits = text.match(lib.markerRegex(entry.id)) ?? []
-      expect(hits.length, `marker count for ${entry.id} on ${entry.page}`).toBe(1)
+      const markers = text.match(lib.markerRegex(entry.id)) ?? []
+      const hasEmbed = text.includes(lib.embedText(entry))
+      const assetPresent = existsSync(join(repoRoot, entry.file))
+      if (assetPresent) {
+        // A legit fill: embedded at the canonical buildable href, marker gone.
+        expect(markers.length, `${entry.id}: filled page must hold no marker`).toBe(0)
+        expect(hasEmbed, `${entry.id}: filled page must carry the embed`).toBe(true)
+      } else {
+        // The no-capture pending state: exactly one marker, no embed.
+        expect(markers.length, `marker count for ${entry.id} on ${entry.page}`).toBe(1)
+        expect(hasEmbed, `${entry.id}: pending page must not embed a missing asset`).toBe(false)
+      }
     }
   })
 
@@ -347,17 +373,90 @@ describe('live repo tree invariants', () => {
     expect(scripts['docs:capture']).toBe('node scripts/capture-screenshots.mjs')
   })
 
-  it('the gate PASSES on the live tree (all pending, nothing fabricated)', () => {
+  it('the gate PASSES on the live tree (whatever its current fill state is)', () => {
     const r = spawnSync(process.execPath, [gateScript], { encoding: 'utf-8', cwd: repoRoot, input: '' })
-    expect(r.status).toBe(0)
-    expect(r.stdout).toContain('0 filled, 8 pending')
+    expect(r.status, r.stderr).toBe(0)
+    // State-tolerant on purpose (r2 minor): the PENDING count is the estate's
+    // momentary truth, not a suite invariant — the gate itself is what prints
+    // it and what convicts a half-fabricated state.
+    expect(r.stdout).toContain('screenshots gate: PASS')
   })
 
-  it('roster assets are absent on this estate (the no-capture ruling, asserted not assumed)', async () => {
+  it('roster asset paths all sit directly under docs/public/images', async () => {
     for (const entry of await loadLiveRoster()) {
       expect(entry.file.startsWith('docs/public/images/')).toBe(true)
-      expect(existsSync(join(repoRoot, entry.file)), `unexpected committed capture ${entry.file}`).toBe(false)
+      expect(entry.file.slice('docs/public/images/'.length)).not.toContain('/')
+      expect(entry.file.endsWith('.png')).toBe(true)
     }
+  })
+})
+
+describe('capture tool — end-to-end REAL writes, each landing gate-green', () => {
+  /** A fixture the fill tool can act on: buildFixture's tree plus the
+   *  tests/config.test.ts pin block (the og leg edits config.ts AND that
+   *  file as one unit). Host the fixture config declares. */
+  function buildFillable(name: string): string {
+    const dir = buildFixture(name)
+    const host = 'https://example.invalid/'
+    const block =
+      `      find('meta', (p) => p.property === 'og:image' && p.content === '${host}${OG.fallback}')\n` +
+      `    ).toBeTruthy()\n` +
+      `    expect(existsSync(join(__dirname, '../docs/public/${OG.fallback}'))).toBe(true)`
+    mkdirSync(join(dir, 'tests'), { recursive: true })
+    writeFileSync(join(dir, 'tests/config.test.ts'), `describe('og', () => {\n  it('pins', () => {\n    expect(\n${block}\n  })\n})\n`)
+    return dir
+  }
+
+  it('page leg: real write embeds the buildable href and the gate turns the entry filled', () => {
+    const dir = buildFillable('e2e-page')
+    writeFileSync(join(dir, 'docs/public/images/alpha.png'), pngStub(1440, 900))
+    const c = runCapture(dir, ['--only=alpha'])
+    expect(c.status, c.stderr + c.stdout).toBe(0)
+    expect(c.stdout).toContain('filled alpha')
+    const page = read(dir, 'docs/guide/alpha.md')
+    expect(page).toContain('![Alpha surface](/images/alpha.png)')
+    expect(page).not.toContain('phlix-capture')
+    const g = runGate(dir)
+    expect(g.status, g.stderr).toBe(0)
+    expect(g.stdout).toContain('1 filled, 1 pending')
+  })
+
+  it('og leg: real write flips config.ts AND re-anchors the test pins, gate green', () => {
+    const dir = buildFillable('e2e-og')
+    writeFileSync(join(dir, 'docs/public/images/og-hero.png'), pngStub(1200, 630))
+    const c = runCapture(dir, ['--only=og-hero'])
+    expect(c.status, c.stderr + c.stdout).toBe(0)
+    expect(c.stdout).toContain('filled og-hero')
+    expect(read(dir, 'docs/.vitepress/config.ts')).toContain(`SITE_HOSTNAME + 'images/og-hero.png'`)
+    const pins = read(dir, 'tests/config.test.ts')
+    expect(pins).toContain('https://example.invalid/images/og-hero.png')
+    expect(pins).toContain('docs/public/images/og-hero.png')
+    const g = runGate(dir)
+    expect(g.status, g.stderr).toBe(0)
+    expect(g.stdout).toContain('1 filled, 1 pending')
+  })
+
+  it('both legs together: a fully-filled fixture tree passes the gate with zero pending', () => {
+    const dir = buildFillable('e2e-both')
+    writeFileSync(join(dir, 'docs/public/images/alpha.png'), pngStub(1440, 900))
+    writeFileSync(join(dir, 'docs/public/images/og-hero.png'), pngStub(1200, 630))
+    const c = runCapture(dir)
+    expect(c.status, c.stderr + c.stdout).toBe(0)
+    expect(c.stdout).toContain('2 filled, 0 still pending')
+    const g = runGate(dir)
+    expect(g.status, g.stderr).toBe(0)
+    expect(g.stdout).toContain('2 filled, 0 pending')
+    expect(g.stdout).not.toContain('complete on a capture-ready host')
+  })
+
+  it('--dry-run writes nothing (git-proven posture, re-asserted at fixture level)', () => {
+    const dir = buildFillable('e2e-dry')
+    writeFileSync(join(dir, 'docs/public/images/alpha.png'), pngStub(1440, 900))
+    const before = read(dir, 'docs/guide/alpha.md')
+    const c = runCapture(dir, ['--dry-run'])
+    expect(c.status).toBe(0)
+    expect(read(dir, 'docs/guide/alpha.md')).toBe(before)
+    expect(c.stdout).toContain('1 file edit(s) planned, none written')
   })
 })
 

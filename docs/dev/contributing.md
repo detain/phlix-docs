@@ -558,9 +558,13 @@ To complete a capture on a host that *can* run Phlix and take screenshots:
    save the PNG at the entry's `file` path. Only the PNG header and exact
    dimensions are validated — any capture method is fine.
 2. `npm run docs:capture` — the tool swaps each page marker for the proper
-   `![alt](/phlix-docs/images/<name>.png)` embed and, for the social card,
-   flips `og:image` in `docs/.vitepress/config.ts` plus its test pins.
-   Entries without their file yet are reported and skipped.
+   `![alt](/images/<name>.png)` embed (vitepress resolves root-relative
+   markdown asset paths against `docs/public` and prepends the site base at
+   build time, so the published url comes out as `/phlix-docs/images/…` on
+   its own — writing the base into the markdown yourself is unbuildable)
+   and, for the social card, flips `og:image` in `docs/.vitepress/config.ts`
+   plus its test pins. Entries without their file yet are reported and
+   skipped.
 3. Verify with `npm run check:screenshots && npm run docs:build && npm test`,
    update the sitemap/`transformHead` prose comment if og:image changed,
    add a CHANGELOG entry, and commit the images **and** the page flips

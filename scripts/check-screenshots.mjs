@@ -23,13 +23,14 @@
 // Usage:
 //   node scripts/check-screenshots.mjs
 //   node scripts/check-screenshots.mjs --list
-//   node scripts/check-screenshots.mjs --root=<dir> --manifest=<path> --base=</p/>
+//   node scripts/check-screenshots.mjs --root=<dir> --manifest=<path>
 //
 // The flags exist so the gate's verdicts can be tested against a synthetic
 // fixture tree (see tests/screenshot-roster.test.ts). Without --manifest the
-// roster is read from <root>/scripts/screenshots.manifest.mjs; without --base
-// the site base is parsed from the fixture's or the repo's config.ts, so embed
-// href checking can never disagree with the published base.
+// roster is read from <root>/scripts/screenshots.manifest.mjs. Embed hrefs
+// carry no site base by design (vitepress prepends it at build time — see the
+// PUBLIC_IMAGE_ROOT note in scripts/screenshots-lib.mjs), so the gate needs
+// no base input and can never disagree with the published base.
 
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
@@ -39,7 +40,6 @@ import {
   pngHeaderSize,
   markerRegex,
   embedText,
-  readSiteBase,
 } from './screenshots-lib.mjs';
 
 /** Directories under docs/ excluded from the marker census — same skip set
@@ -52,11 +52,7 @@ function parseFlags(argv) {
     if (arg === '--list') flags.list = true;
     else if (arg.startsWith('--root=')) flags.root = arg.slice(7);
     else if (arg.startsWith('--manifest=')) flags.manifest = arg.slice(11);
-    else if (arg.startsWith('--base=')) flags.base = arg.slice(7);
     else fail(`cannot run: unknown flag ${arg}`);
-  }
-  if (flags.base !== undefined && flags.base !== '/' && !/^\/.*\/$/.test(flags.base)) {
-    fail(`cannot run: --base must look like / or /prefix/, got "${flags.base}"`);
   }
   return flags;
 }
@@ -98,10 +94,8 @@ async function main() {
     throw err;
   }
 
-  const base = flags.base ?? readSiteBase(root);
-
   if (flags.list) {
-    console.log(`screenshot capture roster (${roster.length} entries), site base ${base}`);
+    console.log(`screenshot capture roster (${roster.length} entries)`);
     for (const e of roster) {
       const state = e.kind === 'og-image' ? 'og:image meta' : e.page;
       console.log(`  ${e.id.padEnd(22)} ${e.file}  ${e.width}x${e.height}  ${state}`);
@@ -122,7 +116,7 @@ async function main() {
       checkOg(entry, assetPresent, root, problems, pending, filled);
       continue;
     }
-    checkPage(entry, assetPresent, root, base, problems, pending, filled);
+    checkPage(entry, assetPresent, root, problems, pending, filled);
   }
 
   censusOrphanMarkers(root, roster, problems);
@@ -159,7 +153,7 @@ function verifyPngSize(entry, assetPath, problems) {
   }
 }
 
-function checkPage(entry, assetPresent, root, base, problems, pending, filled) {
+function checkPage(entry, assetPresent, root, problems, pending, filled) {
   const pagePath = join(root, entry.page);
   if (!existsSync(pagePath)) {
     problems.push(`${entry.id}: roster page ${entry.page} does not exist`);
@@ -167,7 +161,7 @@ function checkPage(entry, assetPresent, root, base, problems, pending, filled) {
   }
   const text = readFileSync(pagePath, 'utf-8');
   const markerCount = (text.match(markerRegex(entry.id)) ?? []).length;
-  const embedPresent = text.includes(embedText(entry, base));
+  const embedPresent = text.includes(embedText(entry));
 
   if (assetPresent) {
     if (markerCount > 0) {

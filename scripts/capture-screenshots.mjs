@@ -22,8 +22,12 @@
 // Usage:
 //   npm run docs:capture                     # fill everything fillable
 //   npm run docs:capture -- --only=<id>      # one entry
-//   npm run docs:capture -- --list            # show roster + per-entry state
+//   npm run docs:capture -- --list           # show roster + per-entry state
 //   npm run docs:capture -- --dry-run        # print planned edits, write none
+//   npm run docs:capture -- --root=<dir>     # operate on a scratch tree
+//     (--root exists so the fill path can be proven end-to-end against a
+//      disposable fixture — tests/screenshot-roster.test.ts runs REAL writes
+//      through it; CI never points it at the live repo)
 //
 // Exit codes: 0 = requested entries are consistent/filled; 1 = a real defect
 // (bad PNG, roster drift, ambiguous flip anchor) or nothing fillable.
@@ -34,7 +38,7 @@ import {
   RosterError,
   loadRoster,
   pngHeaderSize,
-  readSiteBase,
+  PUBLIC_IMAGE_ROOT,
   readSiteHostname,
   applyPageFill,
   applyOgFill,
@@ -49,11 +53,12 @@ function fail(message) {
 }
 
 function parseFlags(argv) {
-  const flags = { only: null, dryRun: false, list: false };
+  const flags = { only: null, dryRun: false, list: false, root: null };
   for (const arg of argv) {
     if (arg === '--dry-run') flags.dryRun = true;
     else if (arg === '--list') flags.list = true;
     else if (arg.startsWith('--only=')) flags.only = arg.slice(7);
+    else if (arg.startsWith('--root=')) flags.root = arg.slice(7);
     else fail(`unknown flag ${arg} (see scripts/capture-screenshots.mjs header)`);
   }
   return flags;
@@ -61,7 +66,10 @@ function parseFlags(argv) {
 
 async function main() {
   const flags = parseFlags(process.argv.slice(2));
-  const root = new URL('..', import.meta.url).pathname.replace(/\/$/, '');
+  const root = (flags.root ?? new URL('..', import.meta.url).pathname).replace(/\/$/, '');
+  if (!existsSync(join(root, 'scripts/screenshots.manifest.mjs'))) {
+    fail(`cannot run: no roster under --root "${root}"`);
+  }
   let roster;
   try {
     roster = await loadRoster(root, join(root, 'scripts/screenshots.manifest.mjs'));
@@ -72,7 +80,6 @@ async function main() {
     fail(`--only=${flags.only} is not a roster id (ids: ${roster.map((e) => e.id).join(', ')})`);
   }
 
-  const base = readSiteBase(root);
   const targets = flags.only === null ? roster : roster.filter((e) => e.id === flags.only);
   let filledCount = 0;
   let pendingCount = 0;
@@ -95,7 +102,7 @@ async function main() {
       if (entry.kind === 'page') {
         const pagePath = join(root, entry.page);
         const before = readFileSync(pagePath, 'utf-8');
-        const { text, changed } = applyPageFill(before, entry, base);
+        const { text, changed } = applyPageFill(before, entry);
         if (changed) writes.push([pagePath, text]);
         console.log(`${changed ? 'filled' : 'already'} ${entry.id} → embed in ${entry.page}`);
       } else {
@@ -106,7 +113,7 @@ async function main() {
         if (cfg.changed) writes.push([configPath, cfg.text]);
         if (tst.changed) writes.push([testPath, tst.text]);
         console.log(
-          `${cfg.changed || tst.changed ? 'filled' : 'already'} ${entry.id} → og:image flipped to ${base}${entry.file.slice(IMAGES_PREFIX.length)} (pins re-anchored)`
+          `${cfg.changed || tst.changed ? 'filled' : 'already'} ${entry.id} → og:image flipped to ${readSiteHostname(root)}${PUBLIC_IMAGE_ROOT.slice(1)}${entry.file.slice(IMAGES_PREFIX.length)} (pins re-anchored)`
         );
         console.log(
           `         reminder: update the transformHead docblock + CHANGELOG by hand on a capture commit`

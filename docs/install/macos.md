@@ -33,7 +33,7 @@ idempotent, so re-runs are safe.
 
 Then open `http://localhost:8096` in your browser.
 
-<!-- phlix-capture:install-macos — pending screenshot; roster scripts/screenshots.manifest.mjs -->
+![Phlix web portal opened at localhost:8096 after the macOS install walkthrough](/images/install-macos.png)
 
 ---
 

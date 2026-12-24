@@ -53,7 +53,7 @@ still moving.
 
 The previously-unlimited auth surfaces (`register`, `refresh`, WebAuthn login
 `start`+`finish`, PIN verify, the public JWKS endpoint, WS-connect on `:8097`,
-and the S518 quick-connect surfaces plus client telemetry heartbeats) are
+and the quick-connect surfaces plus client telemetry heartbeats) are
 rate-limited per surface. HTTP surfaces reply `429 Too Many Requests` with a
 `Retry-After` header and body `{"error":"Too Many Requests","code":"rate_limited"}`;
 WS-connect rejects the handshake. `login` keeps its own IP-keyed DB-backed limiter
@@ -73,13 +73,13 @@ of env vars named for the surface. `<SURFACE>` ∈ `REGISTER`, `REFRESH`,
 | `RATE_LIMIT_REFRESH_MAX` / `_WINDOW` | `30` / `60` | Token-refresh attempts per window. |
 | `RATE_LIMIT_WEBAUTHN_START_MAX` / `_WINDOW` | `10` / `60` | WebAuthn login-ceremony start attempts per window. |
 | `RATE_LIMIT_WEBAUTHN_FINISH_MAX` / `_WINDOW` | `10` / `60` | WebAuthn login-ceremony finish attempts per window. |
-| `RATE_LIMIT_PIN_VERIFY_MAX` / `_WINDOW` | `5` / `300` | Profile-PIN verification attempts (`pin_verify`, S81) per window. |
+| `RATE_LIMIT_PIN_VERIFY_MAX` / `_WINDOW` | `5` / `300` | Profile-PIN verification attempts (`pin_verify`) per window. |
 | `RATE_LIMIT_JWKS_MAX` / `_WINDOW` | `120` / `60` | Public JWKS (`/.well-known/jwks.json`) requests per window. |
 | `RATE_LIMIT_WS_CONNECT_MAX` / `_WINDOW` | `30` / `60` | WebSocket (`:8097`) connection attempts per window. |
-| `RATE_LIMIT_QUICK_CONNECT_INITIATE_MAX` / `_WINDOW` | `10` / `3600` | Quick-connect initiations (`quick_connect_initiate`, S518) per IP per window. |
-| `RATE_LIMIT_QUICK_CONNECT_STATUS_MAX` / `_WINDOW` | `120` / `60` | Quick-connect status polls (`quick_connect_status`, S518) per IP per window — token redemption shares this bucket. |
-| `RATE_LIMIT_QUICK_CONNECT_APPROVE_MAX` / `_WINDOW` | `30` / `3600` | Quick-connect approvals (`quick_connect_approve`, S518) per **user** per window. |
-| `RATE_LIMIT_TELEMETRY_HEARTBEAT_MAX` / `_WINDOW` | `20` / `3600` | Client telemetry heartbeats (`telemetry_heartbeat`, S518) per IP per window. |
+| `RATE_LIMIT_QUICK_CONNECT_INITIATE_MAX` / `_WINDOW` | `10` / `3600` | Quick-connect initiations (`quick_connect_initiate`) per IP per window. |
+| `RATE_LIMIT_QUICK_CONNECT_STATUS_MAX` / `_WINDOW` | `120` / `60` | Quick-connect status polls (`quick_connect_status`) per IP per window — token redemption shares this bucket. |
+| `RATE_LIMIT_QUICK_CONNECT_APPROVE_MAX` / `_WINDOW` | `30` / `3600` | Quick-connect approvals (`quick_connect_approve`) per **user** per window. |
+| `RATE_LIMIT_TELEMETRY_HEARTBEAT_MAX` / `_WINDOW` | `20` / `3600` | Client telemetry heartbeats (`telemetry_heartbeat`) per IP per window. |
 | `TRUSTED_PROXIES` | loopback only (CIDRs `127.0.0.0/8`, `::1/128`) | Comma-separated IP/CIDR list of the reverse-proxy hops in front of Phlix. Used to derive the **real** client IP from `X-Forwarded-For`/`X-Real-IP` for rate-limit keys **and the [DLNA IP allowlist](/admin/server-settings#dlna-access-control)**. **Must list every non-loopback proxy hop (nginx/HAProxy)** — otherwise IP-keyed limits bucket every request under the proxy address (or trust a client-forged header), and a non-loopback proxy fronting DLNA makes every request appear to come from the proxy. The stock install fronts Phlix over loopback, so the default is correct. Read by `Phlix\Common\Http\TrustedProxyResolver`. See [Reverse Proxy Configuration](/advanced/reverse-proxy). |
 
 > Register / refresh / WebAuthn / PIN-verify and the quick-connect + telemetry
@@ -169,11 +169,11 @@ plaintext mandate:
   listener's `_CERT` / `_KEY` vars at the cert and key files.
 - **The four `*_REQUIRE_TLS` mandates default `false` (warn-only advisory).**
   Setting one makes its listener **refuse to bind** on plaintext instead of
-  logging. The relay mandate (`:8802`, M21) is the one to enable on a public
+  logging. The relay mandate (`:8802`) is the one to enable on a public
   Hub: the tunnel carries Ed25519 enrollment material and relayed HTTP in the
-  clear and is not fronted by the managed install's HAProxy. Federation (M22)
-  stays advisory-by-default because proxy-terminated `:8805` is a documented
-  common prod shape; the client-relay and SyncPlay mandates (SH-064) shipped
+  clear and is not fronted by the managed install's HAProxy. The federation
+  mandate stays advisory-by-default because proxy-terminated `:8805` is a documented
+  common prod shape; the client-relay and SyncPlay mandates shipped
   under the same estate default-off law — flipping a mandate to on-by-default is
   a whole-topology owner move, both dials and docs together.
 - Bind hosts default to `0.0.0.0` and are overridable per listener
@@ -346,7 +346,7 @@ any of the others when your database is remote or renamed. See `config/database.
 | `DB_DATABASE` | `phlix` | Database name consumed by `config/database.php` `connections.mysql.database`. Legacy alias: `DB_NAME` (used only when `DB_DATABASE` is unset). |
 | `DB_USER` | `phlix` | Database username consumed by `config/database.php` `connections.mysql.username`. Legacy alias: `DB_USERNAME` (used only when `DB_USER` is unset). |
 | `DB_PASSWORD` | _empty_ | Database password consumed by `config/database.php` `connections.mysql.password` via `getenv('DB_PASSWORD')`. Set this on every non-dev install. |
-| `DB_POOL_ENABLED` | `1` | The per-worker coroutine connection pool is **on by default** (Stream Quality/ABR step S9): each coroutine leases its own connection so independent queries within a worker run in parallel instead of serialising on one shared socket. Set `DB_POOL_ENABLED=0` (or `false`/`no`/`off`) to opt back into the single-connection mutex path. See `config/database.php`. |
+| `DB_POOL_ENABLED` | `1` | The per-worker coroutine connection pool is **on by default**: each coroutine leases its own connection so independent queries within a worker run in parallel instead of serialising on one shared socket. Set `DB_POOL_ENABLED=0` (or `false`/`no`/`off`) to opt back into the single-connection mutex path. See `config/database.php`. |
 | `DB_POOL_SIZE` | `8` | Per-worker connection-pool ceiling while `DB_POOL_ENABLED` is on (the default). The server-wide max is roughly (worker count × pool size); keep it under MySQL `max_connections`. See `config/database.php`. |
 | `PHLIX_REQUIRE_DB_CREDENTIALS` | `0` | Legacy explicit-strictness alias (read with `filter_var(..., FILTER_VALIDATE_BOOLEAN)`). When truthy **and** `PHLIX_ENV=production`, forces the empty/missing-`DB_PASSWORD` refusal even when `PHLIX_ALLOW_EMPTY_DB_PASSWORD` is on (both set → refuse — it **outranks** the opt-out). Outside production the credential-guard block in `config/database.php` is never entered, so this alias arms nothing on dev/staging hosts whatever it is set to. |
 | `PHLIX_ALLOW_EMPTY_DB_PASSWORD` | `0` | When truthy, restores the historic **warn-only** posture for the production-tier credential guard: an *unset* `DB_PASSWORD` logs a startup warning instead of refusing, and an explicitly-empty value stays silent (escape hatch for containers injecting credentials through another channel — leave unset on real installs). Overridden by `PHLIX_REQUIRE_DB_CREDENTIALS=1`. See `config/database.php`. |
@@ -376,7 +376,7 @@ any of the others when your database is remote or renamed. See `config/database.
 
 ## Theme music
 
-Controls the theme-audio pass of the metadata scan (feature M3): local Emby/Kodi-style
+Controls the theme-audio pass of the metadata scan: local Emby/Kodi-style
 `theme.mp3` / `theme.mp4` / `theme.ogg` files are found first, with a TheTVDB →
 Plex theme-music-archive fallback for series. A hit is stored as
 `metadata_json.theme_audio_url`; every miss degrades to "no theme audio" and never

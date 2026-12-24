@@ -60,8 +60,8 @@ For a controller that takes its own admin decision:
 
 5. **Add the structural pin** (next section). It is not optional: a re-added
    setter that nobody calls changes no behavior, so **no behavioral test can
-   detect it**. That was measured as mutation M2 in S282 and reproduced in each
-   later phase.
+   detect it**. That was measured as a surviving mutation in server `815035bf`
+   and reproduced in each later conversion.
 
 ### Why nullable is a security bug and not a style preference
 
@@ -209,18 +209,18 @@ The trait states what it does **not** close. Read this before trusting it:
 
 ## Where the invariant holds today
 
-| Controller | Handlers | Gate shape | Step |
+| Controller | Handlers | Gate shape | Change |
 |---|---:|---|---|
-| `LibraryController` | 16 | required ctor param | S282 (pin re-based in S323 phase 2) |
-| `ThemeMediaController` | 3 | required, non-nullable, `readonly` | S323 phase 1 |
-| `Webhooks\WebhookAdminController` | 5 | required, non-nullable, `readonly` | S323 phase 2 |
-| `MediaMatchController` | 2 | required, non-nullable, `readonly` | S323 phase 2 |
-| `MediaPosterController` | 2 | required, non-nullable, `readonly` | S323 phase 2 |
-| `Arr\SyncController` | 3 | required, non-nullable, `readonly` | S323 phase 2 |
-| `Admin\MaintenanceController` | 8 | required, non-nullable, `readonly` | S338 |
+| `LibraryController` | 16 | required ctor param | server `815035bf` (pin re-based in server `e5099b88`) |
+| `ThemeMediaController` | 3 | required, non-nullable, `readonly` | server `2affeee3` |
+| `Webhooks\WebhookAdminController` | 5 | required, non-nullable, `readonly` | server `e5099b88` |
+| `MediaMatchController` | 2 | required, non-nullable, `readonly` | server `e5099b88` |
+| `MediaPosterController` | 2 | required, non-nullable, `readonly` | server `e5099b88` |
+| `Arr\SyncController` | 3 | required, non-nullable, `readonly` | server `e5099b88` |
+| `Admin\MaintenanceController` | 8 | required, non-nullable, `readonly` | server `d87de7b9` |
 
 Handler counts are the reflection-enumerated populations the pins assert. The four
-phase-2 controllers cover twelve endpoints:
+controllers converted in server `e5099b88` cover twelve endpoints:
 
 ```text
 GET|POST                /api/v1/admin/webhooks
@@ -241,15 +241,16 @@ and both pass the gate as a constructor argument; they must move together,
 because a required parameter cannot be satisfied by a path that still uses a
 setter.
 
-### Severity differs between the phases, and the difference is real
+### Severity differs between the conversions, and the difference is real
 
-`ThemeMediaController` (phase 1) took its in-body check with **no** prior auth
-check, so a gate-less construction would have exposed its two mutation endpoints
-to an **anonymous** caller. The four phase-2 controllers all refuse an
+`ThemeMediaController` (server `2affeee3`, the first conversion) took its in-body
+check with **no** prior auth check, so a gate-less construction would have exposed
+its two mutation endpoints
+to an **anonymous** caller. The four controllers converted next (server `e5099b88`) all refuse an
 unauthenticated caller *before* consulting the middleware (`requireAuth()`, or
 the equivalent empty-`$request->userId` check), so the missing decision would
 have degraded them to **any authenticated user** — never to an anonymous one.
-`Admin\MaintenanceController` (S338) is in the same class: its `requireAdmin()`
+`Admin\MaintenanceController` (server `d87de7b9`) is in the same class: its `requireAdmin()`
 refuses a null/empty `$request->userId` with a 401 before the guard is
 consulted, so a gate-less construction would have let any logged-in user reach
 the eight `/maintenance/*` handlers, including the two destructive ones. All of
@@ -261,7 +262,7 @@ exploitation is claimed for any of them.
 The tokenized `?AdminMiddleware` scan over `src/` (comments stripped) now
 returns **zero** hits — the optional-nullable-gate shape this page exists to
 prevent is gone from every self-gating controller. The last instance was
-`Admin\MaintenanceController` (owned by S338 per the S323-phase-2 note): its
+`Admin\MaintenanceController` (server `d87de7b9`, the final conversion of the family): its
 eight `/maintenance/*` routes are registered inside `AdminRoutes`'
 `[$adminMiddleware]` group, so the in-body check was a second gate rather than
 the only one, and `tests/Unit/Admin/Maintenance/MaintenanceContainerWiringTest.php`
@@ -272,7 +273,7 @@ itself: constructing the controller without a gate is an `ArgumentCountError`,
 and the fail-open pin that used to demonstrate the old hazard now demonstrates
 the new contract.
 
-S338's pin lives at
+The `MaintenanceController` pin lives at
 `tests/Unit/Server/Http/Controllers/Admin/MaintenanceControllerAdminGateIsStructuralTest.php` —
 inside the walked tree, in the `Admin/` subdirectory — and the pin-count
 assertion in `RouterDispatchableHandlersTest` is 7, not 6.

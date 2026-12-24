@@ -262,7 +262,7 @@ pre-flight preview that disagreed with the real job would be actively misleading
 
 Every streaming URL returned by these endpoints (`master_url`, each
 variant's `url`, each subtitle track's `url` — there is no `dash_url`; DASH is not
-produced on demand, updates.md #11 / S11) is signed via `SignedUrl`, prefix-scoped
+produced on demand by this pipeline) is signed via `SignedUrl`, prefix-scoped
 to the job directory — hls.js/`<video>` can't attach a Bearer header to a bare manifest
 request, so one signature on the master authorizes every variant playlist and segment
 underneath it. See [Signed Media URLs](../security/signed-media-urls).
@@ -464,8 +464,8 @@ These are the mitigations actually relied on in production, not aspirational:
 
 ## Verifying it live
 
-A real production checkpoint (see the program worklog) confirmed, against a real
-1920×1072 H.264/AAC file with **no A1-backfilled metadata** (exercising the live-probe
+A real production run confirmed, against a real
+1920×1072 H.264/AAC file with **no scan-persisted source metadata** (exercising the live-probe
 fallback):
 
 - `POST /api/v1/media/{id}/transcode` → 5 variants: `original` (`is_copy: true`,

@@ -1,9 +1,9 @@
 ---
-title: Theme Media (H.6)
+title: Theme Media
 description: Automatic playback of theme music and backdrop video when users browse a library, using files placed at the library root
 ---
 
-# Theme Media (H.6)
+# Theme Media
 
 **Since:** phlix-ui 0.14.0
 
@@ -65,9 +65,9 @@ The two **mutation** endpoints are admin-only; the read endpoint is not.
 
 The gate is `Phlix\Server\Http\Middleware\AdminMiddleware`, consulted **inside** each handler
 rather than by route-level middleware (the three routes are registered bare in
-`Application::loadLibraryRoutes()`). Since **S323** the middleware is a *required*, non-nullable
+`Application::loadLibraryRoutes()`). Since server `2affeee3` the middleware is a *required*, non-nullable
 constructor dependency of `ThemeMediaController` — the check is unconditional, and a controller
-built without a gate cannot exist (`ArgumentCountError` at construction). Before S323 it was an
+built without a gate cannot exist (`ArgumentCountError` at construction). Before that change it was an
 optional setter with an `if ($this->adminMiddleware !== null)` guard around each check, which
 meant a gate-less construction would have exposed both mutations to an anonymous caller; the
 production wiring always supplied the middleware, so this was a latent shape rather than an
@@ -204,7 +204,7 @@ CREATE TABLE theme_media (
 
 ### ThemeMediaFinder
 
-Mirrors the `TrailerFinder` pattern from H.5:
+Mirrors the shipped `TrailerFinder` pattern:
 - Scans library root for `theme.mp3`, `theme.ogg`, `theme.mp4` (audio priority: mp3 > ogg > mp4)
 - Scans for `backdrop.mp4`, `backdrop.webm` (video priority: mp4 > webm)
 - Uses `FFprobe` to extract duration and dimensions (if available)

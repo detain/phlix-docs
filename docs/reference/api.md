@@ -245,7 +245,7 @@ See [Auto-generated collections](../admin/library-management#auto-generated-coll
 
 ### POST /api/v1/libraries/`{id}`/scan
 
-Enqueue an **incremental** scan of a library. As of Phase 1.1b the scan runs
+Enqueue an **incremental** scan of a library. Since server `43b08bcf` the scan runs
 **asynchronously** — this endpoint queues a job and returns immediately; a
 background worker performs the scan. Poll `GET .../scan-status` for progress.
 
@@ -276,7 +276,7 @@ A rescan is **non-destructive** for items whose file is still where the catalog
 says it is — it does not delete them, their watch history or their fetched
 metadata.
 
-::: tip A file that was MOVED keeps its identity (S158)
+::: tip A file that was MOVED keeps its identity
 A parent-less item — `movie`, `video`, `photo`, `book`, `audiobook` — whose file
 was **moved without being renamed** is matched by a path-independent canonical key.
 The scan records the new location and the prune in the same job **re-points the
@@ -908,7 +908,7 @@ dropped for a gated profile, while the account owner sees the unfiltered list.
 **Response 200:**
 
 Each entry is a **shaped media item** (produced by `MediaItemShaper::shape()`, the
-same shape Continue Watching returns), so S37's home rail can render it identically.
+same shape Continue Watching returns), so the Next Up home rail renders it identically.
 For episodes, `poster_url` / `poster_srcset` resolve to the **series** poster
 (falling back to the season poster, then the episode's own poster). Because a
 Next-Up pick is a fresh episode, `position_ticks` and `duration_ticks` are always
@@ -1005,14 +1005,15 @@ second FFmpeg. The encode runs detached, so this returns immediately.
 The on-demand pipeline emits **CMAF**: one fragmented-MP4 encode produces both
 the multi-variant ABR HLS ladder (played via hls.js, or native HLS on
 Safari/iOS) **and** a real MPEG-DASH manifest from the same shared `.m4s`
-segments (updates.md #57 / S56-S60). `dash_url` — removed in S11 and **restored
-in S59** — is the job's `manifest.mpd` URL and is **populated for every job** on
-an untouched install, because `fmp4` is the shipped default since S60 (the key
+segments (server `f9f31f4f` through `2bb81c0b`). `dash_url` — removed in server
+`7d171afa` and **restored in `7d89f4b4`** — is the job's `manifest.mpd` URL and is
+**populated for every job** on an untouched install, because `fmp4` is the shipped
+default since server `2bb81c0b` (the key
 is `transcoding.segment_format`, defaulted in `config/transcoding.php` in the
 phlix-server repo).
 It is `null` only for `mpegts` jobs — the deliberate rollback path (`PUT
 /api/v1/admin/settings {"transcoding.segment_format":"mpegts"}`) — and for jobs
-created before the S60 flip; neither publishes a manifest. Clients that branch
+created before the `2bb81c0b` flip; neither publishes a manifest. Clients that branch
 on `dash_url != null` should treat a URL as the normal case now.
 
 **Response 404:** Media item not found
@@ -1042,7 +1043,8 @@ HLS segments exist, then start playback.
 `status` is one of `running`, `completed`, `failed`, `cancelled`. Begin playback
 once `playlist_ready` is `true` (or `status` is `completed`). `dash_url` is
 gated exactly as in `start()`: populated for `fmp4` jobs (the shipped default),
-`null` for `mpegts`/pre-S60 jobs that published no manifest.
+`null` for `mpegts` jobs and for jobs created before the `fmp4` default flipped,
+which published no manifest.
 
 **Response 404:** Job not found
 
@@ -1055,14 +1057,14 @@ mirroring direct play, so a `<video>` / hls.js request works):
 |----------|-------------|
 | `GET /hls/{jobId}/playlist` | JSON info pointer for the HLS job |
 | `GET /hls/{jobId}/master.m3u8` | HLS master playlist (multi-variant ABR ladder) |
-| `GET /hls/{jobId}/{file}` | HLS media playlist / segment. On the shipped `fmp4` default: `media_v{rung}.m3u8`, `init-v{rung}.m4s`, `seg-v{rung}-NNNNN.m4s`. On an `mpegts` rollback or pre-S60 job: `seg-v{rung}-NNNNN.ts` |
+| `GET /hls/{jobId}/{file}` | HLS media playlist / segment. On the shipped `fmp4` default: `media_v{rung}.m3u8`, `init-v{rung}.m4s`, `seg-v{rung}-NNNNN.m4s`. On an `mpegts` rollback or a job created before the `fmp4` default: `seg-v{rung}-NNNNN.ts` |
 | `GET /dash/{jobId}/manifest` | JSON info endpoint — returns `{"manifest_url":"/dash/{jobId}/manifest.mpd","job_id":...,"protocol":"DASH"}` |
 | `GET /dash/{jobId}/{file}` | DASH manifest and segments — `manifest.mpd` plus the shared `init-v{rung}.m4s` / `seg-v{rung}-NNNNN.m4s` |
 
-> **DASH is live (S56-S60).** The CMAF pipeline publishes a real
-> `manifest.mpd` (S58) beside the HLS playlists for every `fmp4` job — the
-> shipped default since S60 — over the same on-demand `.m4s` segments HLS
-> references (S56/S57). The `/dash/{jobId}/manifest.mpd` and
+> **DASH is live (server `f9f31f4f`–`2bb81c0b`).** The CMAF pipeline publishes a real
+> `manifest.mpd` (server `7d9686c4`) beside the HLS playlists for every `fmp4` job — the
+> shipped default since `2bb81c0b` — over the same on-demand `.m4s` segments HLS
+> references (server `f9f31f4f`/`a146cb57`). The `/dash/{jobId}/manifest.mpd` and
 > `/dash/{jobId}/{file}` routes produce-or-serve these files exactly like the
 > HLS file route; they are not 404 stubs. An `mpegts` job (the rollback) writes
 > no `manifest.mpd`, so its `/dash/...` routes 404 and its `dash_url` is `null`.

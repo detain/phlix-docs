@@ -157,11 +157,62 @@ documented in the [Admin Plugins API](../reference/api/admin-plugins.yaml).
 
 ## Official Plugins (Maintained by Phlix)
 
-The first-party plugins below are published in the default
-[`detain/phlix-plugins`](https://github.com/detain/phlix-plugins) catalog —
-including `phlix-plugin-anidb`, `phlix-plugin-myanimelist`,
-`phlix-plugin-trakt`, and `phlix-plugin-lastfm` — and each installs from its
-own repository.
+All **20** first-party plugins published in the default
+[`detain/phlix-plugins`](https://github.com/detain/phlix-plugins) catalog are
+listed below, grouped by plugin type; each installs from its own repository.
+The list is hand-derived from the catalog's `plugins.json` registry, and the
+versions shown are the **`stable`-channel** pins.
+
+### Metadata providers
+
+| Plugin | Title | Version | Summary |
+|--------|-------|---------|---------|
+| `phlix-plugin-anidb` | AniDB | 0.4.1 | Anime metadata from AniDB. |
+| `phlix-plugin-anilist` | AniList | 0.4.0 | Anime metadata and watchlist sync from AniList. |
+| `phlix-plugin-example` | Example | 0.1.2 | Reference metadata-provider plugin — the smallest working example. |
+| `phlix-plugin-musicbrainz` | MusicBrainz | 0.4.0 | Music metadata from MusicBrainz. |
+| `phlix-plugin-myanimelist` | MyAnimeList | 0.3.0 | Anime & manga metadata from MyAnimeList. |
+| `phlix-plugin-omdb` | OMDb | 0.3.0 | IMDb/RT/Metascore ratings via OMDb API. |
+
+### Subtitle providers
+
+| Plugin | Title | Version | Summary |
+|--------|-------|---------|---------|
+| `phlix-plugin-opensubtitles` | OpenSubtitles | 0.6.0 | Download subtitles from OpenSubtitles. |
+
+### Scrobblers
+
+| Plugin | Title | Version | Summary |
+|--------|-------|---------|---------|
+| `phlix-plugin-lastfm` | Last.fm | 1.2.0 | Scrobble music playback to Last.fm. |
+| `phlix-plugin-trakt` | Trakt | 1.5.0 | Scrobble playback to Trakt.tv. |
+
+### UI themes
+
+| Plugin | Title | Version | Summary |
+|--------|-------|---------|---------|
+| `phlix-plugin-arctic-jade-theme` | Arctic Jade Theme | 1.0.0 | Crystalline teal theme on deep ocean-dark surfaces. |
+| `phlix-plugin-emerald-abyss-theme` | Emerald Abyss Theme | 1.0.0 | Deep oceanic theme with teal accents. |
+| `phlix-plugin-jade-theme` | Jade Theme | 1.0.0 | Deep emerald theme with luminous jade accents. |
+| `phlix-plugin-mystic-jade-theme` | Mystic Jade Theme | 1.0.0 | Near-black cool-green theme with bright teal accents. |
+| `phlix-plugin-obsidian-flame-theme` | Obsidian Flame Theme | 1.0.0 | Ember orange accents over deep obsidian backgrounds. |
+| `phlix-plugin-phantom-mint-theme` | Phantom Mint Theme | 1.0.0 | Deep-sea mint theme on the midnight base. |
+| `phlix-plugin-phantom-violet-theme` | Phantom Violet Theme | 1.0.1 | Violet accents over deep purple surfaces with ambient glow. |
+| `phlix-plugin-sample-theme` | Sample Theme | 1.0.0 | Two example UI themes — the reference ui-theme plugin. |
+| `phlix-plugin-spectral-dusk-theme` | Spectral Dusk Theme | 1.0.0 | Bioluminescent teal-cyan theme with deep purple undertones. |
+| `phlix-plugin-void-bloom-theme` | Void Bloom Theme | 1.0.0 | Coral accents with film grain and glass surfaces. |
+| `phlix-plugin-volcanic-ember-theme` | Volcanic Ember Theme | 1.0.0 | Ember orange over deep volcanic blacks. |
+
+::: info Dev-channel twins
+Every plugin above also carries a second entry in `plugins.json` with
+`version` set to the literal `"dev"` — always HEAD-pinned and never
+`verified`. Those twins are surfaced only when the official catalog is read
+from the `dev` release channel; see
+[Release channel](#release-channel-stable-dev) above.
+:::
+
+The most-used catalog plugins, plus the bundled OIDC auth provider, get more
+detail below.
 
 ### phlix-plugin-anidb
 

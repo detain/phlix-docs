@@ -11,10 +11,18 @@ working plugin: pick a type, declare the manifest, implement the
 lifecycle contract, subscribe to events, package, sign (optional),
 publish, and install through the admin UI.
 
-The plugin system — loader, manifest validation, lifecycle, signature
-checks, admin UI, and a reference plugin — is fully shipped.
-Everything documented here works today; sections that anticipate later
-work are flagged explicitly.
+The plugin system — loader, manifest validation, lifecycle, settings,
+event dispatch, the install pipeline, admin UI, and reference plugins
+— is shipped and in live use, and this guide documents that shipped
+surface against the current code. Two areas are deliberately **not**
+fully live: host-side integration exists for most plugin types but
+not all of them (§2 — the loader instantiates every type, and the
+metadata, subtitle, theme, auth, and PSR-14 event paths are wired,
+while the library-type, tuner, transcoder-hook and *arr integration
+points are still to come), and the signature content check cannot
+pass with today's
+embedded-digest layout, so real installs ship `"signature": null`
+(§9). Everything that anticipates later work is flagged in place.
 
 ## Table of Contents
 
@@ -30,6 +38,8 @@ work are flagged explicitly.
 10. [Testing your plugin locally](#_10-testing-your-plugin-locally)
 11. [Publishing](#_11-publishing)
 12. [Reference](#_12-reference)
+13. [Auth Provider Plugins](#_13-auth-provider-plugins)
+14. [Scrobbler Plugin Type](#_14-scrobbler-plugin-type)
 
 ---
 
@@ -53,7 +63,8 @@ Concretely, every plugin ships:
 - One PHP entry class implementing
   `Phlix\Shared\Plugin\LifecycleInterface` (the legacy
   `Phlix\Plugins\Contract\LifecycleInterface` FQCN still works as a
-  deprecated bridge through 0.11.x). The loader instantiates
+  deprecated bridge — deprecated since 0.11.0, slated for removal).
+  The loader instantiates
   it through the host container, calls `onEnable()` on enable, and
   unsubscribes its listeners + calls `onDisable()` on disable.
 
@@ -86,19 +97,20 @@ each type with its typical PSR-14 event subscriptions and current
 implementation status.
 
 > **Implementation status today:** the loader instantiates and
-> dispatches events to plugins of every type uniformly — there is no
-> type-specific dispatch path yet for *metadata* or *subtitle*
-> providers. The reference `phlix-plugin-example` is a
-> `metadata-provider` shell that demonstrates the lifecycle but is not
-> invoked by
-> `MetadataManager`. Type-specific dispatch (e.g. the metadata manager
-> falling through to plugins for unknown providers) lands as each
-> subsystem is wired up over Phases C–L.
+> dispatches PSR-14 events to plugins of every type uniformly, and
+> beyond events the host consults typed plugin sources directly: an
+> enabled entry implementing `Phlix\Shared\Metadata\MetadataSourceInterface`
+> is registered into the metadata `SourceRegistry` and consulted by
+> the movie/series resolvers, `SubtitleSourceInterface` entries feed
+> `SubtitleFetchService`, and `ThemeSourceInterface` entries feed the
+> theming registry. The remaining host-side integration points —
+> library-type, tuner, transcoder-hook and *arr bridges — are still
+> to come and land as each subsystem is wired up in future releases.
 
 | `type` value         | Use case                                                       | Typical events subscribed                                                                  | Implemented today                                          |
 | -------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | ---------------------------------------------------------- |
-| `metadata-provider`  | Pulls media metadata (alternative TMDb, AniDB, MusicBrainz…)   | `phlix.library.item.added` (refresh-on-add)                                                | Loader yes; manager dispatch still to come                 |
-| `subtitle-provider`  | Downloads or generates subtitles                               | `phlix.library.item.added`, `phlix.playback.started`                                       | Loader yes; subtitle pipeline dispatch still to come       |
+| `metadata-provider`  | Pulls media metadata (alternative TMDb, AniDB, MusicBrainz…)   | `phlix.library.item.added` (refresh-on-add)                                                | Live — resolvers consult registered `MetadataSourceInterface` sources |
+| `subtitle-provider`  | Downloads or generates subtitles                               | `phlix.library.item.added`, `phlix.playback.started`                                       | Live — `SubtitleFetchService` consults registered sources  |
 | `auth-provider`      | Authenticates users (OIDC, LDAP, SSO)                          | `phlix.user.created`, `phlix.user.logged_in`                                               | Live — bundled Github/LDAP/OIDC plugins + admin routes     |
 | `library-type`       | Adds a brand-new library kind (comics, audiobooks, …)          | `phlix.library.scan.started`, `phlix.library.scan.completed`                               | Loader yes; library-type registry still to come            |
 | `notifier`           | Sends notifications (push, email, chat)                        | `phlix.library.item.added`, `phlix.user.created`, `phlix.playback.started`                 | Loader yes; notifier dispatch live via PSR-14 today        |
@@ -111,12 +123,18 @@ implementation status.
 
 **Pragmatically**, today you can ship `notifier`, `scrobbler`, and
 `analytics-sink` plugins and they fire on real events the moment they
-are enabled; `auth-provider` plugins authenticate live users and
+are enabled; `auth-provider` plugins authenticate live users,
 `ui-theme` plugins restyle the portal live (see §13 and
-[UI Themes](../developers/ui-themes.md)). The remaining types install
-and enable cleanly, but their host-side integration points are still
-to come. The reference plugin is deliberately the simplest case: a
-`metadata-provider` shell that just demonstrates the lifecycle.
+[UI Themes](../developers/ui-themes.md)), and `metadata-provider` /
+`subtitle-provider` plugins that implement the matching source
+interface are consulted by the resolver and subtitle pipelines the
+moment they are enabled. The remaining types (`library-type`,
+`tuner`, `transcoder-hook`, `arr-integration`) install and enable
+cleanly, but their host-side integration points are still to come.
+The reference plugin demonstrates the metadata path: a
+`metadata-provider` shell that implements `MetadataSourceInterface`
+and is therefore genuinely consulted by the resolvers — the demo
+fixture inside it is the only make-believe part.
 
 See also: [`manifest.md`](manifest.md) for the enum's canonical home.
 
@@ -141,13 +159,13 @@ schema (`schemas/manifest.schema.json` in the `phlix-shared` package):
     "version": "1.0.0",
     "phlix_min_server_version": "0.10.0",
     "type": "scrobbler",
-    "entry": "Phlix\\Plugins\\Lastfm\\Plugin",
+    "entry": "Phlix\\Plugins\\Scrobbler\\Lastfm\\LastfmPlugin",
     "events": ["phlix.playback.started", "phlix.playback.stopped"],
     "settings": {
         "api_key": { "type": "string", "required": true, "secret": true },
-        "api_secret": { "type": "string", "required": true, "secret": true }
+        "shared_secret": { "type": "string", "required": true, "secret": true }
     },
-    "signature": "sha256:..."
+    "signature": null
 }
 ```
 
@@ -177,7 +195,9 @@ schema (`schemas/manifest.schema.json` in the `phlix-shared` package):
 - `events` — list of **manifest aliases** (e.g.
   `phlix.playback.started`). The loader translates each alias to the
   matching event FQCN through
-  `Phlix\Plugins\EventNameMap` at enable time. The complete alias →
+  `Phlix\Shared\Plugin\EventNameMap` (shipped in `detain/phlix-shared`;
+  the legacy `Phlix\Plugins\EventNameMap` FQCN is a deprecated alias)
+  at enable time. The complete alias →
   FQCN table is in [`docs/dev/event-reference.md`](../dev/event-reference.md).
   Plugins that subscribe via `subscribedEvents()` rather than via
   the manifest can leave this empty (the manifest list is currently
@@ -201,9 +221,12 @@ Every plugin entry class implements
 Composer package, since `phlix-server` 0.11.0).
 
 > **Migrating from 0.10.x.** Plugins compiled against
-> `Phlix\Plugins\Contract\LifecycleInterface` keep working in 0.11.x
-> because the old FQCN is a deprecated `interface … extends …` bridge.
-> The shim is removed in 0.12.0 — update your imports at your earliest
+> `Phlix\Plugins\Contract\LifecycleInterface` keep working because the
+> old FQCN is a deprecated `interface … extends …` bridge. It has been
+> deprecated since 0.11.0 and a removal was originally pencilled for
+> 0.12.0; that removal has not landed and the bridge still ships
+> today — but do not write new code against it. Update your imports to
+> `Phlix\Shared\Plugin\LifecycleInterface` at your earliest
 > convenience.
 
 ```php
@@ -288,7 +311,7 @@ Returns a map keyed by **event class FQCN** (e.g.
   `'free_function'`, etc.
 
 The loader translates manifest aliases (`phlix.playback.started`) to
-FQCNs through `Phlix\Plugins\EventNameMap` before calling this method,
+FQCNs through `Phlix\Shared\Plugin\EventNameMap` before calling this method,
 so plugin authors deal exclusively with FQCNs at runtime.
 
 If an entry in the returned map references a class that doesn't exist,
@@ -360,7 +383,7 @@ fields are documented per-event in `event-reference.md`.
 A minimal scrobbler that fires on playback start and stop:
 
 ```php
-namespace Phlix\Plugins\Lastfm;
+namespace Phlix\Plugins\Scrobbler\Lastfm;
 
 use Phlix\Shared\Events\Playback\PlaybackStarted;
 use Phlix\Shared\Events\Playback\PlaybackStopped;
@@ -371,12 +394,12 @@ use Psr\Log\LoggerInterface;
 final class Plugin implements LifecycleInterface
 {
     private ?LoggerInterface $logger = null;
-    private ?LastfmClient $client = null;
+    private ?LastfmApi $client = null;
 
     public function onEnable(ContainerInterface $container): void
     {
         $this->logger = $container->get(LoggerInterface::class);
-        $this->client = new LastfmClient(/* config from settings */);
+        $this->client = new LastfmApi(/* API key + shared secret from settings */);
     }
 
     public function onDisable(): void
@@ -394,7 +417,7 @@ final class Plugin implements LifecycleInterface
 
     public function onPlaybackStarted(PlaybackStarted $event): void
     {
-        $this->client?->nowPlaying($event->userId, $event->mediaItemId);
+        $this->client?->updateNowPlaying($event->userId, $event->mediaItemId);
     }
 
     public function onPlaybackStopped(PlaybackStopped $event): void
@@ -459,8 +482,30 @@ through `PluginRepository::insert()`. At runtime, the
 
 ### Reading a setting at runtime
 
-The cleanest way for a plugin to read its own settings is to inject
-the host container and ask the repository for its row:
+The supported seam is
+`Phlix\Shared\Plugin\ConfigurableInterface`: the loader calls
+`configure()` once, after construction and immediately before
+`onEnable()`, with the persisted settings map (the key set the
+manifest declares, secrets in the clear — this is server-side). Keep
+the constructor autowirable and absorb the values here:
+
+```php
+use Phlix\Shared\Plugin\ConfigurableInterface;
+
+final class Plugin implements LifecycleInterface, ConfigurableInterface
+{
+    private string $apiKey = '';
+
+    public function configure(array $settings): void
+    {
+        $this->apiKey = (string) ($settings['api_key'] ?? '');
+    }
+    // ...
+}
+```
+
+A plugin that doesn't implement the interface can still look its row
+up through the host container:
 
 ```php
 public function onEnable(ContainerInterface $container): void
@@ -499,9 +544,10 @@ table", but assume the value is plaintext on disk.
 
 `detain/phlix-plugin-example` is the canonical fork-as-starter
 template. It's a `metadata-provider` shell that implements the
-lifecycle contract, exposes one configurable setting, and ships with
-its own PHPUnit suite plus a `dev-stubs/` directory so plugin tests
-can run **without** phlix-server on the classpath.
+lifecycle contract, exposes one configurable setting, and ships its
+own PHPUnit suite. The contracts it tests against come from the
+`detain/phlix-shared` Composer package, so the suite runs **without**
+phlix-server on the classpath.
 
 ### Clone it
 
@@ -518,8 +564,6 @@ my-plugin/
 ├── composer.json            # autoload map + runtime deps
 ├── src/
 │   └── HelloMetadataProvider.php   # the entry class
-├── dev-stubs/
-│   └── LifecycleInterface.php      # byte-compatible stub of the host interface
 ├── tests/                   # PHPUnit suite
 ├── phpunit.xml              # test runner config
 ├── README.md
@@ -533,8 +577,8 @@ The published manifest:
 ```json
 {
     "name": "phlix-plugin-example",
-    "version": "0.1.0",
-    "phlix_min_server_version": "0.10.0",
+    "version": "0.1.2",
+    "phlix_min_server_version": "1.2.0",
     "type": "metadata-provider",
     "entry": "Phlix\\PluginExample\\HelloMetadataProvider",
     "events": [],
@@ -542,29 +586,34 @@ The published manifest:
         "greeting": {
             "type": "string",
             "required": false,
-            "default": "Hello, World"
+            "default": "Hello, World",
+            "label": "Greeting",
+            "description": "Title this metadata source returns for the demo fixture. Demonstrates the settings seam: the host delivers the persisted value through ConfigurableInterface::configure()."
         }
     },
     "signature": null
 }
 ```
 
-`events: []` because metadata providers don't yet subscribe via
-PSR-14 — the future `MetadataManager` will iterate registered
-providers directly. `signature: null` is deliberate: the plugin is
-meant to be forked, so pinning its hash to an allowlist would be
-misleading.
+`events: []` because metadata providers are consulted directly
+through `MetadataSourceInterface` — the resolvers iterate registered
+sources rather than waiting on PSR-14 events. `signature: null` is
+deliberate: the plugin is meant to be forked, so pinning its hash to
+an allowlist would be misleading (and see §9 for why any non-null
+digest fails the content check today).
 
 #### `composer.json`
 
 ```json
 {
-    "name": "phlix/plugin-example",
+    "name": "detain/phlix-plugin-example",
     "type": "phlix-plugin",
     "license": "MIT",
     "require": {
-        "php": ">=8.1",
-        "psr/container": "^1.1 || ^2.0"
+        "php": ">=8.3",
+        "detain/phlix-shared": "^0.60.0",
+        "psr/container": "^1.1 || ^2.0",
+        "psr/log": "^3.0"
     },
     "autoload": {
         "psr-4": {
@@ -586,29 +635,44 @@ A few things worth noting:
   range so it imports cleanly into hosts that pin to either major.
   The host container is `^2.0` today; if your plugin needs strict
   PSR-11 v2 features, narrow the range.
+- `detain/phlix-shared` is a hard runtime dependency: every
+  plugin-facing contract (`LifecycleInterface`,
+  `ConfigurableInterface`, `ManifestType`, `EventNameMap`, the event
+  DTOs) ships in that package, which is what lets the test suite run
+  against the real interfaces with no server checkout.
 
 #### `src/HelloMetadataProvider.php`
 
-The entry class — `final`, implements `LifecycleInterface`, and
-keeps `onEnable()` cheap (stashes the container and that's it).
-`subscribedEvents()` returns `[]` because this shell plugin doesn't
-listen to events. The `lookup()` method returns the configured
-greeting for the fixed fixture path so the integration test in
-`tests/` can assert the install-enable-call-disable round-trip works.
+The entry class — `final`, implementing `ConfigurableInterface`,
+`LifecycleInterface`, **and** `Phlix\Shared\Metadata\MetadataSourceInterface`.
+The loader calls `configure()` with the persisted settings, then
+`onEnable()`, which does the minimum: it pulls the host PSR-3 logger
+and otherwise returns. Because the instance is
+`instanceof MetadataSourceInterface`, the loader also registers it
+into the metadata `SourceRegistry` — that registration is what makes
+the plugin genuinely consulted by the movie/series resolvers.
+`subscribedEvents()` returns `[]`: the consult path invokes providers
+directly rather than through the PSR-14 dispatcher. The `lookup()`
+method returns the configured greeting for a fixed demo fixture path
+and is didactic — the host never calls it (`getDetails()` routes the
+fixture id through it); a fork that replaces only `lookup()` installs
+and enables but is never consulted, so real forks replace the
+`MetadataSourceInterface` bodies.
 
-#### `dev-stubs/LifecycleInterface.php`
+#### `tests/bootstrap.php`
 
-A **byte-compatible** stub of the shared `Phlix\Shared\Plugin\LifecycleInterface`
-(or, for plugins still pinned to 0.10.x, the legacy
-`Phlix\Plugins\Contract\LifecycleInterface`) so the plugin's PHPUnit
-suite can run on developer machines that don't have a phlix-server
-checkout on the include path. `tests/bootstrap.php` autoloads this
-stub when the canonical class isn't already loaded. See
-[§10](#_10-testing-your-plugin-locally) for the pattern.
+A single `require` of the Composer autoloader — nothing else. The
+suite exercises the **real** `Phlix\Shared\Plugin\LifecycleInterface`
+and `ConfigurableInterface`, because `detain/phlix-shared` is a hard
+dependency in `composer.json`. Earlier revisions of both the example
+and this guide carried a `dev-stubs/` directory holding
+byte-compatible stubs of the host interfaces; that pattern is
+retired — depend on the published contracts instead. See
+[§10](#_10-testing-your-plugin-locally) for the current pattern.
 
 ### Install it on a running server
 
-With the plugin admin UI from A.5 enabled, paste this URL into
+With the plugin admin UI enabled, paste this URL into
 **Admin → Plugins → Install from URL** and click **Install**:
 
 ```text
@@ -678,9 +742,9 @@ GitHub tarball that unpacks to `<repo>-<sha>/` will end up with
   hosts that pin to either major. The host container is `^2.0` today.
   Do **not** depend on a specific version of `psr/container` — the
   host always provides one.
-- **Pin PHP `>=8.1`.** The host requires PHP 8.3 but pinning the
-  plugin to 8.1 maximises the matrix of dev environments that can
-  build it.
+- **Pin PHP `>=8.3`.** The host requires PHP 8.3 and every plugin
+  Phlix publishes declares the same floor, so the host's minimum is
+  the honest one to pick.
 - **`require-dev` is dropped at install time** — the `--no-dev` flag
   on the install command means your `phpunit/phpunit` and similar
   tooling deps never reach the production sandbox. Use that to keep
@@ -710,7 +774,8 @@ root; override it by setting `plugins_base_dir` in
 Plugin signing today is intentionally minimal — a one-line
 `sha256:<64-hex>` digest in the manifest's `signature` field, checked
 by the host's `SignatureVerifier` on install against a re-hash of the
-manifest bytes plus an operator-configured allowlist (see §9.4). The
+manifest bytes plus an operator-configured allowlist (see
+"Registering a trusted key" below). The
 in-product catalog (see
 [install-from-catalog](install-from-catalog.md)) distributes plugins
 over git but does not yet add a key-rotation-aware signing layer; the
@@ -804,36 +869,20 @@ check.
 
 ### Unit tests inside the plugin repo
 
-Use the `dev-stubs/` pattern from the example plugin so your test
-suite has no hard dependency on a checked-out phlix-server:
-
-```php
-// dev-stubs/LifecycleInterface.php
-namespace Phlix\Plugins\Contract;
-
-use Psr\Container\ContainerInterface;
-
-interface LifecycleInterface
-{
-    public function onEnable(ContainerInterface $container): void;
-    public function onDisable(): void;
-
-    /** @return array<class-string, string|callable> */
-    public function subscribedEvents(): array;
-}
-```
-
-And in `tests/bootstrap.php`:
+Depend on the published contracts rather than local stubs, exactly as
+the example plugin does: add `detain/phlix-shared` to your
+`composer.json` `require` block (it carries `LifecycleInterface`,
+`ConfigurableInterface`, `ManifestType`, `EventNameMap` and the event
+DTOs), and make `tests/bootstrap.php` nothing but the autoloader:
 
 ```php
 <?php
 require __DIR__ . '/../vendor/autoload.php';
-
-// Only fall back to the stub when the real interface isn't on the classpath.
-if (!interface_exists(\Phlix\Plugins\Contract\LifecycleInterface::class, true)) {
-    require __DIR__ . '/../dev-stubs/LifecycleInterface.php';
-}
 ```
+
+Your suite then exercises the genuine host interfaces — no
+phlix-server checkout, and no stub that can drift from the real
+contract.
 
 `phpunit.xml`:
 
@@ -884,7 +933,7 @@ without exposing the plugin to the network. Stage a tarball locally:
 ```bash
 cd /path/to/my-plugin
 tar czf /tmp/my-plugin.tar.gz --transform 's,^,my-plugin/,' \
-    plugin.json composer.json src dev-stubs
+    plugin.json composer.json src tests
 ```
 
 Then install:
@@ -966,13 +1015,27 @@ walkthrough and the source/config routes behind it.
 
 ### Source
 
-- `src/Plugins/Contract/LifecycleInterface.php` — the contract every
-  plugin implements (moving to `Phlix\Shared\Plugin` in B.1).
+Canonical plugin-facing contracts ship in `detain/phlix-shared`:
+
+- `src/Plugin/LifecycleInterface.php` (`Phlix\Shared\Plugin\LifecycleInterface`)
+  — the contract every plugin implements.
+- `src/Plugin/ConfigurableInterface.php` (`Phlix\Shared\Plugin\ConfigurableInterface`)
+  — optional contract for plugins that receive their persisted settings
+  before `onEnable()`.
+- `src/Plugin/Manifest.php`, `src/Plugin/ManifestType.php` — the
+  manifest DTO and the eleven-value type enum.
+- `src/Plugin/EventNameMap.php` — alias → FQCN translation.
+
+The host machinery ships in `detain/phlix-server`:
+
 - `src/Plugins/PluginLoader.php` — install / enable / disable /
   uninstall orchestrator.
-- `src/Plugins/Manifest.php`, `src/Plugins/ManifestType.php` —
-  manifest parsing and the eleven-value type enum.
-- `src/Plugins/EventNameMap.php` — alias → FQCN translation.
+- `src/Plugins/Contract/LifecycleInterface.php` — deprecated
+  interface bridge to the shared contract (see §4);
+  `src/Plugins/Manifest.php`, `src/Plugins/EventNameMap.php` and
+  friends are the matching deprecated FQCN aliases.
+- `src/Plugins/Manifest/ManifestSchema.php` — JSON-Schema validation
+  (`ManifestSchema::validate()`).
 - `src/Plugins/Signature/SignatureVerifier.php` — signature check.
 - `src/Plugins/Installer/HttpInstaller.php`,
   `src/Plugins/Installer/ComposerRunner.php` — install pipeline.
@@ -995,9 +1058,11 @@ the label `area:plugins`.
 
 ## 13. Auth Provider Plugins
 
-Phlix supports pluggable external authentication providers (OIDC,
-LDAP, SAML, passkeys) through the `auth-provider` plugin type. This
-section covers how to implement a custom auth provider.
+Phlix supports pluggable external authentication providers through the
+`auth-provider` plugin type — bundled OIDC, LDAP and GitHub providers
+run on this interface today, and the same contract covers future
+backends (SAML, passkeys, …). This section covers how to implement a
+custom auth provider.
 
 ### Core interface
 
@@ -1094,24 +1159,28 @@ In `plugin.json`, set `type: "auth-provider"`:
 ### Lifecycle hooks
 
 ```php
-use Phlix\Common\Container\ContainerInterface;
 use Phlix\Shared\Auth\ProviderInterface;
+use Phlix\Shared\Plugin\LifecycleInterface;
+use Psr\Container\ContainerInterface;
 
-class Plugin implements LifecycleInterface
+final class Plugin implements LifecycleInterface
 {
+    private ?\Phlix\Auth\AuthProviderRegistry $registry = null;
+
     public function onEnable(ContainerInterface $container): void
     {
-        $provider = new GoogleOidcProvider(
-            $container->get(\Phlix\Auth\AuthProviderRegistry::class)
-        );
+        $this->registry = $container->get(\Phlix\Auth\AuthProviderRegistry::class);
 
-        $container->get(\Phlix\Auth\AuthProviderRegistry::class)
-            ->registerProvider($provider);
+        // GoogleOidcProvider is your class implementing ProviderInterface.
+        $this->registry->registerProvider(new GoogleOidcProvider());
     }
 
     public function onDisable(): void
     {
-        // ProviderManager automatically rejects unregistered providers.
+        // Drop the registration so logins stop routing to the provider
+        // while the plugin is disabled. The key is the provider's
+        // name() — a family name for the default instance.
+        $this->registry?->unregisterProvider('oidc');
     }
 
     public function subscribedEvents(): array
@@ -1165,84 +1234,129 @@ and
 
 ### Core Classes
 
-| Class                                       | Role                                                      |
-| ------------------------------------------- | --------------------------------------------------------- |
-| `Plugins\Lastfm\Plugin`                     | Entry class; subscribes to playback events               |
-| `Plugins\Lastfm\LastfmApiClient`             | HTTP client for Last.fm `track.scrobble` / `updateNowPlaying` |
-| `Plugins\Lastfm\ScrobbleData`               | Immutable value object for scrobble submissions          |
-| `Plugins\Lastfm\NowPlayingData`             | Immutable value object for Now Playing updates            |
-| `Plugins\Lastfm\LastfmPluginNotConfiguredException` | Thrown when API key/secret/session key is missing    |
-| `Plugins\Lastfm\LastfmScrobbleFailedException`     | Thrown when the Last.fm API returns an error       |
+The reference plugin's classes all live in the
+`Phlix\Plugins\Scrobbler\Lastfm` namespace of
+[`detain/phlix-plugin-lastfm`](https://github.com/detain/phlix-plugin-lastfm):
+
+| Class                     | Role                                                                        |
+| ------------------------- | --------------------------------------------------------------------------- |
+| `LastfmPlugin`            | Entry class; implements `LifecycleInterface` + `ConfigurableInterface`, subscribes to playback events |
+| `LastfmApi`               | HTTP client for Last.fm Web Service v2: `auth.getSession`, `track.updateNowPlaying`, `track.scrobble` |
+| `LastfmScrobbler`         | Playback-event → submission pipeline (threshold rule, retries, pacing)      |
+| `LastfmConfig`            | Typed wrapper over the plugin's persisted settings                          |
+| `LastfmSessionRepository` | DB-backed store of per-user session keys (`lastfm_sessions` table)          |
+| `LastfmOutcome`           | Typed classification of an API submission result                            |
 
 ### Manifest
+
+The shipped `plugin.json` (trimmed to its shape):
 
 ```json
 {
     "name": "phlix-plugin-lastfm",
-    "version": "1.0.0",
-    "phlix_min_server_version": "0.15.0",
+    "version": "1.2.0",
+    "phlix_min_server_version": "1.2.4",
     "type": "scrobbler",
-    "entry": "Phlix\\Plugins\\Lastfm\\Plugin",
+    "entry": "Phlix\\Plugins\\Scrobbler\\Lastfm\\LastfmPlugin",
     "events": ["phlix.playback.started", "phlix.playback.stopped"],
     "settings": {
-        "api_key":          { "type": "string", "required": true, "secret": true },
-        "api_secret":       { "type": "string", "required": true, "secret": true },
-        "session_key":      { "type": "string", "required": true, "secret": true },
-        "username":         { "type": "string", "required": true },
-        "submit_now_playing": { "type": "bool", "default": true },
-        "scrobble_threshold":  { "type": "float", "default": 0.5 }
+        "enabled":              { "type": "boolean", "default": false },
+        "api_key":              { "type": "string", "required": true },
+        "shared_secret":        { "type": "string", "required": true, "secret": true },
+        "cleanup_orphan_state": { "type": "boolean", "default": false }
     }
 }
 ```
 
 ### Plugin lifecycle
 
+Settings reach the entry class through `ConfigurableInterface`, not
+the constructor — the loader builds the class through the host PSR-11
+container, so the constructor must stay autowirable, and it calls
+`configure()` once with the persisted settings immediately before
+`onEnable()` (see [§6](#_6-settings) for where those values live):
+
 ```php
-use Phlix\Plugins\Lastfm\Plugin;
-use Phlix\Plugins\Lastfm\LastfmApiClient;
-use Phlix\Session\SessionManager;
+namespace Phlix\Plugins\Scrobbler\Lastfm;
+
+use Phlix\Shared\Events\Playback\PlaybackStarted;
+use Phlix\Shared\Events\Playback\PlaybackStopped;
+use Phlix\Shared\Plugin\ConfigurableInterface;
+use Phlix\Shared\Plugin\LifecycleInterface;
 use Psr\Container\ContainerInterface;
 
-final class MyLastfmPlugin implements \Phlix\Plugins\Contract\LifecycleInterface
+final class LastfmPlugin implements LifecycleInterface, ConfigurableInterface
 {
-    private ?LastfmApiClient $client = null;
+    private ?LastfmApi $api = null;
+    private LastfmConfig $config;
+
+    /** Called by the loader once, before onEnable(), with the persisted settings. */
+    public function configure(array $settings): void
+    {
+        $this->config = LastfmConfig::fromArray($settings);
+    }
 
     public function onEnable(ContainerInterface $container): void
     {
-        // Build the API client using config from $container or settings
-        $this->client = new LastfmApiClient(
-            api_key: $config['api_key'],
-            api_secret: $config['api_secret'],
+        $this->api = new LastfmApi(
+            apiKey: $this->config->apiKey,
+            sharedSecret: $this->config->sharedSecret,
         );
     }
 
     public function onDisable(): void
     {
-        $this->client = null;
+        $this->api = null;
     }
 
     public function subscribedEvents(): array
     {
-        return \Phlix\Plugins\Lastfm\Plugin::getSubscribedEvents();
+        return [
+            PlaybackStarted::class => 'onPlaybackStarted',
+            PlaybackStopped::class => 'onPlaybackStopped',
+        ];
+    }
+
+    public function onPlaybackStarted(PlaybackStarted $event): void
+    {
+        // Submit Now Playing via $this->api->updateNowPlaying(...) when
+        // the "enabled" setting is on.
+    }
+
+    public function onPlaybackStopped(PlaybackStopped $event): void
+    {
+        // Submit a scrobble via $this->api->scrobble(...) once the
+        // >30s AND >50% rule (see below) is satisfied.
     }
 }
 ```
 
 ### Session key flow
 
-Last.fm requires a authenticated session key before any scrobble/Now Playing
-calls succeed. The reference `LastfmApiClient::getMobileSession($username, $md5Password)` performs the mobile auth flow:
+Last.fm requires a per-user authenticated session key before any
+scrobble or Now Playing call succeeds. The reference plugin's flow is
+a web-authorization handshake, not a password exchange:
 
-1. Operator calls `getMobileSession('user', md5('password'))` once.
-2. The returned session key is stored in `config/lastfm.php` under `session_key`.
-3. All subsequent scrobble/Now Playing calls use that stored key.
-4. Session keys do not expire unless the user revokes them in Last.fm settings.
+1. The user connects from the UI and authorizes at
+   `https://www.last.fm/api/auth/?api_key=...&cb=<callback>`.
+2. Last.fm bounces the browser back to that callback with `&token=...`
+   appended.
+3. The host's Web Auth callback exchanges the token through Last.fm's
+   `auth.getSession` (`LastfmApi::getSession()` documents the wire
+   protocol the host mirrors) and persists the returned key.
+4. The key lives **per-user in the plugin's `lastfm_sessions` DB
+   table**, read and deleted through `LastfmSessionRepository`. There
+   is no config-file path: an earlier bundled `config/lastfm.php` was
+   a ghost setup path no code ever loaded and has been removed.
+5. Session keys do not expire unless the user revokes access in their
+   Last.fm settings.
 
 ### Scrobble threshold
 
-`scrobble_threshold` (default `0.5`) controls what fraction of a track
-must be played before a scrobble is submitted. A value of `0.5` means
-the user must listen to at least 50% of the track before it scrobbles.
-Set to `0.0` to scrobble on every stop, or `1.0` to require full
-completion.
+A scrobble is submitted only when the listen passes Last.fm's own
+rule, which the reference plugin enforces: the user must have played
+**more than 30 seconds and more than 50% of the track's duration**.
+This is a fixed rule, not an operator knob — the manifest declares no
+threshold or "submit Now Playing" setting; the only playback-related
+settings are the API credentials and the master `enabled` switch.
 

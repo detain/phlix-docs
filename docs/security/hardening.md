@@ -83,7 +83,7 @@ Ed25519 keypair plus a `config/hub-enrollment.json` record — there is no
 `PHLIX_SUBDOMAIN_AUTO_CLAIM=0` only gates the claim **script** (it refuses to
 auto-claim when off); it is not a pairing-time setting.
 
-This secures the **client ↔ Hub** leg with HTTPS. It does **not** by itself encrypt the **server ↔ Hub relay tunnel** (port 8802 — see [Glossary: Relay / Tunnel](/glossary)): by default that tunnel is a plain `ws://` connection. `PHLIX_TLS_ENABLED` controls only the scheme of the server's advertised `public_url` (`https://` vs `http://` + `PHLIX_DOMAIN`) during pairing — it defaults to true when unset and has no effect on the tunnel.
+This secures the **client ↔ Hub** leg with HTTPS. It does **not** by itself encrypt the **server ↔ Hub relay tunnel** (port 8802 — see [Glossary: Relay / Tunnel](/glossary)): by default the server's dial scheme is a plain `ws://` URL — but the policy switch `PHLIX_RELAY_REQUIRE_TLS` (step 3 below) defaults **ON**, so the server refuses that plaintext dial outright: the tunnel fails closed rather than connecting unencrypted. `PHLIX_TLS_ENABLED` controls only the scheme of the server's advertised `public_url` (`https://` vs `http://` + `PHLIX_DOMAIN`) during pairing — it defaults to true when unset and has no effect on the tunnel.
 
 To put TLS on the tunnel you must enable it on **both ends**:
 
@@ -91,9 +91,9 @@ To put TLS on the tunnel you must enable it on **both ends**:
 |---|-----|---------|
 | 1 | Hub (listener) | `HUB_RELAY_TLS=true` **and** `HUB_RELAY_TLS_CERT` + `HUB_RELAY_TLS_KEY` — the relay worker errors out at boot if TLS is on without a cert/key pair |
 | 2 | Server (dialer) | `PHLIX_RELAY_TLS=1` — dials the tunnel as `wss://` (or set the `hub_relay_ws_url` key in `config/relay.php` to an explicit `wss://` URL, which overrides the derived scheme). Certificate verification is on by default (`PHLIX_RELAY_TLS_VERIFY`, CA bundle via `PHLIX_RELAY_TLS_CAFILE`) |
-| 3 | Server (policy, optional) | `PHLIX_RELAY_REQUIRE_TLS=1` — the server **refuses** any tunnel dial that resolves to plaintext `ws://`, before the socket opens. This beats a Hub `allow_plaintext` ACK: the refusal is enforced server-side, so a misconfigured or compromised Hub setting cannot re-open the cleartext path |
+| 3 | Server (policy, **on by default**) | `PHLIX_RELAY_REQUIRE_TLS` — fail-closed: the server **refuses** any tunnel dial that resolves to plaintext `ws://`, before the socket opens. This beats a Hub `allow_plaintext` ACK: the refusal is enforced server-side, so a misconfigured or compromised Hub setting cannot re-open the cleartext path. Nothing to enable — the default is ON; only an explicit `PHLIX_RELAY_REQUIRE_TLS=0` opts out |
 
-Why step 3 matters: the relay tunnel honors the `X-Phlix-Relay-User` identity header the Hub attaches, so anyone able to position themselves on a plaintext `ws://` tunnel could impersonate users to the server. With `PHLIX_RELAY_REQUIRE_TLS=1` set, a plaintext dial is rejected and audited (`connect` error logged, reconnect scheduled) instead of silently carrying tokens in the clear. With the default (off), the server logs a warning on a plaintext tunnel but still connects.
+Why step 3 matters: the relay tunnel honors the `X-Phlix-Relay-User` identity header the Hub attaches, so anyone able to position themselves on a plaintext `ws://` tunnel could impersonate users to the server. The switch defaults **ON** (fail-closed; flipped from warn-only opt-in by R17-01): unset, empty, or junk values keep TLS required, and a plaintext dial is rejected and audited (`connect` error logged, reconnect scheduled) instead of silently carrying tokens in the clear. Only an explicit `PHLIX_RELAY_REQUIRE_TLS=0` opts out to the legacy warn-only posture, where the server logs a warning on a plaintext tunnel but still connects — the opt-out is announced in the startup log.
 
 See [/hub/remote-access](/hub/remote-access) and [/hub/self-host-the-hub](/hub/self-host-the-hub).
 
@@ -269,7 +269,7 @@ Phlix plugin "signatures" today are **`sha256:<hex>` digest strings over the `pl
 | `PHLIX_SIGNED_URL_SECRET` | _(strong random string)_ | Stream URL signing — set explicitly for key rotation |
 | `PHLIX_TLS_ENABLED` | `1` (default when unset) | Scheme of the advertised `public_url` (`https://` + domain) during pairing — **not** relay-tunnel TLS; see §2 |
 | `PHLIX_RELAY_TLS` | `1` | Dials the server↔Hub relay tunnel as `wss://` — requires `HUB_RELAY_TLS=true` + cert/key on the Hub (§2) |
-| `PHLIX_RELAY_REQUIRE_TLS` | `1` | Server-side policy: refuse any plaintext `ws://` tunnel dial, enforced even against a Hub `allow_plaintext` ACK (§2) |
+| `PHLIX_RELAY_REQUIRE_TLS` | **ON** by default (opt-out: `0`) | Server-side fail-closed policy: refuses any plaintext `ws://` tunnel dial, enforced even against a Hub `allow_plaintext` ACK. Nothing to enable — set `0` only for LAN/lab topologies (§2) |
 | `PHLIX_PLUGINS_REQUIRE_SIGNATURE` | `1` | Refuses unsigned plugins at load |
 | `PHLIX_PLUGINS_ALLOW_HTTP` | `0` (leave unset) | Disallows plugin installation from `http://` URLs |
 | `TRUSTED_PROXIES` | _(your proxy hops)_ | Comma-separated IP/CIDR of reverse-proxy hops — required for correct rate-limit client-IP keying behind a non-loopback proxy (default is loopback only) |

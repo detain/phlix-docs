@@ -20,13 +20,15 @@ Every profile on your server can have three kinds of guardrails:
 They are three independent tools, and each has real limits you should know before you
 rely on it. Read [What they can't do](#_4-what-they-can-t-do) before bedtime-shaming anyone.
 
-Everything below is set per profile on the **Parental Controls** page. Two honest quirks:
-no menu links to it yet — you open it by typing the address
-`http(s)://your-server/app/parental?profile=<id>` — and the `<id>` (the profile's
-internal identifier) isn't shown anywhere in the app either. You can read it from your
-browser's developer tools while the Profiles page loads, from the server's API, or from
-the database. You don't have to be an admin to manage your *own* profile's controls; an
-admin can manage anyone's.
+Everything below is set per profile on the **Parental Controls** page. Two honest notes
+about it: the account menu does link to the page, but the **Parental Controls** arm is
+**admin-only** — it appears for admin accounts and opens the admin's active profile at
+`/app/parental?profile=<id>`. And that screen speaks only the admin API, so managing
+controls through the app today means being an admin. (The server also exposes
+owner-scoped endpoints — by policy a profile's owner may manage its own controls — but
+no shipped client screen uses them yet.) The `<id>` is the profile's internal
+identifier, a UUID: it rides in the address bar when you arrive from the menu, and you
+can otherwise read it from the server's API or the database.
 
 ---
 
@@ -72,7 +74,8 @@ And schedules attach to exactly one profile; there's no "all the kids" group to 
 
 ### What a locked-out person sees
 
-An error like "Access denied during scheduled window" — that's it. The message does not
+The message is exactly: "This profile can't be used right now. Allowed hours are set by
+your account." — that's it. The message does not
 include *when* access comes back, so apps can't kindly say "unlocks at 7am". If your
 child asks, they just have to wait for the window to end.
 
@@ -147,12 +150,12 @@ that up separately, but don't assume every client will.
 It's important to go in with clear eyes — these controls are useful speed bumps, not a
 fortress:
 
-- **The bedtime window has a back door.** Direct playback of a file (the stream URL
-  path most in-app "play" buttons use for compatible files) does not consult the access
-  schedule at all — it's handled on a faster path that skips that check. A locked-out
-  profile can finish a video that was already direct-playing when the window began.
-  The stream-limit and rating checks *do* run there; the schedule does not. If you need
-  a hard cutoff, the honest answer is: you can't get one from this feature alone.
+- **The bedtime window doesn't cut off a stream mid-play.** New playback is denied the
+  moment the window closes — including direct playback of a file (the stream URL path
+  most in-app "play" buttons use for compatible files), which is served on a fast path
+  that now runs the schedule check itself. But a video already streaming when the window
+  begins keeps playing until it ends: there is no mid-stream teardown. The honest limit
+  is "nothing new starts after bedtime", not "the screen goes dark at 22:00".
 - **Nothing here is adversarial.** A kid who can edit the profile's controls (and each
   profile can manage its own) can undo all of it. These guardrails are for households
   where the grown-up controls the admin account.
@@ -177,8 +180,8 @@ fortress:
 
 | Behavior | Implementation |
 |----------|----------------|
-| Schedule check | Global router middleware calling `AccessScheduleService::isAccessAllowed()`; no matching active window ⇒ allowed (fail-open). Overnight ranges supported. 403 body is flat: `{"error":"AccessScheduled","message":"Access denied during scheduled window"}` — no `next_available` field; sibling 403s reuse the error for missing/no profile. |
-| Direct-play bypass | `GET /media/{id}/stream` is served before the router: schedule middleware never runs there; auth, stream-limit (session-auth only; signed URLs skip it) and the rating cap (`404`) run inline. |
+| Schedule check | Global router middleware calling `AccessScheduleService::isAccessAllowed()`; no matching active window ⇒ allowed (fail-open). Overnight ranges supported. 403 body: `{"error":"AccessScheduled","code":"access.scheduled","message":"This profile can't be used right now. Allowed hours are set by your account."}` — no `next_available` field; sibling 403s reuse the error for missing/no profile. |
+| Direct-play fast path | `GET /media/{id}/stream` is served before the router, so the global schedule middleware never runs there — but the fast path applies the profile's window itself (`PreRouterFastPaths::accessScheduleDenial()`), as it does for artwork and avatar bytes. Auth, stream-limit (session-auth only; signed URLs skip it) and the rating cap (`404`) run inline. A stream already playing is not torn down when a window opens — that is the known limit. |
 | Tag filtering | Row filter inside `ItemRepository` (`query`, `findById`, `findByIds`); driven by `profile_tags.tag` — free-text `VARCHAR(100)`, matched exactly against `metadata.tags`. `allowed`-typed rows apply a subtractive filter. Depends on a profile id being present on the request context, which only the access-schedule middleware sets — so it is inert on non-router paths. Continue Watching / Next Up / Search never pass through it (rating gate only). |
 | Stream cap | `profile_stream_limits.max_concurrent_streams`, written via `PUT /api/v1/profiles/{id}/stream-limits`; unset profiles fall back to `access.default_concurrent_streams` (default **1**, clamped 1–100). Enforced on the `/hls/`, `/dash/`, `/livetv/*` router group and inline on direct play; skipped when no session/device id resolves or for signed URLs. 429 `{"error":"StreamLimitExceeded","denial_type":"stream_limit_exceeded",…}` (flat, no active list); `GET /api/v1/profiles/{id}/active-streams` → `{active_streams,count}`. Sessions are reclaimed on a 60-second heartbeat timeout (30 s heartbeat interval) — there is no stream-end signal. A request with NO device identifier at all (no `X-Device-ID` header and no User-Agent) passes through uncounted; a missing session id does not — it falls into a synthetic (profile, device) bucket (M-3). A user with no resolvable profile is refused with a named `profile_not_found` 403, not skipped. Signed URLs skip the cap entirely (the signature is the control). `max_total_bandwidth_kbps` is stored and echoed but never enforced. |
-| Who may manage a profile's controls | `ProfileAccessPolicy::canManageProfile()` — own profile or server admin. |
+| Who may manage a profile's controls | `ProfileAccessPolicy::canManageProfile()` — own profile or server admin. The shipped Parental Controls screen calls only admin routes (`/api/v1/admin/users…`, `/api/v1/admin/profiles…`, behind `AdminMiddleware`); the owner-scope `/api/v1/profiles/{id}/…` endpoints exist but no client surfaces them yet. |

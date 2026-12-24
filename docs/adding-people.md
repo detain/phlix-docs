@@ -41,21 +41,25 @@ What a profile has of its own:
 What a profile does **not** have: its own password. Profiles sit inside one account;
 anyone who can open the app can tap any profile. There is a PIN you can set per profile
 (Admin → Users, 4 or 6 digits), and whether an app asks for it when switching profiles
-depends on the client:
+depends on the client — and, on the web, on which screen you switch from:
 
 | Client | Asks for the PIN on profile switch? |
 |---|---|
-| **Web** | Yes — switching to another profile opens a PIN prompt first; a profile with no PIN set passes straight through. |
+| **Web** | Yes, from the *Who's watching?* screen (the one the account menu's **Switch Profile** item calls back up): picking any profile other than the one you're already on opens a PIN prompt first. The profile list carries no "has a PIN" flag, so the prompt is not selective — it appears for every pick, and a profile with **no PIN set** is *not* switched into: the prompt hands you to the page where you set one instead. Nothing is asked on the **Manage Profiles** page — see the caveat below. |
 | **Mobile** | Yes — profiles shown as *PIN protected* open a PIN sheet that the server verifies before the switch runs. |
-| **Roku** | Yes — every switch to another profile is pre-gated by a server-verified PIN prompt. |
-| **Tizen TV / Windows** | Yes — they run the same shared web UI, so the web prompt applies there too. |
+| **Roku** | Yes — every switch to another profile is pre-gated by a server-verified PIN prompt; there, a profile with no PIN set is treated as nothing to verify and the switch goes ahead. |
+| **Tizen TV / Windows** | Yes — they run the same shared web UI, so the web law applies there too: the prompt on *Who's watching?*, and no prompt on **Manage Profiles**. |
 | **Console (TUI)** | No — it manages profiles and their PINs from the admin side only; it has no profile-switch ceremony to gate. |
 
-One honest caveat: the prompt is a **UX gate, not a lock**. The server stores the PIN
-and verifies it on request (`POST /profiles/{id}/pin/verify`), but its switch endpoint
-does not itself require the PIN — so the prompt keeps a household member out of a
-profile through the apps, not someone willing to call the API directly. Treat it as a
-speed bump, not a security boundary.
+One honest caveat: the prompt is a **UX gate, not a lock**, and on the web it guards only
+the *Who's watching?* screen. The **Manage Profiles** page that step 1 sends you to carries
+a **Use** button on every profile that isn't the active one, and that button switches
+straight away — no PIN step, whether or not the profile has a PIN. Any signed-in member of
+the account can open that page; it is not an admin screen. And the server itself stores the
+PIN and verifies it on request (`POST /profiles/{id}/pin/verify`), but its switch endpoint
+does not require the PIN — so the prompt keeps a household member out of a profile through
+the *Who's watching?* screen, not someone willing to press **Use** or to call the API
+directly. Treat it as a speed bump, not a security boundary.
 
 ::: tip Deleting
 Every account keeps at least one profile — the last one cannot be deleted. Deleting any

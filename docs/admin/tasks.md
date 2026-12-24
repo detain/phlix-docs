@@ -40,7 +40,7 @@ a success, not an error — the task is idempotent and refuses to stack.
 | **Stats & health** | *Take storage snapshot* (`storage-snapshot`, queued) and *Clean up orphaned stats* (`cleanup-orphaned-stats`, sync, destructive — opens a confirmation before it runs). Also hosts the **Recent jobs** table. |
 | **Backups** | *Create backup now* (sync) — snapshots the database and settings outside the automatic schedule, with a link to the Backup page. |
 | **Reapers** | *Reap stale scan jobs* (`reap-scan-jobs`, sync) and *reap stale transcode jobs* (`reap-transcode-jobs`, sync) — both sweep jobs left `running` by a crashed worker. |
-| **Plugins** | A note pointing at the Plugins page, which owns the per-plugin update list and catalogue pin. |
+| **Plugins** | A note pointing at the Plugins page, which owns the per-plugin update list and catalog pin. |
 | **Newsletter** | A note: the newsletter is sent on the server's weekly schedule; there is no send-now endpoint. |
 | **Server** | *Check for updates now* — dispatches a fresh update check (`POST /api/v1/admin/updates/check`) and renders the status the server persisted as of that response. Restarting the server lives on the Settings page. |
 
@@ -68,7 +68,7 @@ namespace:
 
 | Endpoint | Description |
 |----------|-------------|
-| `GET /api/v1/admin/maintenance/tasks` | The task catalogue (name, mode, label, description, destructive flag) |
+| `GET /api/v1/admin/maintenance/tasks` | The task catalog (name, mode, label, description, destructive flag) |
 | `GET /api/v1/admin/maintenance/jobs` | Recent maintenance jobs (the page asks for the latest 20) |
 | `POST /api/v1/admin/maintenance/storage-snapshot` | Queue a storage snapshot |
 | `POST /api/v1/admin/maintenance/reap-scan-jobs` | Reap stale scan jobs |

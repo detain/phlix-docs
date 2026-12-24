@@ -86,8 +86,8 @@ web portal, the client apps, and the shared packages they all build on. When the
 say "the estate", they mean everything at once rather than any single app.
 See [What these docs cover](index.md#what-these-docs-cover).
 
-**Federation** — hubs talking to *other hubs*, with cryptographic handshakes, so a
-person on one hub's address book can reach servers shared from another. Advanced; a hub
+**Federation** — Hubs talking to *other Hubs*, with cryptographic handshakes, so a
+person on one Hub's address book can reach servers shared from another. Advanced; a Hub
 administrator can switch it off.
 See [Federation policy](hub-admin/federation-policy.md).
 
@@ -188,7 +188,7 @@ requests that ask-and-hang-up, a WebSocket stays open both ways, which is how Wa
 Together groups deliver "someone just paused" a quarter-second later instead of on page refresh.
 See [Watch Together (SyncPlay)](advanced/syncplay.md).
 
-## Related Pages
+## See Also
 
 - [What is the Hub?](hub/what-is-the-hub.md)
 - [First run](first-run.md) — where most of these words first appear

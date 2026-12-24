@@ -162,7 +162,7 @@ The plugin auto-re-attaches on boot for enabled plugins.
 
 ---
 
-## 6. Next Steps
+## 6. See Also
 
 - [Plugin Catalog reference](plugin-catalog.md) — the `plugins.json` format and the first-party plugin list
 - [Install from URL](install-from-url.md) — for plugins not in any catalog, or for testing unreleased versions

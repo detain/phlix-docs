@@ -88,7 +88,7 @@ Over `http://` your login and tokens cross the wire in cleartext, so never use t
 
 **Fix:** Verify your Hub username and password. Confirm the Hub URL is entered without a trailing slash (e.g. `https://hub.phlix.example.com` not `https://hub.phlix.example.com/`). If you have forgotten your Hub password, use the password reset flow on the Hub login page.
 
-## Next Steps
+## See Also
 
 - [Casting](./casting.md) — send what you are watching to a Chromecast, AirPlay, Roku or DLNA device
 - [Web portal](./web.md) — access from any browser without installing software

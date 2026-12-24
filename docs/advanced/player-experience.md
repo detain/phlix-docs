@@ -101,7 +101,7 @@ The preset list is a fixed set of six durations, and it differs slightly by clie
 | Web player, Tizen, Windows | 5, 15, 30, 45, 60, 90 |
 | Mobile, Roku, console | 15, 30, 45, 60, 90, 120 |
 
-The timer can be cancelled at any time by opening the controls and tapping the active timer icon.
+The timer can be canceled at any time by opening the controls and tapping the active timer icon.
 
 ### Technical Details
 
@@ -151,7 +151,7 @@ if (document.pictureInPictureEnabled) {
 
 ---
 
-## Related Pages
+## See Also
 
 - [Intro/Outro Detection](/developers/intro-outro-detection) — Developer guide for the detection algorithm
 - [Skip Button Protocol](/reference/skip-button-protocol) — Server-to-client protocol reference

@@ -28,7 +28,7 @@ the `HUB_SIGNUPS_ENABLED` env default live — no restart needed).
 :::
 
 Pairing follows the same ordering logic: a claim code can only be redeemed by a
-signed-in hub account, and every `/server-claims/*` surface is IP rate-limited (a
+signed-in Hub account, and every `/server-claims/*` surface is IP rate-limited (a
 prober meets `429` responses and leaves `claim_code_rate_limited` audit rows behind) —
 but an issued code is still live for ten minutes, so generate it at the moment you
 pair, not before. See
@@ -44,7 +44,7 @@ The admin console has five pages — **Hub Dashboard**, **Users**, **Logs**,
 **Settings**, and **Audit Logs** — at `/app/admin/{dashboard,users,logs,settings,audit-logs}`.
 See the [Admin Console](./admin-console.md) page for a full tour of each.
 
-## Next Steps
+## See Also
 
 - [Admin Console](./admin-console.md) — full tour of the five admin pages and the admin API
 - [Install](./install) — if you haven't installed yet

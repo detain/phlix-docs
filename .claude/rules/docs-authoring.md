@@ -166,3 +166,62 @@ link to a `.yaml` anywhere under `docs/` (outside `docs/old/` and
 exception: `admin-plugins.yaml`, whose prose home is
 `docs/plugins/plugin-catalog.md` (linked there relatively, together with
 `docs/plugins/install-from-catalog.md`).
+
+## Site style vocabularies
+
+The site carries one canonical form per recurring structural vocabulary so the
+tree reads single-authored. The S-docs-039 sweep settled these forms across the
+whole site; each vocabulary's census command is kept here — run it after any
+style-touching edit, all five must return nothing but the noted exceptions.
+
+| vocabulary | canonical | banned forms |
+|---|---|---|
+| closing section listing links to related pages | `## See Also` (numbered procedural pages: `## 6. See Also`) | "Next Steps", "Related Pages", "Further Reading", "Where to next", "See also" |
+| page summary section | `## TL;DR` — H2, no colon, no bold, first H2 on the page | "TL;DR:", bolded or inlined prefixes, other labels for the lead summary ("At a glance", "In short") |
+| reader-substituted value in an example | `<angle-bracketed>` inside code font: `http://<server>:8096`, `Bearer <token>` | `{curly}` for values, and bare backticked words standing in for values (`` `token` ``) |
+| the Hub service in running prose | `the Hub`, `Hub relay`, `Hub account` — the word is capitalized wherever prose uses it | bare lowercase `hub` as a noun or modifier in prose |
+| orthography | US spelling in prose (the ratified house standard in `docs/dev/contributing.md`, "Documentation writing style") | `colour`, `behaviour`, `labelled`, `cancelled`, `grey`, `catalogue`, `-ise` verbs |
+
+The curly-brace class has its own half of the placeholder rule: `{x}` is
+correct **only where the braces are literally part of the string** — OpenAPI
+path templates (`/plugins/{name}/disable`, spelled verbatim in the paired
+`.yaml`), server route-table placeholders (`{mbid}`, `{file}` — the server's
+route syntax really uses braces), and format strings quoted from code or
+config (`{count}+ active sessions`, `{{username}}` LDAP filters). A documented
+spec path must match its spec character for character; a value the reader
+substitutes never does, so it takes angle brackets.
+
+The Hub-casing rule does not override the three-register law in
+`docs/dev/contributing.md` ("Documentation writing style"); it closes the
+unregistered form the law's own census left open. The glossary registers the
+short form as **the Hub** (capitalized), so lowercase survived only in three
+slots, which the sweep left alone: path and artifact literals (`phlix-hub`,
+`docs/hub-admin/`, `/hub/`, `hub.example.com`, config keys — the adjectival
+compound in prose and link labels is `Hub-admin`, the form HEAD already used);
+the qualified generic "the Phlix hub" / "a Phlix hub" (the law's running-instance
+register); prefix-internal compounds (`cross-hub`, `multi-hub`, `server↔hub`)
+and sha provenance tags — `(hub \`1d1def4c\`)`, `in hub <sha>`, `at hub <sha>`,
+and bare `(hub)` / `(server)` component parentheticals — which mirror the
+site-wide `in server <sha>` tag form. Prose flow labels and agents take the
+capital even beside a lowercase `server` ("Both Hub and server", "→ Hub").
+Mass-normalizing across registers remains a rejected edit — this rule sweeps
+bare unregistered forms into the registered short form, nothing more.
+
+Wire values keep their literal spelling inside code font: the job-status enum
+says `cancelled` (British) and stays `cancelled` — the prose around it says
+"canceled" or names the value in code font.
+
+```bash
+# the five spot-greps (outside docs/old/, which is srcExclude'd)
+grep -rnE '^#{1,6} [0-9.]* ?(Next Steps|Related Pages|Further Reading|Where to next|[Ss]ee also)\b' docs --include='*.md'
+grep -rn 'TL;DR:' docs --include='*.md'
+grep -rnE 'Bearer \{[a-z_]+\}' docs --include='*.md'   # token values never take braces
+grep -rniE '\b(colour|behaviour|labelled|cancelled|grey|catalogue|recognis[a-z]*|summaris[a-z]*|serialis[a-z]*|specialis[a-z]*|centred)\b' docs --include='*.md'
+# Hub casing: survivors must all sit in a protected slot named above
+grep -rnE "(^|[ (])hub(s?)[ ,.)]" docs --include='*.md' | grep -v 'docs/old/'
+```
+
+The first three must return nothing. The fourth's only permitted hits are
+wire-value code font (the `cancelled` status enum). The fifth
+is a spot-check, not a proof: `{x}` correctness is per-string (is the brace
+literal?), so read each hit's context rather than trusting any regex.

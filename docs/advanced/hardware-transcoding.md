@@ -303,7 +303,7 @@ Driver version 525+ recommended for good tone-map performance.
 
 ---
 
-## 7. Next Steps
+## 7. See Also
 
 - [HDR Tone-Mapping Guide](live-tv.md) — deeper dive on tone-mapping HDR content via the Live TV pipeline
 - [Troubleshooting](../troubleshooting.md) — if hardware acceleration still doesn't activate after these steps

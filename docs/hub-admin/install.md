@@ -413,11 +413,11 @@ Verify pairing works end-to-end:
 
 ::: info
 Pairing traffic is budget-guarded on the Hub: every `/api/v1/server-claims/*`
-endpoint is rate-limited per client IP and per action (60 requests / 60 s per hub
+endpoint is rate-limited per client IP and per action (60 requests / 60 s per Hub
 worker); tripped buckets answer `429` with `Retry-After`, and one
 `claim_code_rate_limited` audit row is written per over-budget transition.
 Sustained bursts of those rows mean someone is probing claim codes — the guesser
-must hold a hub account, so closing sign-ups (`auth.signups_disabled`; see
+must hold a Hub account, so closing sign-ups (`auth.signups_disabled`; see
 [First Boot](./first-boot.md)) is the other wall. Full analysis:
 [Pairing protocol — Claim Code Security](../dev/pairing-protocol.md#claim-code-security).
 :::
@@ -495,7 +495,7 @@ tracks applied migrations in a `migrations` table) — to start completely clean
 
 ---
 
-## Next Steps
+## See Also
 
 - [Overview](./overview.md) — dashboard and CLI reference
 - [First Boot](./first-boot.md) — create the first admin and pair a server

@@ -10,7 +10,7 @@ description: Giving friends and family access through Hub invite links, and what
 Hub sharing lets you grant access to your media library to friends and family
 through the Hub. Create an **invite link** on `/app/invite-links` and send it to
 them. Recipients see your server under **Shared With Me** (`/app/shared-with-me`)
-in their hub account without needing to install anything or be on the same network.
+in their Hub account without needing to install anything or be on the same network.
 
 ::: warning There is no email invite, and permissions are not enforced
 phlix-hub has **no mailer of any kind** — it cannot send an invite email. Sharing
@@ -61,7 +61,7 @@ DLNA casting.
 
 ## 2. Granting Access via the Hub Web Portal
 
-1. Sign in to the Hub at `https://hub.phlix.app` (or your self-hosted hub URL)
+1. Sign in to the Hub at `https://hub.phlix.app` (or your self-hosted Hub URL)
 2. Open **Invite Links** (`/app/invite-links`) from the top navigation
 3. Click **New Invite**
 4. Choose the **server**, and optionally a **library** — leave it on **All Libraries**
@@ -74,8 +74,8 @@ DLNA casting.
 ### Content filtering is not available per share
 
 There is no "Restrict to G-rated content" option, and no rating filter of any kind
-attaches to a hub share. Content-rating caps are a **media-server profile** feature
-and have no wiring to hub sharing.
+attaches to a Hub share. Content-rating caps are a **media-server profile** feature
+and have no wiring to Hub sharing.
 
 ---
 
@@ -100,7 +100,7 @@ only available through the Hub web portal.
 
 There is one method: the shareable link. (The Hub cannot send email.)
 
-1. Click the link — if you're not signed in, sign in or create a hub account
+1. Click the link — if you're not signed in, sign in or create a Hub account
 2. The shared library is immediately accessible under **Shared With Me**
    (`/app/shared-with-me`)
 
@@ -177,9 +177,9 @@ setup on the media server instead; see [DLNA](/advanced/dlna).
 
 ---
 
-## 7. Next Steps
+## 7. See Also
 
 - [Claim your server to the Hub](./claim-server.md) — connect your server to the Hub before you can share libraries
-- [Hub: what is the Hub?](./what-is-the-hub.md) — overview of all hub features and account management
-- [Self-host the Hub](./self-host-the-hub.md) — run your own hub instance for full control
+- [Hub: what is the Hub?](./what-is-the-hub.md) — overview of all Hub features and account management
+- [Self-host the Hub](./self-host-the-hub.md) — run your own Hub instance for full control
 - [Troubleshooting](../troubleshooting.md) — if sharing issues persist after trying the fixes above

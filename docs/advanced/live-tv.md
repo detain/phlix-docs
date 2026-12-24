@@ -265,7 +265,7 @@ curl http://localhost:8096/api/v1/livetv/tuners
 
 ---
 
-## 8. Next Steps
+## 8. See Also
 
 - [Live TV Comskip](live-tv-comskip.md) — configure automatic commercial detection and skipping in recordings
 - [DLNA / Play To](../clients/dlna.md) — stream live TV or recordings to DLNA-enabled devices

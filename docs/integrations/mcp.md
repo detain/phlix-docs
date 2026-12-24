@@ -10,7 +10,7 @@ description: The Hub MCP endpoint letting AI clients reach your relayed media se
 **Auth:** MCP personal access token (`phlix-mcp-…`)
 
 ::: info Note
-MCP is a **hub** feature, not a media-server one. The endpoint lives on phlix-hub
+MCP is a **Hub** feature, not a media-server one. The endpoint lives on phlix-hub
 and reaches your media servers over the existing relay, so an MCP client only
 ever talks to the Hub.
 :::
@@ -49,7 +49,7 @@ Content-Type: application/json
 ```
 
 Every minted token carries the literal prefix **`phlix-mcp-`**. The prefix is
-operational, not cryptographic — it makes a leaked token recognisable to a
+operational, not cryptographic — it makes a leaked token recognizable to a
 secret scanner, and it lets the endpoint tell "wrong kind of credential" from
 "bad token" in its error message. All of the entropy is in the suffix.
 
@@ -57,7 +57,7 @@ Three things are worth knowing before you wire a client up:
 
 - **The header is the only accepted channel.** There is deliberately no
   `?token=` query-string fallback — query strings end up in access logs.
-- **A hub session JWT is not accepted here**, and a PAT is not accepted on the
+- **A Hub session JWT is not accepted here**, and a PAT is not accepted on the
   ordinary API. The two credentials do not overlap.
 - **Tokens are long-lived but finite.** The default lifetime is **90 days**; a
   perpetual token is not offered. Revoking one cuts access immediately without
@@ -85,7 +85,7 @@ itself out.
 ### In the Hub UI
 
 Open **MCP Tokens** in the Hub web portal (`/app/mcp-tokens`). It is an ordinary
-per-user page — not an admin one — because every hub user manages their own
+per-user page — not an admin one — because every Hub user manages their own
 credentials.
 
 1. Enter a **name** for the token (a label for your own reference, truncated to
@@ -106,8 +106,8 @@ expired for more than 30 days.
 
 ### Over the API
 
-These three endpoints are part of the ordinary hub API and are authenticated
-with your **hub session**, not with an MCP token.
+These three endpoints are part of the ordinary Hub API and are authenticated
+with your **Hub session**, not with an MCP token.
 
 | Method | Path | Purpose |
 | ------ | ---- | ------- |
@@ -153,7 +153,7 @@ Notes on the mint body:
   *inside* an array fails **closed** with a `400`, but a wrong *type* for the
   array itself fails **open**. Always send `"scopes": [ ... ]`.
 
-  Any authenticated hub user can mint such a token — `POST /api/v1/me/mcp-tokens`
+  Any authenticated Hub user can mint such a token — `POST /api/v1/me/mcp-tokens`
   is gated by `AuthMiddleware` alone, not admin-only. The Hub's own token UI
   always sends an array, so the fail-open path is reachable only from a direct
   API call. An over-broad token is still bounded by ownership: scope is the
@@ -199,7 +199,7 @@ and the token UI seeds its selection from that list, so
 
 The operator flag described [below](#the-playback-control-flag) gates tool
 **registration**, not the scope. Granting this scope therefore does *not* imply
-the playback tools exist or work — on a default hub they are not registered at
+the playback tools exist or work — on a default Hub they are not registered at
 all. Untick it unless you know your operator has enabled the flag and understands
 the caveat.
 :::
@@ -325,7 +325,7 @@ It is still worth opening: the connection is the session's liveness signal, and
 some clients treat a missing stream as a degraded server.
 :::
 
-Stream tuning (hub-side):
+Stream tuning (Hub-side):
 
 | Setting | Environment variable | Default |
 | ------- | -------------------- | ------- |

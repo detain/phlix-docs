@@ -5,6 +5,8 @@ description: The multi-variant HLS ABR ladder Phlix serves for transcoded playba
 
 # Stream Quality / Adaptive Bitrate (ABR)
 
+## TL;DR
+
 Phlix serves a **multi-variant HLS ABR ladder** for transcoded playback: one master
 playlist listing several quality "rungs" (240p–2160p, clamped to the source) plus an
 `Original` variant. Every ABR-capable player (`hls.js` on the web, native HLS on
@@ -37,12 +39,12 @@ Play time:  AbrLadder::build(SourceProfile, deviceProfile)  →  LadderResult   
                  │  (falls back to a live ffprobe when metadata is absent)
                  ├─ persists the ladder as transcode_jobs.variants (JSON)
                  └─ writes master.m3u8 (N × #EXT-X-STREAM-INF, highest-first)
-                    + one media_v{id}.m3u8 and media_v{id}_master.m3u8 per variant
+                    + one media_v<id>.m3u8 and media_v<id>_master.m3u8 per variant
 
 Segment request:  HlsController::serveFile()
-                 ├─ parses `seg-v{id}-NNNNN.ts` (or legacy `seg-NNNNN.ts`)
+                 ├─ parses `seg-v<id>-NNNNN.ts` (or legacy `seg-NNNNN.ts`)
                  └─ TranscodeManager::ensureSegment($jobId, $variant, $index)
-                    ├─ per-variant dedup (skip if `{final}.part-*` exists)
+                    ├─ per-variant dedup (skip if `<final>.part-*` exists)
                     ├─ global in-flight cap → 503 SegmentBusyException
                     ├─ FfmpegRunner::buildSegmentCommand() — per-rung capped
                     │  CRF encode, or genuine `-c copy` for Original
@@ -152,9 +154,9 @@ The segment path that shipped before the ABR work (dedup, in-flight cap, cache s
   inside the job directory
   (no `v{id}/` subdirectory) because the route's `{file}` placeholder is a single
   non-slash segment.
-- **Media playlists and mini-masters.** One `media_v{id}.m3u8` per variant, referencing
+- **Media playlists and mini-masters.** One `media_v<id>.m3u8` per variant, referencing
   only that variant's own segments, plus a per-rung **mini-master**
-  `media_v{id}_master.m3u8` for **every** rung (including a copy rung or an `original`
+  `media_v<id>_master.m3u8` for **every** rung (including a copy rung or an `original`
   that duplicates the top rung, which the master withholds). A mini-master is the
   master's exact shape restricted to one variant: a legal one-variant master carrying
   the same `#EXT-X-MEDIA:TYPE=AUDIO` group (`GROUP-ID="aud"`) when the job has multiple
@@ -163,11 +165,11 @@ The segment path that shipped before the ABR work (dedup, in-flight cap, cache s
   parser has no `EXT-X-MEDIA` handling). `master.m3u8` lists only the
   **ABR-switchable** subset (every rung except a copy and except an `original` that
   duplicates the top rung) as `#EXT-X-STREAM-INF` entries, highest bandwidth first,
-  pointing at each `media_v{id}.m3u8`. Audio renditions are separate audio-only
-  playlists `media_a{N}.m3u8` (`N` is the audio-relative index; `media_a0.m3u8` is the
-  first audio stream) with `seg-a{N}-NNNNN.ts` segments.
+  pointing at each `media_v<id>.m3u8`. Audio renditions are separate audio-only
+  playlists `media_a<N>.m3u8` (`N` is the audio-relative index; `media_a0.m3u8` is the
+  first audio stream) with `seg-a<N>-NNNNN.ts` segments.
 - **`playlist_url` is the pinning contract.** Each `variants[]` entry returned by
-  `POST /api/v1/media/{id}/transcode` carries `url` (the bare `media_v{id}.m3u8`) and
+  `POST /api/v1/media/{id}/transcode` carries `url` (the bare `media_v<id>.m3u8`) and
   `playlist_url` (its mini-master), **both signed by the server**. A client that pins a
   rung (manual quality, or Original) **MUST load `playlist_url` verbatim** and must
   never derive it by string manipulation of `url` or the master URL: the signature is
@@ -182,7 +184,7 @@ The segment path that shipped before the ABR work (dedup, in-flight cap, cache s
   never needs 2160p, never forces every rung to transcode — this is what keeps
   per-variant on-demand encoding tractable (see guardrails below).
 - **Dedup, cap, and cache sweep are all keyed per `(jobId, variant)`,** preserving every
-  existing seek-cascade protection (`{final}.part-*` dedup, `SEGMENT_MAX_INFLIGHT_GLOBAL
+  existing seek-cascade protection (`<final>.part-*` dedup, `SEGMENT_MAX_INFLIGHT_GLOBAL
   = 8` → `SegmentBusyException` → HTTP 503 + `Retry-After`, TTL+LRU cache sweep) across
   the whole variant-spanning job.
 
@@ -208,7 +210,7 @@ same hot paths and matter more once every segment request also carries a variant
   `Range` support (single/suffix ranges, RFC 7233 §2.1 EOF-clamping, 206/416), and
   `Last-Modified`/`If-Modified-Since` → 304 for immutable segments (playlists stay
   `no-cache` and are never short-circuited to 304). **This is the change that made the
-  hub's streaming relay pass-through worthwhile** — the origin no longer buffers a whole
+  Hub's streaming relay pass-through worthwhile** — the origin no longer buffers a whole
   segment in worker memory before it can be forwarded.
 - **Gzip for buffered text/JSON/HTML responses** (segments and other binary/media
   responses are untouched by two independent guards) plus `Cache-Control: immutable,
@@ -252,7 +254,7 @@ Three endpoints advertise the ladder, all using the same flat "Rendition" shape
 
 | Endpoint | When | `variants[]` semantics |
 |---|---|---|
-| `POST /api/v1/media/{id}/transcode` | Starting (or reusing) a job | The **playable** ladder for this job; each `url` is a signed, per-variant `media_v{id}.m3u8` and each `playlist_url` its signed mini-master `media_v{id}_master.m3u8` (pinning clients use `playlist_url` verbatim). `null` for a legacy job whose `transcode_jobs.variants` column is `NULL`. |
+| `POST /api/v1/media/{id}/transcode` | Starting (or reusing) a job | The **playable** ladder for this job; each `url` is a signed, per-variant `media_v<id>.m3u8` and each `playlist_url` its signed mini-master `media_v<id>_master.m3u8` (pinning clients use `playlist_url` verbatim). `null` for a legacy job whose `transcode_jobs.variants` column is `NULL`. |
 | `GET /api/v1/transcode/{jobId}/status` | Polling job readiness | Same shape/signing as `start()`, keyed by job id. |
 | `GET /api/v1/media/{id}/playback-info` | Pre-flight, before pressing Play | A **preview** ladder built from the item's persisted `metadata_json['source']` — no transcode job is created and the source is **not** probed. Every `url` is `null` (nothing is playable yet). Returns `null` for the whole `quality_ladder` key when the item has no usable source metadata (not yet scanned, or scanned before this metadata existed). |
 
@@ -369,7 +371,7 @@ first-byte + inactivity, and direct-play's first byte is effectively instant (se
   acceptable for a personal-media relay's concurrency level, and bounded by the
   inactivity timer and tunnel-drop handling.
 
-**Status:** both halves are shipped. The relay allowlist widening went out in hub
+**Status:** both halves are shipped. The relay allowlist widening went out in Hub
 v0.2.0 (hub `fec04697` / `e1338c8d`, 2026-07-07) and the streaming pass-through
 described above in hub `829db4aa` (PR #159, 2026-07-08); each is an ancestor of current
 `phlix-hub` `master`. Treat the architecture above as current.

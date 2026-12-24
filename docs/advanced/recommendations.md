@@ -150,7 +150,7 @@ Admins can disable watch history tracking server-wide via `PHLIX_WATCH_HISTORY_E
 
 ---
 
-## Related Pages
+## See Also
 
 - [Discovery Developer Guide](/developers/discovery) — API reference and plugin hooks for adding recommendation sources
 - [Smart Playlists](/developers/smart-playlists) — Admin-defined algorithmic playlists

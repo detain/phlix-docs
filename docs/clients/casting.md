@@ -112,7 +112,7 @@ With a family off, its endpoints answer 404 — deliberately made to look absent
 - Device endpoints discovered on the network are pinned to the address that actually answered, and only private LAN ranges are ever contacted — a hostile SSDP response cannot point your server at an arbitrary host.
 - DLNA's IP allowlist and LAN restriction apply to the *inbound* direction (a TV browsing your library), not to the outbound control channel described on this page; see [DLNA Server](../advanced/dlna.md).
 
-## See also
+## See Also
 
 - [Clients overview](./overview.md) — every Phlix app
 - [DLNA / Play To](./dlna.md) — the client-facing DLNA notes and status checks

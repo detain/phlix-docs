@@ -82,7 +82,7 @@ API call your clients make. An empty feed simply reads "No recent activity".
 - **Not a debugging tool.** If something looks wrong, the panels tell you *that*, not
   *why*. The detailed statistics endpoints and the logs pages are the next step —
   see [Stats](./stats.md).
-- **Not permission-aware in shades of grey.** It's all-or-nothing: admins see it,
+- **Not permission-aware in shades of gray.** It's all-or-nothing: admins see it,
   everyone else doesn't.
 - **Not real-time to the second.** Now Playing is up to 30 seconds stale; the other
   panels load when the page loads (or when you change the range) and stay put until

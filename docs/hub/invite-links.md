@@ -9,7 +9,7 @@ description: Sharing a claimed server's libraries through links with permission 
 
 ## TL;DR
 
-Invite links let you share access to a library (or all libraries) on one of your claimed servers. You set the permission level, a maximum number of uses, and an expiry. The recipient opens the link, signs in to the Hub (creating a free hub account if they don't have one), taps **Accept Invite**, and the shared library appears under **Shared With Me** on the Hub. The Hub itself sends no email — copying the URL and messaging it yourself *is* the invite.
+Invite links let you share access to a library (or all libraries) on one of your claimed servers. You set the permission level, a maximum number of uses, and an expiry. The recipient opens the link, signs in to the Hub (creating a free Hub account if they don't have one), taps **Accept Invite**, and the shared library appears under **Shared With Me** on the Hub. The Hub itself sends no email — copying the URL and messaging it yourself *is* the invite.
 
 ---
 
@@ -152,8 +152,8 @@ If no line appears, the redeem request never succeeded (see item 4 — the recip
 
 ---
 
-## Next Steps
+## See Also
 
 - [Share with Friends](./share-with-friends.md) — the overview of link-based sharing: scopes, permission labels, and what is *not* enforced.
 - [Claim your server to the Hub](./claim-server.md) — connect a server to the Hub before you can create invite links for it.
-- [What is the Hub?](./what-is-the-hub.md) — overview of all hub features and account management.
+- [What is the Hub?](./what-is-the-hub.md) — overview of all Hub features and account management.

@@ -21,7 +21,7 @@ Machine-readable **OpenAPI specs exist and are kept current**:
   version 1.2.3), machine-checked
   against the live router by `OpenapiSpecCurrencyTest` in CI, so it cannot
   silently drift.
-- `phlix-hub/openapi.yaml` — the Hub API, linted with Redocly in hub CI.
+- `phlix-hub/openapi.yaml` — the Hub API, linted with Redocly in Hub CI.
 
 This hand-maintained page remains the *narrative* reference (behavior notes,
 rate-limit semantics, gotchas) alongside those specs.
@@ -446,7 +446,7 @@ scanned (still a `200`). The endpoint is type-agnostic (`scan`, `rescan`, and
 libraries the job streams **live per-file progress**: `items_found` is the total
 media-file count and `items_updated` the processed count (`items_updated /
 items_found` is the percentage), with `current_path` the file being processed.
-`items_added`/`items_removed` are not streamed (stay `0`); the specialised
+`items_added`/`items_removed` are not streamed (stay `0`); the specialized
 music/photo/book/audiobook scanners stay coarse (`status` is the live signal).
 
 **Auth:** Admin (Bearer token)
@@ -1306,12 +1306,12 @@ Terminate a specific playback session (e.g. remote control of another device).
 
 ## Hub Endpoints
 
-> **Scope:** the endpoints in this section are served by the **hub** (`phlix-hub`),
+> **Scope:** the endpoints in this section are served by the **Hub** (`phlix-hub`),
 > not the media server — they are the pairing and enrolment surface (server claims
-> plus the signed-in hub user's own `me/servers` list). Tokens here are
-> **hub-minted**; a server's own JWT does not authenticate against them. The
+> plus the signed-in Hub user's own `me/servers` list). Tokens here are
+> **Hub-minted**; a server's own JWT does not authenticate against them. The
 > endpoints in every other section of this page belong to the media server, except
-> [Hub admin API](#hub-admin-api), which is also hub-served.
+> [Hub admin API](#hub-admin-api), which is also Hub-served.
 
 ### POST /api/v1/server-claims/new
 
@@ -1334,7 +1334,7 @@ Initiate the claim flow. Called by the **server** (not the user) to start pairin
 |-------|------|-------|
 | `serverName` | string | Operator-chosen friendly name. |
 | `version` | string | Server semver. |
-| `publicKeysJwk` | object | JWKS the server publishes for hub-minted token validation. |
+| `publicKeysJwk` | object | JWKS the server publishes for Hub-minted token validation. |
 | `hostnameCandidates` | string[] | Hostnames/IPs the server thinks it is reachable at. |
 | `protocolVersion` | string | Spec version — `"v1"`. |
 
@@ -1470,7 +1470,7 @@ Unbind a claimed server from the authenticated Hub account. Returns 204 on succe
 
 ## Admin Endpoints (media server)
 
-> **Scope:** the endpoints in this section are served by the **media server** (`phlix-server`). The **hub** exposes a different `/api/v1/admin/*` surface — see [Hub admin API](#hub-admin-api) below. The Hub has no plugin subsystem, so the `/admin/plugins` endpoints are server-only.
+> **Scope:** the endpoints in this section are served by the **media server** (`phlix-server`). The **Hub** exposes a different `/api/v1/admin/*` surface — see [Hub admin API](#hub-admin-api) below. The Hub has no plugin subsystem, so the `/admin/plugins` endpoints are server-only.
 
 ### GET /api/v1/admin/users
 
@@ -1632,7 +1632,7 @@ editor.
 
 ## Hub admin API
 
-> **Scope:** these endpoints are served by the **hub** (`phlix-hub`), not the media server. They are the JSON backend for the Hub's gated Admin console (the Vue SPA at `/app/admin/*`). All routes are gated by **auth + admin** middleware (`401` when unauthenticated, `403` when authenticated but not an admin). The first user to register is auto-promoted to admin.
+> **Scope:** these endpoints are served by the **Hub** (`phlix-hub`), not the media server. They are the JSON backend for the Hub's gated Admin console (the Vue SPA at `/app/admin/*`). All routes are gated by **auth + admin** middleware (`401` when unauthenticated, `403` when authenticated but not an admin). The first user to register is auto-promoted to admin.
 
 The Hub admin API is mounted under `/api/v1/admin/*`. Most read shapes follow the `{ success, data: … }` envelope used by the shared `@phlix/ui` admin pages.
 
@@ -1648,8 +1648,8 @@ The Hub admin API is mounted under `/api/v1/admin/*`. Most read shapes follow th
 
 | Method | Path | Description |
 | --- | --- | --- |
-| `GET` | `/api/v1/admin/settings` | Read effective hub settings. |
-| `PUT` | `/api/v1/admin/settings` | Persist hub setting overrides. |
+| `GET` | `/api/v1/admin/settings` | Read effective Hub settings. |
+| `PUT` | `/api/v1/admin/settings` | Persist Hub setting overrides. |
 
 ### Users
 
@@ -2304,7 +2304,7 @@ embedded inside an album):
 
 The music track object deliberately carries **no `path` key** — it used to
 expose the server's absolute filesystem layout, and this payload is reachable
-over the internet-facing hub relay. (Elsewhere on this page the `path` key does
+over the internet-facing Hub relay. (Elsewhere on this page the `path` key does
 appear, with a per-surface posture: media list/detail rows carry only the
 basename for non-admins and the full path for admins; the book, photo-detail
 and audiobook-list payloads return raw `media_items` rows and still carry the
@@ -2825,7 +2825,7 @@ All endpoints may return these standard error codes:
 | `429` | Too Many Requests — over the rate limit on a rate-limited surface (auth register/refresh, WebAuthn login, public JWKS). Carries a `Retry-After` header and body `{"error":"Too Many Requests","code":"rate_limited"}` — see [Auth Endpoints](#auth-endpoints) |
 | `500` | Internal server error |
 
-Error response body — the canonical envelope (server `Response::error()` and hub `Response::error()`) is **flat**: `error` carries the human-readable message and `code` is a top-level sibling machine token, never a nested object. `code` values come from the `@phlix/contracts` error-code registry (dotted names such as `auth.invalid_credentials`; a few legacy SCREAMING tokens remain registered). Additive keys (e.g. `field_errors`) ride at the top level as well.
+Error response body — the canonical envelope (server `Response::error()` and Hub `Response::error()`) is **flat**: `error` carries the human-readable message and `code` is a top-level sibling machine token, never a nested object. `code` values come from the `@phlix/contracts` error-code registry (dotted names such as `auth.invalid_credentials`; a few legacy SCREAMING tokens remain registered). Additive keys (e.g. `field_errors`) ride at the top level as well.
 
 ```json
 {

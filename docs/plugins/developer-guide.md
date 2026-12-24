@@ -858,7 +858,7 @@ and `requireSignature`.
 See [`trusted-plugin-list.md`](trusted-plugin-list.md) for the full
 operator playbook. The in-product catalog
 ([install-from-catalog](install-from-catalog.md)) is a *distribution*
-list, not a trust list: a **shared, hub-distributed** trust allowlist
+list, not a trust list: a **shared, Hub-distributed** trust allowlist
 has not shipped. Don't oversell signing yet: today's contract is "the
 operator vouches for what they install" plus a defense-in-depth digest
 check.

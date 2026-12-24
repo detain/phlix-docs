@@ -76,7 +76,7 @@ keyset with HTTP 200 rather than failing:
 ```
 
 The failure is logged server-side. This is deliberate: a problem with the signing
-key must never take the public JWKS endpoint down, because that would break hub
+key must never take the public JWKS endpoint down, because that would break Hub
 verification for every other reason too.
 
 ## The private key

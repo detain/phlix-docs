@@ -312,7 +312,7 @@ launchctl list | grep phlix
 
 ---
 
-## Next Steps
+## See Also
 
 - [First run](/first-run) — create the first account (it becomes the administrator) at `http://your-mac-ip:8096`
 - [Docker install](/install/docker) — alternative install using containers on macOS

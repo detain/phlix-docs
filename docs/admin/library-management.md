@@ -406,7 +406,7 @@ final) so a large library does not hammer the job row. See the
 mechanics.
 
 ::: tip Music, photo, book and audiobook libraries stay coarse
-The specialised music / photo / book / audiobook scanners do **not** emit per-file
+The specialized music / photo / book / audiobook scanners do **not** emit per-file
 counts, so for those library types the bar does not fill — the lifecycle badge
 (`queued → running → completed/failed`) is still accurate.
 :::
@@ -839,7 +839,7 @@ percentage is `items_updated / items_found`; `current_path` is the file currentl
 processed. (`items_added` / `items_removed` are not part of the streamed progress and
 stay `0`.) The worker pre-counts the files and ticks once per file, coalescing writes to
 at most one every 25 files (plus the final). `metadata` (match-metadata) jobs report the
-same way. The specialised **music / photo / book / audiobook** scanners do **not** emit
+same way. The specialized **music / photo / book / audiobook** scanners do **not** emit
 per-file counts, so for those types the counters stay coarse and the lifecycle badge is
 the live signal. See the
 [Library Scan Worker](../dev/library-scan-worker#real-per-file-progress) developer page.

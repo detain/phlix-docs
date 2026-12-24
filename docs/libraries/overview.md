@@ -5,6 +5,8 @@ description: Organize and browse your media collections
 
 # Libraries
 
+## TL;DR
+
 Phlix organizes your media into **Libraries** — each a dedicated space for one type of content.
 
 ## Library Types

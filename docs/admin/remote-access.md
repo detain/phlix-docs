@@ -31,7 +31,7 @@ detail card in the expanded body.
 
 | Section | Summary shows | Actions available (expanded) |
 |---------|---------------|------------------------------|
-| **Hub Pairing** | Pairing state + hub ID | Pair, Unenroll, Send Heartbeat |
+| **Hub Pairing** | Pairing state + Hub ID | Pair, Unenroll, Send Heartbeat |
 | **Subdomain** | Claim state + subdomain or "Not claimed" | Claim, Release |
 | **Relay Tunnel** | Connect state, enrolled + kill-switch, last connect-error | Enable, Disable, Ping |
 | **Port Forward** | Enabled state | Enable, Disable |
@@ -267,7 +267,7 @@ Returns the real persisted tunnel state (flat JSON, no `data` wrapper):
 | `lastConnectError` | `string\|null` | Human-readable reason the last connect failed ("why it's down") |
 | `lastConnectErrorAt` | `string\|null` | ISO 8601 time of that connect error |
 | `disabled` | `bool` | Effective kill-switch — `true` if the persisted `relay-control.json` kill-switch **or** the `PHLIX_RELAY_DISABLED` env var is set |
-| `enrolled` | `bool` | Whether this server is paired with a hub |
+| `enrolled` | `bool` | Whether this server is paired with a Hub |
 | `updatedAt` | `string\|null` | When the tunnel fork last wrote state (staleness signal; `null` if it has never run) |
 | `endpoint`, `establishedAt` | `string\|null` | Back-compat keys retained for the current UI |
 
@@ -300,7 +300,7 @@ resolved levers.
   env var is set it still wins, so the response comes back `disabled: true` with an
   honest message explaining the tunnel stays disabled until the env var is removed
   and the server reloads.
-- If the server is not paired with a hub, the message notes the tunnel won't
+- If the server is not paired with a Hub, the message notes the tunnel won't
   connect until it is paired.
 - Returns `500` if the kill-switch state cannot be persisted.
 
@@ -378,14 +378,14 @@ The server↔hub relay tunnel is a separate connection from the server's public
 HTTP/HTTPS endpoint, and its TLS is configured independently.
 
 - **The default is plaintext `ws://`.** The relay scheme is derived from the
-  enrollment's hub base URL and defaults to **plaintext**, matching the Hub's
+  enrollment's Hub base URL and defaults to **plaintext**, matching the Hub's
   plaintext-by-default relay listener (`:8802`). This is a change from earlier
   builds, which always forced `wss://`+TLS and would silently hang against a
-  plaintext hub relay port.
+  plaintext Hub relay port.
 - **To run the relay tunnel over TLS, enable it on both ends together:** set
   `PHLIX_RELAY_TLS=1` on the server **and** `HUB_RELAY_TLS=true` on the Hub. Only
   then does the derived scheme become `wss://` and the tunnel open with TLS.
-- **Self-signed hub relay certificate:** set `PHLIX_RELAY_TLS_VERIFY=0` on the
+- **Self-signed Hub relay certificate:** set `PHLIX_RELAY_TLS_VERIFY=0` on the
   server to accept it (this turns off peer verification and allows self-signed
   certs, mirroring the Hub's permissive relay context). Production should use a
   CA-signed certificate and leave verification on. Use `PHLIX_RELAY_TLS_CAFILE`
@@ -420,7 +420,7 @@ those forks persist (`config/relay-tunnel.state.json`,
 `config/hub-heartbeat.state.json`) via `RelayStateStore` — **not** a never-started,
 container-local `RelayConsumer`/`HubClient` copy, which always reported
 offline/0/null even on a healthy, enrolled, connected box. The heartbeat fork
-records the real hub round-trip latency each tick (monotonic `hrtime`), which is
+records the real Hub round-trip latency each tick (monotonic `hrtime`), which is
 what lights up the Relay Tunnel [Ping](#ping-relay) latency above.
 
 ### Relay health
@@ -471,7 +471,7 @@ GET /api/v1/health/network
 This endpoint is **polled continuously** by the admin network-health indicator.
 
 **It is a cheap, side-effect-free probe.** Earlier builds fired a **real**
-`POST /api/v1/servers/{id}/heartbeat` to the Hub on *every* poll — mutating hub-side
+`POST /api/v1/servers/{id}/heartbeat` to the Hub on *every* poll — mutating Hub-side
 state and hammering the Hub as the poller ran. It now simply reads the latency/health
 snapshot the heartbeat fork already persists to `config/hub-heartbeat.state.json`.
 No outbound heartbeat, no blocking I/O, no side effects.
@@ -510,7 +510,7 @@ serving a frozen `healthy`:
 
 `stale` is emitted **only** on that branch — it is absent from healthy, degraded
 and the other `offline` responses. The `consecutiveFailures` branch continues to
-cover the hub-down-while-fork-alive case.
+cover the Hub-down-while-fork-alive case.
 
 ---
 
@@ -573,7 +573,7 @@ operation fails at the network layer.
 
 | File | Purpose |
 |------|---------|
-| `src/Server/Http/Controllers/Admin/AdminHubController.php` | 17 REST endpoints covering hub, subdomain, relay, and portforward operations |
+| `src/Server/Http/Controllers/Admin/AdminHubController.php` | 17 REST endpoints covering Hub, subdomain, relay, and portforward operations |
 | `src/Server/Core/Application.php` | Wires all `remote/*` routes under `AdminMiddleware` via `loadHubAdminRoutes()` |
 
 ### Frontend

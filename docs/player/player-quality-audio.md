@@ -85,7 +85,7 @@ transcoded:
 
 `samsung-tizen` adds extra gates: native audio codecs only (AAC/AC-3/E-AC-3/MP3), a 2-channel audio
 budget, H.264 level ≤ 5.2, HEVC Main/Main 10 ≤ level 120, no HDR, anamorphic or interlaced direct
-play, and VP9 limited to limited-range colour and 20 Mbps. A source that fails any gate is
+play, and VP9 limited to limited-range color and 20 Mbps. A source that fails any gate is
 transcoded instead.
 
 Two request-side constraints override the verdict at stream-creation time: `forceTranscode`
@@ -93,7 +93,7 @@ skips direct play entirely, and `excludeHevc` treats the profile as if it never 
 
 ### ABR (Adaptive Bitrate)
 
-"Auto" is standard HLS behaviour, not special server logic. When the master playlist lists several
+"Auto" is standard HLS behavior, not special server logic. When the master playlist lists several
 variants, hls.js (or the native player) measures bandwidth and switches rungs automatically.
 Pinning a rung is a client-side choice made by selecting a level in the player; there is no server
 call for it. See [Stream Quality / ABR](/developers/stream-quality-abr#client-behavior).
@@ -141,7 +141,7 @@ Each entry in `audio_tracks`:
 ### Switching audio
 
 The player builds this menu from `audio_tracks`. For transcoded HLS, the master playlist carries
-the audio renditions (`media_a{N}.m3u8`) and hls.js switches between them client-side — there is no
+the audio renditions (`media_a<N>.m3u8`) and hls.js switches between them client-side — there is no
 audio-switch endpoint. See [Streaming Protocols](/developers/streaming-protocols) for the
 playlist and filename reference.
 

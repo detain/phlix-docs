@@ -5,6 +5,8 @@ description: Decide between a local profile, a library share, or a Hub invite wh
 
 # Adding People to Your Household
 
+## TL;DR
+
 There are three different things people usually mean by "add someone to Phlix", and they
 live in different places. This page tells you which one you want and how to do it.
 
@@ -104,7 +106,7 @@ the content-rating selector and a *Set PIN* option for each.
 - The dashboard's "who watches most" counts **accounts**, since activity is attributed
   to the logged-in user.
 
-## Related Pages
+## See Also
 
 - [Parental & Session Controls](advanced/parental-controls.md) — ratings, curfews, stream caps
 - [User Management](admin/user-management.md) — the admin side of accounts

@@ -222,7 +222,7 @@ tail -100 .logs/error.log | grep -i "deadlock\|timeout\|fatal"
 
 The DB connection pool is on by default (`DB_POOL_ENABLED` defaults to `1` as of
 Stream Quality/ABR step S9). While diagnosing, either pin `DB_POOL_SIZE=1` as a
-safe, fully-serialised pool size, or set `DB_POOL_ENABLED=0` to fall all the way
+safe, fully-serialized pool size, or set `DB_POOL_ENABLED=0` to fall all the way
 back to the single-connection coroutine mutex path:
 
 ```bash

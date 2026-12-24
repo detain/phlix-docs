@@ -143,7 +143,7 @@ Carried by `Phlix\Shared\Relay\RelayHttpRequest`. The body is base64-encoded so 
 
 That single-frame form is the small-request case (empty body, or a whole
 encoded envelope of at most 65 535 bytes). A larger request is **chunked,
-never rejected**: the hub splits it into tagged `HTTP_REQUEST` chunks via
+never rejected**: the Hub splits it into tagged `HTTP_REQUEST` chunks via
 `Phlix\Shared\Relay\RelayHttpRequestCodec` — the same head/body/end mechanic
 as the response side below. Each chunk is one `HTTP_REQUEST` frame whose
 payload begins with a tag byte, and every chunk of a request shares the one
@@ -222,7 +222,7 @@ $ack    = FrameCodec::encodeHelloAck($relaySessionId, $tunnelId);
 ```
 
 `decode()` is deliberately **not** unified in `FrameCodec` (the server's
-skip-oracle and the hub's throw-on-unknown semantics stay per-repo — see the
+skip-oracle and the Hub's throw-on-unknown semantics stay per-repo — see the
 class docblock). `FrameCodecWireAdapter` wraps the statics into the
 `RelayWireCodecInterface` object seam for injection; its `decode()` fails
 loudly because the repo decoder owning the connection's buffer is the right

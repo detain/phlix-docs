@@ -1,6 +1,6 @@
 ---
 title: "Hub-Admin: Abuse Handling"
-description: How hub operators act on DMCA and abuse notices through the Admin Console and admin API, and what the Hub can and cannot remove
+description: How Hub operators act on DMCA and abuse notices through the Admin Console and admin API, and what the Hub can and cannot remove
 ---
 
 # Hub-Admin: Abuse Handling
@@ -8,7 +8,7 @@ description: How hub operators act on DMCA and abuse notices through the Admin C
 ## TL;DR
 
 Hub operators receive DMCA notices at `abuse@yourhub.com` and act through the
-hub's [Admin Console](./admin-console.md) and the admin JSON API. The Hub only
+Hub's [Admin Console](./admin-console.md) and the admin JSON API. The Hub only
 relays for media servers it does not own, so it cannot remove content from a
 server — it can forward the notice to the server owner and remove the offending
 account or its server enrollment. The real moderation surface is the admin
@@ -180,7 +180,7 @@ There is no operator "suspend"/"unsuspend" toggle. To take a server off the Hub:
 
 Removing a server deletes its `servers` row and cascades its `relay_sessions`,
 `server_heartbeats`, shares, invites and DNS-challenge rows. The media server
-software itself is unaffected; it simply can no longer relay through this hub.
+software itself is unaffected; it simply can no longer relay through this Hub.
 
 ---
 
@@ -222,10 +222,10 @@ wrong account, restore it from a database backup — there is no in-app undo.
 
 ### User Data Not Fully Deleted (server still has data)
 
-**Symptom:** The user's hub-side data is gone but their data on their own media
+**Symptom:** The user's Hub-side data is gone but their data on their own media
 server remains.
 
-**Cause:** The Hub only controls hub-side rows; server-side data is under the
+**Cause:** The Hub only controls Hub-side rows; server-side data is under the
 server owner's control. Additionally, `audit_logs` rows are retained by design.
 
 **Fix:** Coordinate with the server owner to delete server-side data, and — if the
@@ -240,16 +240,16 @@ is investigated, but do not want to delete the account.
 **Cause:** There is no reversible "suspend" action in the Hub.
 
 **Fix:** Contact the server owner and ask them to take the server offline (it stops
-relaying when it stops sending heartbeats / closes its tunnel). If immediate hub
+relaying when it stops sending heartbeats / closes its tunnel). If immediate Hub
 action is unavoidable, deleting the owning account is the only built-in lever, and
 it is permanent.
 
 ---
 
-## Next Steps
+## See Also
 
-- [Hub claim and setup](../hub/claim-server.md) — understanding server claiming and hub identity
-- [Hub shared libraries](../hub/share-with-friends.md) — how shared libraries work between server and hub
-- [Hub-admin install & first boot](install.md) — hub setup and admin account creation
+- [Hub claim and setup](../hub/claim-server.md) — understanding server claiming and Hub identity
+- [Hub shared libraries](../hub/share-with-friends.md) — how shared libraries work between server and Hub
+- [Hub-admin install & first boot](install.md) — Hub setup and admin account creation
 - [Audit Log](./audit-log.md) — fields, retention and export
 - [GDPR & Data Rights](./gdpr-data-rights.md) — the real export/erasure surface

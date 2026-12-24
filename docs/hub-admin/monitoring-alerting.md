@@ -83,7 +83,7 @@ The admin console aggregates fleet, relay, request, and user counts. Read them p
 Both require an authenticated admin JWT (`[AuthMiddleware, AdminMiddleware]`) and back the `/app/admin/dashboard` page. Poll the summary endpoint on an interval and alert on threshold crossings (for example, online server count dropping) from your own tooling.
 
 ::: tip In-process relay state
-Relay tunnel/session state lives in the in-process Workerman managers (`RelaySessionManager`, `TunnelManager`) on each hub instance, so the relay-session count returned by the dashboard summary reflects the instance that answered the request. With multiple hub instances behind a load balancer, query each instance to see the full picture. (The admin metrics API in section 5 is not affected by this caveat: its connection and traffic reads come from the shared MySQL rollups, not from the answering process's memory.)
+Relay tunnel/session state lives in the in-process Workerman managers (`RelaySessionManager`, `TunnelManager`) on each Hub instance, so the relay-session count returned by the dashboard summary reflects the instance that answered the request. With multiple Hub instances behind a load balancer, query each instance to see the full picture. (The admin metrics API in section 5 is not affected by this caveat: its connection and traffic reads come from the shared MySQL rollups, not from the answering process's memory.)
 :::
 
 ### 5. Admin metrics API
@@ -111,7 +111,7 @@ curl -s -H "Authorization: Bearer $ADMIN_JWT" \
   "https://hub.example.com/api/v1/admin/metrics/routes?minutes=15&limit=20"
 ```
 
-Because every hub process that arms a flush timer (HTTP workers, the relay worker, and the client-relay workers) flushes additively into the same shared rollup rows — keyed by the fixed `worker_id` label `hub-relay` — a single read of these endpoints covers all processes flushing to that database. That makes the metrics API the right source for fleet-wide traffic dashboards, while the dashboard summary's relay-session count stays per-instance (see the tip above).
+Because every Hub process that arms a flush timer (HTTP workers, the relay worker, and the client-relay workers) flushes additively into the same shared rollup rows — keyed by the fixed `worker_id` label `hub-relay` — a single read of these endpoints covers all processes flushing to that database. That makes the metrics API the right source for fleet-wide traffic dashboards, while the dashboard summary's relay-session count stays per-instance (see the tip above).
 
 Caveats that matter when building panels and alerts on these:
 
@@ -139,7 +139,7 @@ curl -s -H "Authorization: Bearer $ADMIN_JWT" \
 # -> servers (total/online/offline), active relay sessions, pending requests, user count
 ```
 
-Because relay session state is held in-process per hub instance (`RelaySessionManager`/`TunnelManager`), poll each instance to total relay sessions across a multi-instance deployment. For fleet-wide traffic and live-connection counts this is not needed — the admin metrics API reads from the shared MySQL rollups, so one response covers every hub process flushing to that database.
+Because relay session state is held in-process per Hub instance (`RelaySessionManager`/`TunnelManager`), poll each instance to total relay sessions across a multi-instance deployment. For fleet-wide traffic and live-connection counts this is not needed — the admin metrics API reads from the shared MySQL rollups, so one response covers every Hub process flushing to that database.
 
 ### Traffic & latency
 
@@ -175,7 +175,7 @@ You can express these conditions in any scheduler/alerting tool by querying the 
 
 ### Disk space (host-level)
 
-Disk pressure on the Hub host is a host concern, not a hub metric. If you run `node_exporter` on the host, a standard Prometheus rule covers it:
+Disk pressure on the Hub host is a host concern, not a Hub metric. If you run `node_exporter` on the host, a standard Prometheus rule covers it:
 
 ```yaml
 - alert: HubHostDiskSpaceLow
@@ -213,7 +213,7 @@ receivers:
 
 ### Structured JSON Format
 
-All hub logs are JSON-lines (one JSON object per line) to each service type:
+All Hub logs are JSON-lines (one JSON object per line) to each service type:
 
 ```json
 {"level":"info","service":"hub","ts":"2026-01-15T10:30:00Z","msg":"Server claimed","server_id":"srv_abc123","owner_id":"usr_xyz"}
@@ -233,7 +233,7 @@ All hub logs are JSON-lines (one JSON object per line) to each service type:
 - `hub_connect` / `hub_disconnect` — federation peer_id/peer_url/success
 - `admin_delegation` / `library_share_cross_hub` — cross-hub administration and sharing
 
-**2. Access log** — *aspirational; not implemented.* The hub emits no per-request access log today: `config/logger.php` defines exactly five handlers (file/error/hub/relay/audit), there is no access channel, and nothing produces `hub.access` records. The only per-request side effect is the in-memory metrics collector, readable through the metrics API above. The shape below is a design sketch of what such a stream would carry — you will not find it on disk:
+**2. Access log** — *aspirational; not implemented.* The Hub emits no per-request access log today: `config/logger.php` defines exactly five handlers (file/error/hub/relay/audit), there is no access channel, and nothing produces `hub.access` records. The only per-request side effect is the in-memory metrics collector, readable through the metrics API above. The shape below is a design sketch of what such a stream would carry — you will not find it on disk:
 ```json
 {"level":"info","service":"hub.access","ts":"2026-01-15T10:30:00Z","method":"POST","route":"/api/v1/relay/session","status":200,"user_id":"usr_xyz","server_id":"srv_abc123","duration_ms":45,"ip":"1.2.3.4"}
 ```
@@ -327,7 +327,7 @@ curl -H "Authorization: Bearer $ADMIN_JWT" https://hub.example.com/health
 | `incarnations` | both | Distinct pids that have written the current lineage — diagnostic only, but this is the number that says "this worker has re-forked 9 times", which `docker inspect`'s `RestartCount=0` never would |
 | `age_seconds` | both | Seconds since the stalest completed sweep |
 | `consecutive_failures` | admin only | Worst task's failure run. Withheld from the anonymous arm (the key is **absent**, not zero — a withheld field must not look like a measured zero): the failure-count trajectory is crash-loop forensics, not liveness |
-| `last_error` | both | Exception class plus the stable token `error_message_withheld_see_hub_logs`. Raw DB driver text carries host/port/user, so the message is redacted at the boundary; the full line stays in the on-disk record and in the hub logs |
+| `last_error` | both | Exception class plus the stable token `error_message_withheld_see_hub_logs`. Raw DB driver text carries host/port/user, so the message is redacted at the boundary; the full line stays in the on-disk record and in the Hub logs |
 | `stale_after_seconds` | both | The window in force (default 180 = three `maintenance.poll_seconds` ticks of 60; env `HUB_MAINTENANCE_STALE_SECONDS`) |
 
 **`channel_broker` (admin arm only)** — `"up"` or `"down"`, from a 0.25-second TCP connect to the broker on loopback. It is informational: it never flips `status`, same precedent as `degraded`. It runs only on the admin arm so an anonymous scrape cannot open one connect per request against the broker port.
@@ -337,17 +337,17 @@ Until S312 this endpoint had no dependency at all, on purpose, so it stayed answ
 :::
 
 ::: tip `degraded` is not a probe failure — on purpose
-A worker whose timers are armed and whose DB work is failing will succeed on its own the moment the dependency returns. That is a different condition from "the worker is gone", and pulling a reachable hub out of an HAProxy pool because its database blipped is not this verdict's decision to make. The condition is published in the body (`maintenance.status: "degraded"`) for an operator or a dashboard to alert on — but the probe stays 200, so watch the body, not only the code.
+A worker whose timers are armed and whose DB work is failing will succeed on its own the moment the dependency returns. That is a different condition from "the worker is gone", and pulling a reachable Hub out of an HAProxy pool because its database blipped is not this verdict's decision to make. The condition is published in the body (`maintenance.status: "degraded"`) for an operator or a dashboard to alert on — but the probe stays 200, so watch the body, not only the code.
 :::
 
 **The admin arm.** The split is on the PRESENCE of an admin credential: a valid, unexpired access token presented as a **bearer** credential, still inside a live session family, whose subject is an active admin — the same admission `AdminMiddleware` applies to `/admin` routes. There is deliberately **no cookie fallback**: an ambient browser session must never silently upgrade a scrape endpoint into version disclosure. The gate is fail-closed in every direction — no gate, a refusal, or a gate that throws all serve the liveness arm — so the disclosure decision can never break the endpoint it guards. A bare controller (no injected gate) serves the liveness arm to everyone.
 
 ### External Uptime Monitors
 
-For public hubs, configure an external monitor from:
+For public Hubs, configure an external monitor from:
 - **UptimeRobot** — free tier: 50 monitors, 5-min interval, email alerts
 - **BetterStack** — free tier: 10 monitors, 30-sec interval, email/Slack/PagerDuty
-- **Gatus** — self-hosted: define endpoints in `gatus.yaml`, deploy alongside hub
+- **Gatus** — self-hosted: define endpoints in `gatus.yaml`, deploy alongside Hub
 
 ### BetterStack Config
 
@@ -437,7 +437,7 @@ openssl s_client -connect hub.example.com:443 \
 
 **Symptom:** `snapshot` reports all-zero rates and empty histograms, or `history`/`connections` return empty arrays even though `/health` is green and traffic is flowing.
 
-**Cause:** Three common culprits: (1) `server.metrics.enabled` is off (or was off since boot — the flag is read once per worker at startup, so toggling it does not retro-apply to workers that are already running); (2) the hub was restarted / the database pruned and the retention window (`server.metrics.retention_days`) has already aged out the older buckets you are querying; (3) `connections` only reports rows seen within its TTL (default 15 s), so an idle hub legitimately returns an empty list.
+**Cause:** Three common culprits: (1) `server.metrics.enabled` is off (or was off since boot — the flag is read once per worker at startup, so toggling it does not retro-apply to workers that are already running); (2) the Hub was restarted / the database pruned and the retention window (`server.metrics.retention_days`) has already aged out the older buckets you are querying; (3) `connections` only reports rows seen within its TTL (default 15 s), so an idle Hub legitimately returns an empty list.
 
 **Fix:** Check the setting and then apply it to live workers with `POST /api/v1/admin/restart` (or a service restart). Confirm the collector is flushing by checking `metrics_rollup` has recent buckets (`SELECT MAX(bucket_started_at) FROM metrics_rollup;`). Verify panel time ranges are inside the retention window.
 
@@ -447,22 +447,22 @@ openssl s_client -connect hub.example.com:443 \
 
 **Cause:** The metrics API stores latencies as a fixed histogram, and percentiles are reported as the **upper bound** of the bucket containing them (the `>5000` overflow bucket reports 5000 as a floor). These are coarse estimates, not exact measurements.
 
-**Fix:** Treat the values as bucket bounds for trend/graphing, not SLA numbers. Exact per-request latency is not recorded anywhere in the hub — `metrics_rollup` stores only per-bucket aggregates (`duration_ms_sum`/`duration_ms_max`) — so use `metrics/routes` `max_ms` for the worst observed request per route bucket.
+**Fix:** Treat the values as bucket bounds for trend/graphing, not SLA numbers. Exact per-request latency is not recorded anywhere in the Hub — `metrics_rollup` stores only per-bucket aggregates (`duration_ms_sum`/`duration_ms_max`) — so use `metrics/routes` `max_ms` for the worst observed request per route bucket.
 
 ### Relay Session Count Looks Wrong Across Instances (per-instance state)
 
-**Symptom:** The relay-session count reported by the summary endpoint jumps around or undercounts when you run multiple hub instances.
+**Symptom:** The relay-session count reported by the summary endpoint jumps around or undercounts when you run multiple Hub instances.
 
 **Cause:** Relay tunnel/session state lives in the in-process Workerman managers (`RelaySessionManager`, `TunnelManager`) on whichever instance answered the request; it is not shared across instances.
 
-**Fix:** Query each hub instance's summary endpoint directly (bypassing the load balancer) and sum the counts, rather than reading a single load-balanced response.
+**Fix:** Query each Hub instance's summary endpoint directly (bypassing the load balancer) and sum the counts, rather than reading a single load-balanced response.
 
 ---
 
-## Next Steps
+## See Also
 
 - [Hub claim and first boot](first-boot.md) — enrolling your first server with the Hub
-- [Hub-admin install & first boot](install.md) — hub setup and admin account creation
+- [Hub-admin install & first boot](install.md) — Hub setup and admin account creation
 - [Relay tunnel deep-dive](relay-tuning.md) — how the WSS relay works
 - [Troubleshooting](../troubleshooting.md) — diagnose health-check failures, log gaps, and dashboard issues
-- [Hub capacity planning](capacity-planning.md) — sizing hub hardware based on server and user count
+- [Hub capacity planning](capacity-planning.md) — sizing Hub hardware based on server and user count

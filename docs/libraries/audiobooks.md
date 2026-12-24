@@ -7,6 +7,8 @@ description: Chapter-aware audiobook playback with per-user progress tracking, a
 
 **Since:** phlix-ui 0.18.0
 
+## TL;DR
+
 Audiobook library support provides chapter-aware playback with per-user progress tracking, similar to Plex's audiobook agent.
 
 ## Supported Formats
@@ -66,7 +68,7 @@ The Wheel of Time - Book 01 - The Eye of the World.m4b
 The Wheel of Time - Book 02 - The Great Hunt.m4b
 ```
 
-The scanner does not currently support multi-file series detection; only single-file M4B audiobooks are recognised.
+The scanner does not currently support multi-file series detection; only single-file M4B audiobooks are recognized.
 
 ## Player Controls
 

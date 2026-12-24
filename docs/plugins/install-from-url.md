@@ -144,7 +144,7 @@ Then contact the plugin author.
 
 ---
 
-## 7. Next Steps
+## 7. See Also
 
 - [Browse the plugin catalog](install-from-catalog.md) — for curated, digest-pinned plugins in one click
 - [Trusted plugin list](trusted-plugin-list.md) — add an author's signing key to the allowlist

@@ -88,7 +88,7 @@ Claimed! Server ID: <uuid>
 Pairing complete. Server is now connected to the hub.
 ```
 
-Once paired, claim a `*.phlix.media` subdomain (if your hub offers one):
+Once paired, claim a `*.phlix.media` subdomain (if your Hub offers one):
 
 ```bash
 php scripts/claim-subdomain.php
@@ -126,8 +126,8 @@ inaccessible to Hub users immediately.
 
 **Fix:** The Hub ignores formatting differences: it strips spaces and hyphens and uppercases the input, so `dr4q 7axb`, `DR4Q-7AXB`, and `DR4Q7AXB` are all the same code. If a correctly typed code is still rejected, the code has almost certainly expired (they live for 10 minutes) rather than failed a format check. Initiate pairing again for a fresh code; if it still fails, check for extra invisible characters from copy-pasting and retype it manually.
 
-## Next Steps
+## See Also
 
 - [Hub remote access](./remote-access.md) — Access your server from outside your home network using the Hub relay
-- [Hub administration](https://hub.phlix.app/app/admin/dashboard) — Manage users, logs, and settings from the Hub admin console (admins only; on a self-hosted hub, the same `/app/admin/dashboard` path on your hub URL)
+- [Hub administration](https://hub.phlix.app/app/admin/dashboard) — Manage users, logs, and settings from the Hub admin console (admins only; on a self-hosted Hub, the same `/app/admin/dashboard` path on your Hub URL)
 - [Libraries overview](../libraries/overview.md) — Add or manage media libraries after your server is connected

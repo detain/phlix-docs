@@ -39,7 +39,7 @@ For all four rows: restrict database access to the Phlix service account, encryp
 
 ### Rotating JWT secrets
 
-Rotating `JWT_SECRET` (server) or `HUB_JWT_SECRET` (hub, ≥ 32 bytes) **invalidates every token issued under the old secret** — signature verification fails, so all clients must re-authenticate. That is the desired effect after a suspected leak, and the cost to plan for on a routine rotation.
+Rotating `JWT_SECRET` (server) or `HUB_JWT_SECRET` (Hub, ≥ 32 bytes) **invalidates every token issued under the old secret** — signature verification fails, so all clients must re-authenticate. That is the desired effect after a suspected leak, and the cost to plan for on a routine rotation.
 
 Two further mechanics worth knowing:
 
@@ -77,7 +77,7 @@ Ed25519 keypair plus a `config/hub-enrollment.json` record — there is no
 `PHLIX_HUB_ENROLLMENT_TOKEN`). After enrollment, claim the subdomain with
 `php scripts/claim-subdomain.php` or the admin API (`POST
 /api/v1/admin/remote/subdomain/claim` alongside `subdomain/status` and
-`subdomain/release`; hub pairing is offered on the same admin surface via
+`subdomain/release`; Hub pairing is offered on the same admin surface via
 `POST /api/v1/admin/remote/hub/pair` — see
 [Remote Access](/admin/remote-access)).
 `PHLIX_SUBDOMAIN_AUTO_CLAIM=0` only gates the claim **script** (it refuses to

@@ -121,7 +121,7 @@ tunnel port (8802 by default) — your router and firewall stay untouched
 ([Claim your server](hub/claim-server.md)). If you self-host a Hub of your own,
 its listener map — 8800 dashboard/API plus the 8802/8803 relay surfaces — is in
 [Hub architecture](dev/architecture-hub.md); the SyncPlay relay (8804) and the
-hub-to-hub federation tunnel (8805) are covered in
+Hub-to-hub federation tunnel (8805) are covered in
 [Federation policy](hub-admin/federation-policy.md).
 
 ## Good next steps
@@ -201,7 +201,7 @@ php bin/phlix user:list                        # who exists at all
 Run these from the Phlix server's own install directory. See
 [CLI reference](reference/cli.md) for the rest of the toolbox.
 
-## Related Pages
+## See Also
 
 - [Libraries overview](libraries/overview.md)
 - [Adding people](adding-people.md)

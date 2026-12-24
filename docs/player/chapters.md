@@ -291,7 +291,7 @@ returns them wrapped in a `chapters` key:
 }
 ```
 
-## Related Pages
+## See Also
 
 - [Comskip / Live](/developers/comskip-live) — Commercial detection
 - [Chromaprint](/developers/chromaprint) — Audio fingerprinting

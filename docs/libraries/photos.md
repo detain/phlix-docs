@@ -7,6 +7,8 @@ description: Photo browsing, thumbnailing, and slideshows — and the fact that 
 
 **Since:** phlix-ui 0.16.0
 
+## TL;DR
+
 The photos library provides photo browsing, thumbnailing and slideshow playback.
 
 ::: danger A photo scan extracts NO metadata from the image file

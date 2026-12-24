@@ -5,6 +5,8 @@ description: Every field of a plugin's plugin.json and how the loader, admin UI,
 
 # Plugin manifest (`plugin.json`)
 
+## TL;DR
+
 Every Phlix plugin ships a `plugin.json` at the root of its package.
 This file is the source of truth for the plugin loader, the admin UI,
 and the signature verifier. It defines:

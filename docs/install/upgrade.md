@@ -39,7 +39,7 @@ sudo systemctl restart phlix-server
 ```
 
 The commands above use the shipped install defaults: server code at
-`/var/www/phlix` running as system user `phlix`, hub code at `/opt/phlix-hub`
+`/var/www/phlix` running as system user `phlix`, Hub code at `/opt/phlix-hub`
 running as system user `phlix-hub` (units predating that change still run as
 `www-data` — use whichever user your unit's `User=` line names). If you passed
 `--install-path` / `--service-user` to `scripts/install.sh`, substitute your

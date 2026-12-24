@@ -148,7 +148,7 @@ existing JWT mechanism** from `public/assets/js/api-client.js` — it does not
 invent a new auth scheme. Specifically it uses the same `localStorage` keys
 (`access_token` / `refresh_token` / `user`), sends `Authorization: Bearer
 <access_token>`, and on a 401 does a **single** retry after `POST
-/auth/refresh {refresh_token}`.
+/auth/refresh <refresh_token>`.
 
 `getCurrentUser()` consumes `GET /api/v1/auth/me`. **Two contract details bit
 the first implementation** (the Vitest mocks initially encoded the wrong
@@ -159,7 +159,7 @@ shape, so a green suite still mis-handled the real backend):
    envelope in `getCurrentUser()` (`const { user } = await
    this.get<{ user: AuthUser }>('/api/v1/auth/me'); return user;`).
 2. **`is_admin` is a DB `TINYINT`, not a JSON boolean.** The `users.is_admin`
-   column serialises as `1` / `0` (or `"1"` / `"0"`), never JSON `true`. A
+   column serializes as `1` / `0` (or `"1"` / `"0"`), never JSON `true`. A
    strict `=== true` check fails for a real admin. The client normalizes it at
    the API boundary via an exported `normalizeBool()` (treats
    `true` / `1` / `"1"` / `"true"` as true) so the rest of the app sees a real
@@ -496,7 +496,7 @@ in `Application::loadRemoteAccessRoutes()`.
 
 | File | Purpose |
 |------|---------|
-| `admin-ui/src/api/remoteAccess.ts` (`RemoteAccessApi`) | Typed wrappers for all 16 endpoints — hub (5), subdomain (5), relay (4), portforward (2) |
+| `admin-ui/src/api/remoteAccess.ts` (`RemoteAccessApi`) | Typed wrappers for all 16 endpoints — Hub (5), subdomain (5), relay (4), portforward (2) |
 | `admin-ui/src/api/remoteAccess.test.ts` | 22 unit tests for `RemoteAccessApi` (100% coverage) |
 | `admin-ui/src/pages/RemoteAccessPage.tsx` | React page — 4 collapsible sections (Hub Pairing / Subdomain / Relay Tunnel / Port Forward) with expand/collapse state machine; each section lazy-loads its data on expand |
 | `admin-ui/src/pages/RemoteAccessPage.test.tsx` | 14 component tests — all render states, expand/collapse, action states, toast feedback, latency display |

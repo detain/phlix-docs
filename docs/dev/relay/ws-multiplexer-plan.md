@@ -37,7 +37,7 @@ between them while tracking bytes and idle state.
 
 ::: warning Design conflict
 This plan reconciles two competing relay designs in the codebase.
-Failing to account for this would produce a hub that is incompatible
+Failing to account for this would produce a Hub that is incompatible
 with the existing server-side relay implementation.
 :::
 
@@ -49,7 +49,7 @@ with the existing server-side relay implementation.
   - `TYPE_HTTP_REQUEST = 1`, `TYPE_HTTP_RESPONSE = 2`, `TYPE_PING = 3`, `TYPE_PONG = 4`
 - **Mount:** single `wss://hub.example.com/api/v1/servers/{id}/relay`
 - **Behavior:** Hub proxies HTTP request/response pairs over the tunnel.
-  Client makes HTTPS request to `https://{subdomain}.phlix.media/*` → hub
+  Client makes HTTPS request to `https://{subdomain}.phlix.media/*` → Hub
   frames it as `TYPE_HTTP_REQUEST` → server responds with `TYPE_HTTP_RESPONSE`.
 - **Session init:** Server sends `TYPE_HTTP_REQUEST` with `method=REGISTER`,
   not a separate HELLO frame.
@@ -61,7 +61,7 @@ with the existing server-side relay implementation.
   for DATA/HEARTBEAT frames. JSON text for the initial HELLO handshake.
 - **Mounts:** Two separate mounts — `/relay/{id}` (server connects outbound) and
   `/client/{id}` (client connects inbound)
-- **Behavior:** Remote client connects via WebSocket to hub; hub multiplexes
+- **Behavior:** Remote client connects via WebSocket to Hub; Hub multiplexes
   the WS stream directly to the server over the server's outbound tunnel.
   Not an HTTP proxy — raw WebSocket frames are relayed.
 - **Session init:** Server sends `{ "type": "hello", "enrollment_jwt": "...", "server_id": "..." }`
@@ -82,7 +82,7 @@ wire format or message types.
 
 | Decision | Rationale | Source |
 |---------|-----------|--------|
-| Frame type constants live in `Phlix\Shared\Relay\` | Both hub and server must agree on wire types; shared constants prevent drift | `phlix-shared/src/Hub/` (existing pattern) |
+| Frame type constants live in `Phlix\Shared\Relay\` | Both Hub and server must agree on wire types; shared constants prevent drift | `phlix-shared/src/Hub/` (existing pattern) |
 | Wire format: `[4-byte seq][1-byte type][2-byte len][payload]` for DATA frames | Consistent with existing `RelayMessageFramer` (seq+len big-endian); separate type byte avoids ambiguity | `phlix-server/src/Hub/RelayMessageFramer.php` |
 | HELLO handshake is JSON text sent immediately after WS upgrade | architecture-hub.md shows JSON text exchange; avoids binary framing complexity for the single init message | `docs/dev/architecture-hub.md` "Relay tunnel design" |
 | Leading 4-byte field = per-client **channel id** (relay-mux, v0.5.0) | Tunnel is reliable WS/TCP, so no ack/sequence counter is needed; the field is repurposed for per-client multiplexing (`CLIENT_CONNECT`/`CLIENT_DISCONNECT`/`DATA`), channel 0 for tunnel-scoped frames. See "Channel multiplexing" below. | `Phlix\Shared\Relay\RelayFrame` |
@@ -144,7 +144,7 @@ phlix-server                      phlix-hub                     remote client
 | `HubServicesProvider` (modify) | `src/Common/Container/HubServicesProvider.php` | Register `TunnelManager`, `IdleReaper`, start heartbeat timer in `boot()` |
 
 > `RelayFrameType` and `RelayFrame` live in `phlix-shared` (`Phlix\Shared\Relay\`).
-> The Hub imports them directly — no hub-side duplication of type constants.
+> The Hub imports them directly — no Hub-side duplication of type constants.
 
 ### Components to modify
 
@@ -164,7 +164,7 @@ phlix-server                      phlix-hub                     remote client
 Server sends immediately after WS upgrade completes (before any binary frames):
 
 ```text
-→ Hub:  {"type":"hello","enrollment_jwt":"<ed25519-jwt>","server_id":"<uuid>"}
+→ hub:  {"type":"hello","enrollment_jwt":"<ed25519-jwt>","server_id":"<uuid>"}
 ← Hub:  {"type":"hello_ack","relay_session_id":"<uuid>","tunnel_id":"<uuid>"}
 ```
 
@@ -245,7 +245,7 @@ the initial handshake.
 The relay wire protocol is the shared contract between phlix-server and
 phlix-hub. Type constants and codec interfaces live in `phlix-shared`
 (`Phlix\Shared\Relay\*`), and both implementations depend on them.
-Encoding logic stays in each repo (hub uses `FrameDecoder` in
+Encoding logic stays in each repo (Hub uses `FrameDecoder` in
 `src/Relay/`; server uses `RelayMessageFramer` in `src/Hub/`).
 
 > This phase requires changes in **two repos simultaneously**:
@@ -275,7 +275,7 @@ Encoding logic stays in each repo (hub uses `FrameDecoder` in
   deprecated). Add `encodeHello()`, `encodeHelloAck()`.
 - [ ] **0.6** Update `RelayConsumer` in phlix-server to send JSON HELLO
   immediately after WS handshake, then enter binary mode; handle
-  `CLIENT_CONNECT` / `CLIENT_DISCONNECT` frame types from hub.
+  `CLIENT_CONNECT` / `CLIENT_DISCONNECT` frame types from Hub.
 - [ ] **0.7** All PHPStan level 9 and Psalm green on phlix-shared;
   `phpcs PSR-12` clean; all checks green on phlix-server
 
@@ -290,15 +290,15 @@ updated `src/Hub/RelayConsumer.php`
 
 ## Phase 1: Frame layer [PENDING]
 
-Implement the hub-side binary wire protocol using the shared codec
+Implement the Hub-side binary wire protocol using the shared codec
 interface. The Hub's `Relay\FrameDecoder` implements `RelayWireCodec`.
 
 - [ ] **1.1** `Hub\Relay\RelayFrameType` — thin wrapper around
-  `Phlix\Shared\Relay\RelayFrameType` for hub use (imports from shared,
+  `Phlix\Shared\Relay\RelayFrameType` for Hub use (imports from shared,
   re-exports for convenience). Alternatively, the Hub code imports
   `Phlix\Shared\Relay\RelayFrameType` directly and this wrapper is
   not needed — decide in review.
-- [ ] **1.2** `Hub\Relay\Frame` — hub-side immutable value object:
+- [ ] **1.2** `Hub\Relay\Frame` — Hub-side immutable value object:
   `type (RelayFrameType)`, `seq (int)`, `payload (string)`,
   `toBytes(): string` (binary encode using shared codec),
   static `parse(string $raw): ?self` (binary decode, null if incomplete).
@@ -458,7 +458,7 @@ Ensure error responses and restart behavior are correct.
   close with HTTP 503 body `{"error":"SERVER_OFFLINE",
   "code":"relay.server_not_connected"}` and `Retry-After: 30` header
   (RFC 9110 §15.7.4).
-- [ ] **6.3** On hub restart: all `relay_sessions.closed_at IS NULL` rows
+- [ ] **6.3** On Hub restart: all `relay_sessions.closed_at IS NULL` rows
   are orphaned. Idle reaper handles within 90 s. Servers reconnect
   automatically via HubClient retry loop.
 - [ ] **6.4** Server disconnect + reconnect: if a `HELLO` arrives for a
@@ -506,7 +506,7 @@ phlix-shared and phlix-server changes for Phase 0 land first.
 | **9.0** | Phase 0 — Shared types: `Phlix\Shared\Relay\*` in phlix-shared | none |
 | **9.0s** | Phase 0 server-side: updated `RelayMessageFramer` + `RelayConsumer` in phlix-server | 9.0 |
 | **9.1** | Phase 1 — Hub frame layer: `Frame`, `FrameDecoder` using shared codec | 9.0, 9.0s |
-| **9.2** | Phase 2 — Server-side hub: `Tunnel`, `TunnelManager`, `RelaySessionManager` additions, `RelayController` WS upgrade | 9.1 |
+| **9.2** | Phase 2 — Server-side Hub: `Tunnel`, `TunnelManager`, `RelaySessionManager` additions, `RelayController` WS upgrade | 9.1 |
 | **9.3** | Phase 3 — Client-side: `ClientConnection`, `ClientMountController`, routing | 9.2 |
 | **9.4** | Phase 4 — Heartbeat + reaper: `IdleReaper`, timers, `closeTunnel` | 9.3 |
 | **9.5** | Phase 5 — Observability: byte accounting wiring, structured logs, `LogChannels::RELAY` | 9.4 |
@@ -584,7 +584,7 @@ phlix-shared and phlix-server changes for Phase 0 land first.
   - `phlix-docs/docs/dev/relay-protocol.md` — HTTP-proxy design (current ship)
   - `phlix-server/src/Hub/RelayMessageFramer.php` — existing binary framing
   - `phlix-server/src/Hub/RelayConsumer.php` — existing server-side relay client
-  - `src/Hub/RelaySessionManager.php` — hub-side session tracking
+  - `src/Hub/RelaySessionManager.php` — Hub-side session tracking
 - Workerman 5 WebSocket: the `onMessage` callback receives raw data after
   WS handshake. Binary frames are raw bytes. The WS layer does NOT
   parse our application-level binary framing — we handle it ourselves
@@ -592,7 +592,7 @@ phlix-shared and phlix-server changes for Phase 0 land first.
 - The `Relay` namespace (`src/Relay/`) does not exist yet — create it
   and register PSR-4 in `composer.json` under `Phlix\\Hub\\Relay\\`.
 - Both `IdleReaper` timer and heartbeat timer must be registered in
-  `HubServicesProvider::boot()` so they survive hub worker restarts.
+  `HubServicesProvider::boot()` so they survive Hub worker restarts.
 - `worker_node` in `relay_sessions` must be populated on tunnel open
   (use `posix_gethostname()` or a configured node name). This matters
   for multi-node deployments where worker process identity is needed.

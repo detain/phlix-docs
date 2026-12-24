@@ -1,6 +1,6 @@
 ---
 title: CLI Reference
-description: The bin/phlix console commands shipped with the server and hub, plus the standalone scripts they do not cover
+description: The bin/phlix console commands shipped with the server and Hub, plus the standalone scripts they do not cover
 ---
 
 # CLI Reference
@@ -46,25 +46,25 @@ commands are available.
 | --- | --- | --- |
 | `migrate` | — | Apply database migrations (`migrations/*.sql`). |
 | `library:list` | — | List all configured media libraries. |
-| `library:scan` | `{libraryId}` `[--rescan]` `[--force]` | Scan (or, with `--rescan`, fully re-read) a media library. |
+| `library:scan` | `<libraryId>` `[--rescan]` `[--force]` | Scan (or, with `--rescan`, fully re-read) a media library. |
 | `plugin:list` | — | List installed plugins and their enabled state. |
-| `plugin:enable` | `{name}` | Enable an installed plugin by name. |
-| `plugin:disable` | `{name}` | Disable an enabled plugin by name. |
+| `plugin:enable` | `<name>` | Enable an installed plugin by name. |
+| `plugin:disable` | `<name>` | Disable an enabled plugin by name. |
 | `plugin:install` | `{source}` | Install a plugin from a source URL. |
-| `plugin:uninstall` | `{name}` | Uninstall a plugin by name. |
+| `plugin:uninstall` | `<name>` | Uninstall a plugin by name. |
 | `backup:create` | `[--label=]` | Create a new server backup archive. |
 | `backup:list` | — | List stored server backups. |
-| `backup:restore` | `{backup}` `--confirm=<backup>` | Restore the server from a stored backup (destructive; `--confirm` must echo the backup ID verbatim). |
+| `backup:restore` | `<backup>` `--confirm=<backup>` | Restore the server from a stored backup (destructive; `--confirm` must echo the backup ID verbatim). |
 | `hwaccel:probe` | — | Probe for available hardware-acceleration encoders. |
 | `media:dedupe-paths` | `[--dry-run]` `[--apply]` `[--batch-size=500]` | Find and merge duplicate media items that share the same filesystem path (preview unless `--apply`). |
-| `user:create` | `{username}` `--email=` `--password=` or `--password-file=` `[--display-name=]` `[--json]` | Create a new user account (password hashed at rest). Prefer `--password-file=<path>` (or `--password-file=-` to read stdin) so the password never lands in argv, `ps` or shell history; a trailing newline is trimmed, and an explicit non-empty `--password=` wins over the file. |
+| `user:create` | `<username>` `--email=` `--password=` or `--password-file=` `[--display-name=]` `[--json]` | Create a new user account (password hashed at rest). Prefer `--password-file=<path>` (or `--password-file=-` to read stdin) so the password never lands in argv, `ps` or shell history; a trailing newline is trimmed, and an explicit non-empty `--password=` wins over the file. |
 | `user:list` | `[--status=pending\|active\|disabled]` `[--json]` | List users, optionally filtered by account status. |
-| `user:promote` | `{user}` `[--revoke]` `[--json]` | Promote a user to admin, or demote with `--revoke`. |
-| `user:approve` | `{user}` `[--json]` | Approve a user (set status to active). |
-| `user:reject` | `{user}` `[--json]` | Reject a pending user by deleting the account. |
-| `user:disable` | `{user}` `[--json]` | Disable a user (set status to disabled; last admin is protected). |
-| `user:delete` | `{user}` `[--force]` `[--json]` | Delete a user account (last admin is protected; `--force` skips only the confirmation prompt). |
-| `user:reset-password` | `{user}` `[--password=]` | Reset a user's password by username or email. |
+| `user:promote` | `<user>` `[--revoke]` `[--json]` | Promote a user to admin, or demote with `--revoke`. |
+| `user:approve` | `<user>` `[--json]` | Approve a user (set status to active). |
+| `user:reject` | `<user>` `[--json]` | Reject a pending user by deleting the account. |
+| `user:disable` | `<user>` `[--json]` | Disable a user (set status to disabled; last admin is protected). |
+| `user:delete` | `<user>` `[--force]` `[--json]` | Delete a user account (last admin is protected; `--force` skips only the confirmation prompt). |
+| `user:reset-password` | `<user>` `[--password=]` | Reset a user's password by username or email. |
 
 ### Server `migrate`
 
@@ -174,7 +174,7 @@ The command creates its own `library_scan_jobs` row up front (typed `scan` or
 `rescan`), streams `items_found` / `items_updated` / `current_path` onto it
 through the same throttled sink the background worker uses, and stamps
 `completed` / `failed` on exit — including when it is killed by `SIGTERM`,
-`SIGINT` or `SIGHUP`, so a cancelled run never strands a permanently-`running`
+`SIGINT` or `SIGHUP`, so a `cancelled` run never strands a permanently-`running`
 row. The admin **Libraries** page therefore shows a live badge and progress bar
 for a CLI scan just as it does for a web-triggered one.
 
@@ -355,13 +355,13 @@ available.
 | --- | --- | --- |
 | `migrate` | — | Apply database migrations (`migrations/*.sql`). |
 | `smoke:jwt` | — | Smoke-test the JWT create-validate round-trip. |
-| `user:create` | `{username}` `--email=` `[--password=]` `[--display-name=]` `[--json]` | Create a new hub user account. Omit `--password` to be prompted (hidden input) or, when not interactive, to read the password from one stdin line — either keeps it off argv. The Hub has no `--password-file` option. |
-| `user:list` | `[--json]` | List hub user accounts. |
-| `user:promote` | `{user}` `[--revoke]` `[--json]` | Promote a hub user to admin, or demote with `--revoke`. |
-| `user:delete` | `{user}` `[--force]` `[--json]` | Delete a hub user account (last admin is protected). |
-| `oauth:client:register` | `{client-id}` `{name}` `--redirect-uri=` `--scope=` `[--confidential]` `[--secret=]` | Register (or re-provision) an OAuth 2.0 client in the Hub client registry. |
+| `user:create` | `<username>` `--email=` `[--password=]` `[--display-name=]` `[--json]` | Create a new Hub user account. Omit `--password` to be prompted (hidden input) or, when not interactive, to read the password from one stdin line — either keeps it off argv. The Hub has no `--password-file` option. |
+| `user:list` | `[--json]` | List Hub user accounts. |
+| `user:promote` | `<user>` `[--revoke]` `[--json]` | Promote a Hub user to admin, or demote with `--revoke`. |
+| `user:delete` | `<user>` `[--force]` `[--json]` | Delete a Hub user account (last admin is protected). |
+| `oauth:client:register` | `<client-id>` `<name>` `--redirect-uri=` `--scope=` `[--confidential]` `[--secret=]` | Register (or re-provision) an OAuth 2.0 client in the Hub client registry. |
 | `oauth:client:list` | — | List every registered OAuth 2.0 client, including disabled and unusable rows. |
-| `oauth:client:disable` | `{client-id}` `[--revoke-tokens]` | Disable an OAuth 2.0 client so it can obtain no further grants (`--revoke-tokens` also kills live tokens). |
+| `oauth:client:disable` | `<client-id>` `[--revoke-tokens]` | Disable an OAuth 2.0 client so it can obtain no further grants (`--revoke-tokens` also kills live tokens). |
 | `requests:check-availability` | `[--json]` | Promote approved requests whose titles the configured Radarr/Sonarr backends report as imported. |
 
 ### Hub `migrate`
@@ -374,7 +374,7 @@ skipped by filename. Since HB-4.11 the table also carries a checksum column
 normalized) checksum diverges from the on-disk file is surfaced rather than
 silently skipped, and pre-checksum rows are backfilled without re-executing
 them. Unlike the server, the Hub has no idempotent-error-code squelch list —
-the tracking table is its sole idempotency mechanism, and every hub migration
+the tracking table is its sole idempotency mechanism, and every Hub migration
 ships `CREATE TABLE IF NOT EXISTS` as a belt-and-braces guard. It is the
 supported equivalent of `php scripts/run-migrations.php`.
 
@@ -473,7 +473,7 @@ Heartbeat loop has been started in the background.
 **Exit codes:**
 
 - `0` — Pairing completed successfully.
-- `1` — Error (network failure, invalid arguments, hub rejection).
+- `1` — Error (network failure, invalid arguments, Hub rejection).
 
 See `Phlix\Hub\HubClient` and `docs/dev/pairing-protocol.md`.
 

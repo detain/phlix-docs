@@ -83,7 +83,7 @@ All API calls are plain HTTP GET requests. Responses are JSON unless noted other
 
 HDHomeRun provides HLS streams via URL pattern:
 ```text
-http://{device_ip}/watch?channel={channel_number}
+http://<device_ip>/watch?channel=<channel_number>
 ```
 
 The response redirects to an HLS variant playlist (`.m3u8`) with segmented `.ts` files.

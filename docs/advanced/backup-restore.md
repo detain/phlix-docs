@@ -20,7 +20,7 @@ Phlix needs three things to survive a disaster: the **database** (users, watch h
 The same state lives at different paths on a systemd install versus the stock Docker
 stack. Every command in this page uses the **systemd layout** (install dir
 `/var/www/phlix`, env file `/etc/phlix/env`); substitute your own install dir if you
-chose another. For the Docker layout, see [section 4](#4-docker--docker-compose-backup).
+chose another. For the Docker layout, see [section 4](#_4-docker-docker-compose-backup).
 
 | Store | systemd install | stock Docker stack |
 |-------|-----------------|--------------------|
@@ -536,7 +536,7 @@ Active transcode job state is not recoverable anyway — excluding it saves spac
 
 ---
 
-## 6. Next Steps
+## 6. See Also
 
 - [Troubleshooting](../troubleshooting.md) — general recovery help if restore has unexpected issues, including reading server logs in `.logs/`
 - [Reverse proxy](reverse-proxy.md) — verify your server is correctly exposed after restore

@@ -671,7 +671,7 @@ composer install --no-dev --dry-run  # verify no conflicts
 
 ---
 
-## Next Steps
+## See Also
 
 - [`docs/plugins/developer-guide.md`](../plugins/developer-guide.md) — full author-facing guide (lifecycle, types, distribution, FAQ).
 - [`docs/plugins/manifest.md`](../plugins/manifest.md) — exhaustive `plugin.json` field reference.
@@ -681,7 +681,7 @@ composer install --no-dev --dry-run  # verify no conflicts
 
 ---
 
-## 6. See also
+## 6. See Also
 
 - [`docs/plugins/developer-guide.md`](../plugins/developer-guide.md)
   — the plugin author's view.

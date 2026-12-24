@@ -162,7 +162,7 @@ See [Last.fm Integration](/integrations/lastfm) and [Scrobbler Plugins](/develop
 
 ---
 
-## Related Pages
+## See Also
 
 - [Music Library](/libraries/music) — Supported formats and tag field reference
 - [Last.fm Integration](/integrations/lastfm) — Scrobbling setup

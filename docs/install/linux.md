@@ -468,7 +468,7 @@ WantedBy=multi-user.target
 The `ReadWritePaths=` line above is the fresh-install list; the default HLS segment cache
 (`PHLIX_SEGMENT_DIR=/var/phlix/hls`, §7) sits under the listed `/var/phlix`. On
 pre-existing units `install.sh --update` idempotently appends missing paths —
-`/var/www/phlix/var` (plugin/theme writes), `/var/www/phlix/config` (hub-pairing Ed25519
+`/var/www/phlix/var` (plugin/theme writes), `/var/www/phlix/config` (Hub-pairing Ed25519
 key state), `/var/artwork`, `/var/subtitles` (downloaded subtitle writes),
 `/var/cache/phlix/anidb`, and a non-default `PHLIX_SEGMENT_DIR`. If you installed by hand
 and use subtitle downloads, add `/var/subtitles` to the line yourself.
@@ -625,7 +625,7 @@ left alone — `sudo apt remove …` / `sudo ufw delete …` to remove them.
 | `--db-name`/`--db-user`/`--db-pass`/`--db-host`/`--db-port` | MySQL identity. `config/database.php` reads every connection parameter from the environment (`DB_DATABASE`/`DB_USER`/`DB_PASSWORD`/`DB_HOST`/`DB_PORT`), defaulting to `127.0.0.1:3306` / `phlix` / `phlix` for a single-host install. |
 | `--http-port PORT` | HTTP listen port (default `8096`) |
 | `--tmdb-api-key KEY` | Optional TMDB API key |
-| `--hub-url URL` | Optional `PHLIX_HUB_URL` for hub relay pairing |
+| `--hub-url URL` | Optional `PHLIX_HUB_URL` for Hub relay pairing |
 | `--service-user USER` | System user to run as (default `phlix` — dedicated, created if missing) |
 | `--branch NAME` | Git branch (or tag, fresh install only) to install (default `master`; `--update` takes a branch, not a tag) |
 | `--tls`/`--no-tls`/`--no-proxy` | Force TLS / plain HTTP / skip managed HAProxy |
@@ -777,7 +777,7 @@ the coroutine runtime on every push.
 
 ---
 
-## Next Steps
+## See Also
 
 - [First run](/first-run) — create the first account (it becomes the administrator) at `http://your-server:8096`
 - [Docker install](/install/docker) — alternative install method using containers

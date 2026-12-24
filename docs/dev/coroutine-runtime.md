@@ -14,7 +14,7 @@ description: The Swoole coroutine runtime model behind Workerman 5, its entry-po
 > `static` properties / `global` / `$GLOBALS`.** For per-request state:
 > the **server** uses `Phlix\Server\Http\RequestContext` (a wrapper
 > around `support\Context`, which the eventLoop isolates per coroutine);
-> the **hub** carries per-request state on the `Request` object itself
+> the **Hub** carries per-request state on the `Request` object itself
 > (`$request->userId` etc.) and has no ambient-context consumers — its
 > former `RequestContext` wrapper was retired 2026-10-02 at hub
 > `7748d79` (see §3).
@@ -50,7 +50,7 @@ What that buys us:
 |---|---|
 | `Worker::$eventLoop = \Workerman\Events\Swoole::class` | Workerman uses Swoole's reactor instead of its own select-based loop. Required for coroutines. |
 | `Swoole\Runtime::enableCoroutine(SWOOLE_HOOK_ALL)` | PHP's blocking I/O (`file_get_contents`, `curl_exec`, `PDO`, `sleep`/`usleep`/`time_nanosleep`, DNS, sockets, streams, …) is transparently rewritten to yield to the coroutine scheduler instead of blocking the worker thread. |
-| Per-request handlers in coroutines | Concurrent requests on the same worker can interleave, so a slow request generally no longer stalls its neighbours. **Not universally** — see the exceptions register below. |
+| Per-request handlers in coroutines | Concurrent requests on the same worker can interleave, so a slow request generally no longer stalls its neighbors. **Not universally** — see the exceptions register below. |
 
 The graceful-fallback `else` branch keeps `composer install` + the test
 suite working on dev hosts that haven't compiled `ext-swoole` yet. Once
@@ -162,7 +162,7 @@ posture strictly more true. The server-side copy had already diverged
 before that: SV-6 pruned its dead members and it grew the
 profile/cancel-group keys, so the two "identical wrappers" the original
 0.2b/0.2c text promised stopped being identical on the server well
-before the Hub twin's retirement. If hub code ever genuinely needs
+before the Hub twin's retirement. If Hub code ever genuinely needs
 per-request state that must not travel on `Request`, that is a new
 design decision, not a copy-paste of the server wrapper.
 
@@ -286,7 +286,7 @@ or `phlix-hub/src/Http/`:
   `Phlix\Server\Http\RequestContext` in the server (wrapping
   `support\Context`) or thread it on the `Request` object in the Hub
   (the Hub's former `RequestContext` wrapper was retired 2026-10-02 at
-  hub `7748d79`) — never on a `static` somewhere.
+  Hub `7748d79`) — never on a `static` somewhere.
 
 ---
 

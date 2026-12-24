@@ -426,9 +426,9 @@ curl ifconfig.me
 
 ---
 
-## 7. Next Steps
+## 7. See Also
 
 - [Remote Access via the Hub](../hub/remote-access.md) — the easiest remote access option using the Hub relay
 - [Claim Your Server's Public Hostname](../hub/claim-server.md) — set up `*.phlix.media` subdomain for your server
-- [Self-Host the Hub](../hub/self-host-the-hub.md) — run your own hub instance for full control
+- [Self-Host the Hub](../hub/self-host-the-hub.md) — run your own Hub instance for full control
 - [Reverse proxy](reverse-proxy.md) — verify your server is correctly exposed for remote access

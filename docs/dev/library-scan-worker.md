@@ -194,8 +194,8 @@ book or audiobook library reports a non-zero `items_found` with `items_updated`
 stuck at `0` for its whole life, and then completes. Do not "fix" a `0 / n` reading
 by assuming the counter is broken.
 
-::: warning Specialised scanners stay coarse
-`LibraryManager::scanLibrary()` early-returns into the specialised
+::: warning Specialized scanners stay coarse
+`LibraryManager::scanLibrary()` early-returns into the specialized
 **music / photo / book / audiobook** managers (`scanMusicLibrary()`,
 `scanPhotoLibrary()`, `scanBookLibrary()`, `scanAudiobookLibrary()`) **before**
 the progress-sink wiring. Those paths do **not** pass `$onProgress` through, so

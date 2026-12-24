@@ -5,13 +5,13 @@ description: The bootstrap path and dependency-injection container of the Phlix 
 
 # Server architecture
 
-This page summarises the bootstrap path and the dependency-injection container
+This page summarizes the bootstrap path and the dependency-injection container
 used by the Phlix Media Server. It is the developer-facing companion to the
 top-level `CLAUDE.md` / `AGENTS.md`.
 
 ## Bootstrap & container
 
-Since 0.10.0 the server bootstrap is centred on a PSR-11 container built by
+Since 0.10.0 the server bootstrap is centered on a PSR-11 container built by
 `Phlix\Common\Container\ContainerFactory`. The factory composes four service
 providers and returns a `\Psr\Container\ContainerInterface` instance. Both
 `start.php` (the sole server entry point — the old `public/index.php` was
@@ -227,8 +227,8 @@ $db->expects($this->once())
 
 | Convention | Value |
 |-----------|-------|
-| Location | `tests/Unit/{Module}/{Class}Test.php` |
-| Namespace | `Phlix\Tests\Unit\{Module}` |
+| Location | `tests/Unit/<Module>/<Class>Test.php` |
+| Namespace | `Phlix\Tests\Unit\<Module>` |
 | Base class | `PHPUnit\Framework\TestCase` |
 | BDD-style output | `./vendor/bin/phpunit --testdox` |
 

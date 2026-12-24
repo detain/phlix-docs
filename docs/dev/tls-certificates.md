@@ -31,8 +31,8 @@ Operators must provision TLS certificates out-of-band. Place
 certificates in the configured `certs_dir` using the following structure:
 
 ```text
-{certs_dir}/
-  {subdomain}.phlix.media/
+<certs_dir>/
+  <subdomain>.phlix.media/
     fullchain.pem   # Certificate chain
     privkey.pem      # Private key
 ```
@@ -49,7 +49,7 @@ Use the enrollment API to claim a subdomain:
 
 ```bash
 curl -X POST /api/v1/servers/{id}/subdomain \
-  -H "Authorization: Bearer {token}"
+  -H "Authorization: Bearer <token>"
 ```
 
 The response will include your assigned subdomain (e.g. `abc12345.phlix.media`).
@@ -58,12 +58,12 @@ The response will include your assigned subdomain (e.g. `abc12345.phlix.media`).
 
 | File         | Path                                           |
 | ------------ | ---------------------------------------------- |
-| Certificate  | `{certs_dir}/{subdomain}.phlix.media/fullchain.pem` |
-| Private key  | `{certs_dir}/{subdomain}.phlix.media/privkey.pem` |
+| Certificate  | `<certs_dir>/<subdomain>.phlix.media/fullchain.pem` |
+| Private key  | `<certs_dir>/<subdomain>.phlix.media/privkey.pem` |
 
 ### Self-Signed Certificates (Development)
 
-For development or environments without hub subdomain allocation,
+For development or environments without Hub subdomain allocation,
 self-signed certificates can be used.
 
 **Generation:**
@@ -96,7 +96,7 @@ to that bind form is in flight in those repos — see the
 The intended design for automated certificate provisioning:
 
 ### Flow (Not Implemented)
-1. Server enrolls with hub
+1. Server enrolls with Hub
 2. Server claims subdomain via `POST /api/v1/servers/{id}/subdomain`
 3. **FUTURE:** Hub provisions Let's Encrypt certificate via ACME DNS-01 challenge
 4. Hub returns certificate paths in the response
@@ -116,6 +116,6 @@ The intended design for automated certificate provisioning:
 ## Security Considerations
 
 - Private keys should have restricted permissions (0600)
-- The application stores no certificates (there is no certificate-path config; TLS terminates at the reverse proxy — see "Self-Signed Certificates (Development)" above). On managed hosts, back up certbot's `/etc/letsencrypt/` — the `live/` symlinks, `archive/` keys, and `renewal-hooks/deploy/` scripts the haproxy and hub surfaces depend on — not an application path
+- The application stores no certificates (there is no certificate-path config; TLS terminates at the reverse proxy — see "Self-Signed Certificates (Development)" above). On managed hosts, back up certbot's `/etc/letsencrypt/` — the `live/` symlinks, `archive/` keys, and `renewal-hooks/deploy/` scripts the haproxy and Hub surfaces depend on — not an application path
 - Let's Encrypt certificates expire after 90 days
 - Self-signed certificates should only be used in development

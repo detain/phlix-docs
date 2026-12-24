@@ -7,7 +7,7 @@ description: Granting Hub users access to your libraries — invite links today 
 
 ## TL;DR
 
-Library sharing grants a hub user access to one of your libraries. In the current
+Library sharing grants a Hub user access to one of your libraries. In the current
 UI the only way to create a share is an **invite link** — you pick a server,
 optionally a library, and a permission level, then send the recipient the URL. The
 `POST /api/v1/me/shares` API can also create a share directly from a collaborator's
@@ -164,12 +164,12 @@ All endpoints require authentication (`Authorization: Bearer <jwt>` or the `phli
 
 **Reason:** The dropdown reads the Hub's snapshot of that server's libraries, which the server pushes to the Hub over its relay heartbeats. A server that isn't currently reaching the Hub — or has none configured — yields an empty list.
 
-**Fix:** Make sure the server is online with its hub relay connected, and that the server has at least one library configured. Then retry.
+**Fix:** Make sure the server is online with its Hub relay connected, and that the server has at least one library configured. Then retry.
 
 ### 2. Share target email not found (API-direct shares only)
 
 ::: info
-This only applies if you call the API directly — no hub page sends this request.
+This only applies if you call the API directly — no Hub page sends this request.
 Normal sharing is done with [invite links](./invite-links.md), which are not tied
 to any email address.
 :::
@@ -180,7 +180,7 @@ to any email address.
 - The collaborator's email address is not registered on the Hub.
 - There is a typo in the email address.
 
-**Fix:** Ask the collaborator to create a hub account with the email address you want to share with, then try again.
+**Fix:** Ask the collaborator to create a Hub account with the email address you want to share with, then try again.
 
 ### 3. Collaborator cannot see the shared library
 
@@ -210,8 +210,8 @@ endpoint does not accept an expiry.)
 
 ---
 
-## Next Steps
+## See Also
 
-- [Share with Friends](./share-with-friends.md) — invite links and email-based sharing (for users without hub accounts).
+- [Share with Friends](./share-with-friends.md) — invite links and email-based sharing (for users without Hub accounts).
 - [Invite Links](./invite-links.md) — shareable links with max-use and expiry for one-off sharing.
-- [What is the Hub?](./what-is-the-hub.md) — overview of all hub features and account management.
+- [What is the Hub?](./what-is-the-hub.md) — overview of all Hub features and account management.

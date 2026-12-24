@@ -157,7 +157,7 @@ erDiagram
 
 **Migration:** `001_users.sql`
 
-The authoritative directory of hub accounts. Hub signup and login read
+The authoritative directory of Hub accounts. Hub signup and login read
 from here; everything else (servers, sharing, webhooks) hangs off the
 user row.
 
@@ -167,7 +167,7 @@ user row.
 - `password_hash` `VARCHAR(255)` — Argon2ID (PHP `password_hash`,
   `PASSWORD_ARGON2ID`).
 - `display_name` `VARCHAR(128)` — optional friendly name.
-- `is_admin` `TINYINT(1)` — `1` grants hub-admin UI access.
+- `is_admin` `TINYINT(1)` — `1` grants Hub-admin UI access.
 - `created_at`, `updated_at` `DATETIME`.
 
 **Indexes:** primary `id`; unique `uk_users_username`; unique
@@ -252,8 +252,8 @@ Recent heartbeats from each server. Used to power the dashboard's
 - `version`, `uptime_seconds`, `active_sessions`,
   `active_transcodes` — heartbeat payload.
 - `hostname_candidates_json` `TEXT` — fresh hostname candidates the
-  hub uses to refresh the parent `servers.hostname_candidates_json`.
-- `received_at` `DATETIME` — hub clock, set on insert
+  Hub uses to refresh the parent `servers.hostname_candidates_json`.
+- `received_at` `DATETIME` — Hub clock, set on insert
   (`DEFAULT CURRENT_TIMESTAMP`).
 - `sent_at` `DATETIME NULL` — server clock at heartbeat send time,
   populated from `HeartbeatDto::$timestamp`
@@ -314,7 +314,7 @@ finalise it on disconnect.
 
 - `id` `CHAR(36)` — UUID.
 - `server_id` `CHAR(36)` — FK → `servers.id` (CASCADE).
-- `worker_node` `VARCHAR(128)` — which hub worker terminates the
+- `worker_node` `VARCHAR(128)` — which Hub worker terminates the
   WS (matters in multi-node deployments).
 - `opened_at`, `closed_at` `DATETIME`.
 - `bytes_in`, `bytes_out` `BIGINT UNSIGNED`.

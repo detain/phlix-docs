@@ -7,7 +7,7 @@ description: Scaling a Hub across instances — stateless JWT, MariaDB-backed st
 
 ## TL;DR
 
-Hub persistent state — users, server registry, grants, and audit logs — lives entirely in MariaDB; there is no Redis. JWT validation is stateless (HS256, no server-side session store). Horizontal scaling is straightforward for the HTTP API: add hub instances behind a load balancer and point them all at the same database. The one caveat is the relay: relay tunnel and session state is held **in-process** by each hub instance (Workerman `RelaySessionManager`/`TunnelManager`), so a server's relay tunnel is bound to the single instance that holds it — use sticky sessions so each server's connection consistently lands on the same instance. Database backups use `mysqldump` with binlog for point-in-time recovery; offsite copies go to S3/R2 with 30-day retention. Restore drills should be run quarterly to catch corrupt or incomplete backups before a real disaster. RTO target is under 15 minutes with automated failover; RPO is under 4 hours.
+Hub persistent state — users, server registry, grants, and audit logs — lives entirely in MariaDB; there is no Redis. JWT validation is stateless (HS256, no server-side session store). Horizontal scaling is straightforward for the HTTP API: add Hub instances behind a load balancer and point them all at the same database. The one caveat is the relay: relay tunnel and session state is held **in-process** by each Hub instance (Workerman `RelaySessionManager`/`TunnelManager`), so a server's relay tunnel is bound to the single instance that holds it — use sticky sessions so each server's connection consistently lands on the same instance. Database backups use `mysqldump` with binlog for point-in-time recovery; offsite copies go to S3/R2 with 30-day retention. Restore drills should be run quarterly to catch corrupt or incomplete backups before a real disaster. RTO target is under 15 minutes with automated failover; RPO is under 4 hours.
 
 | Metric | Target |
 |---|---|
@@ -15,7 +15,7 @@ Hub persistent state — users, server registry, grants, and audit logs — live
 | RPO | < 4 hours |
 | Hub instances | 2+ recommended |
 | DB replication | MariaDB Galera (multi-master) or single primary + read replica |
-| Relay state | In-process per hub instance (not shared); requires sticky sessions |
+| Relay state | In-process per Hub instance (not shared); requires sticky sessions |
 | Backup retention | 30 days offsite |
 
 ---
@@ -25,8 +25,8 @@ Hub persistent state — users, server registry, grants, and audit logs — live
 ### Architecture Overview
 
 - Persistent state lives entirely in MariaDB (users, server registry, grants, audit logs); there is no Redis
-- Relay tunnel/session state is **not** persisted — it is held in-process by each hub instance's Workerman `RelaySessionManager`/`TunnelManager`, so it is per-instance and not shared
-- Multiple hub instances share the same database behind a load balancer
+- Relay tunnel/session state is **not** persisted — it is held in-process by each Hub instance's Workerman `RelaySessionManager`/`TunnelManager`, so it is per-instance and not shared
+- Multiple Hub instances share the same database behind a load balancer
 - Each server maintains one persistent relay-tunnel connection (plain `ws://` unless you enable [relay TLS](/security/hardening) on both ends); that connection must stick to the instance that holds its tunnel, so route servers via sticky sessions (source IP hash)
 - Docker Swarm or Kubernetes for orchestration; `docker-compose up --scale phlix-hub=2` for simple HA
 
@@ -91,7 +91,7 @@ upstream phlix_hub_backend {
 }
 ```
 
-- Without sticky sessions, a server's relay-tunnel connection would be routed to different hub instances, breaking relay state
+- Without sticky sessions, a server's relay-tunnel connection would be routed to different Hub instances, breaking relay state
 - For Kubernetes: use an Ingress with `sessionAffinity: ClientIP`
 - For Docker Swarm: use `docker-compose up --scale phlix-hub=2` with a compatible reverse proxy
 
@@ -226,7 +226,7 @@ curl -s -H "Authorization: Bearer $ADMIN_JWT" \
   # On the read replica, stop writes and promote:
   STOP SLAVE;
   RESET SLAVE ALL;
-  # Update hub connection strings to point at new primary
+  # Update Hub connection strings to point at new primary
   ```
 - **RTO:** < 15 minutes (automated failover preferred)
 - **RPO:** < 4 hours (last full backup + binlog replay)
@@ -234,8 +234,8 @@ curl -s -H "Authorization: Bearer $ADMIN_JWT" \
 ### Relay Tunnels Dropped (instance restart / failover)
 
 - **Symptom:** Active relay sessions on a restarted or failed-over instance drop; clients must reconnect after timeout (~30s)
-- **Cause:** Relay tunnel/session state is held in-process per hub instance (`RelaySessionManager`/`TunnelManager`); it is not persisted anywhere, so it does not survive that instance restarting or its connections moving to another instance
-- **Recovery:** Servers reconnect automatically; clients resume from their own last reported stream position (server-side), not from any hub-held state
+- **Cause:** Relay tunnel/session state is held in-process per Hub instance (`RelaySessionManager`/`TunnelManager`); it is not persisted anywhere, so it does not survive that instance restarting or its connections moving to another instance
+- **Recovery:** Servers reconnect automatically; clients resume from their own last reported stream position (server-side), not from any Hub-held state
 - **RTO:** < 5 minutes (servers re-establish relay tunnels after reconnect)
 - **RPO:** N/A (no persistent relay state is needed for playback resumption)
 
@@ -264,7 +264,7 @@ curl -s -H "Authorization: Bearer $ADMIN_JWT" \
 
 ### Sticky Sessions Missing (relay tunnels break across instances)
 
-**Symptom:** With more than one hub instance, server relay tunnels flap or relay sessions appear to vanish; the admin dashboard shows inconsistent relay-session counts.
+**Symptom:** With more than one Hub instance, server relay tunnels flap or relay sessions appear to vanish; the admin dashboard shows inconsistent relay-session counts.
 
 **Cause:** Relay tunnel/session state is held in-process per instance (`RelaySessionManager`/`TunnelManager`) and is not shared. Without sticky sessions, a server's connection (or its frames) can be routed to an instance that does not hold its tunnel.
 
@@ -294,19 +294,19 @@ curl -s -H "Authorization: Bearer $ADMIN_JWT" \
 
 ### Load Balancer Health Check Misconfigured (routes to unhealthy instance)
 
-**Symptom:** Users see 502s or connection timeouts; hub logs show requests from unhealthy instance.
+**Symptom:** Users see 502s or connection timeouts; Hub logs show requests from unhealthy instance.
 
 **Cause:** Health check interval too long (e.g. 60s); or you rely solely on `/health`, which is a static liveness payload that checks nothing — it returns 200 even when the instance is actually degraded (DB connection pool depleted, relay tunnels exhausted), so the load balancer keeps routing to a broken instance.
 
 **Fix:** Use `/health` only as a liveness probe (process up / not up) and keep the interval tight — `interval: 5s`, `timeout: 3s`. For deeper health, layer on out-of-band checks your tooling controls: probe the DB, and poll `/api/v1/admin/dashboard/summary` for relay-session counts; drain an instance from the pool when those checks fail. Test the health check manually before deploying.
 
-**Prevention:** Canary deploy new hub versions with brief health check window; monitor both healthy and unhealthy state transitions in alerting.
+**Prevention:** Canary deploy new Hub versions with brief health check window; monitor both healthy and unhealthy state transitions in alerting.
 
 ---
 
-## Next Steps
+## See Also
 
-- [Hub-admin capacity planning](capacity-planning.md) — sizing hub hardware for your user base
-- [Hub claim and setup](../hub/claim-server.md) — understanding server claiming and hub identity
+- [Hub-admin capacity planning](capacity-planning.md) — sizing Hub hardware for your user base
+- [Hub claim and setup](../hub/claim-server.md) — understanding server claiming and Hub identity
 - [Hub relay tunnel](relay-tuning.md) — how the relay tunnel actually works under the hood
-- [Hub-admin install & first boot](install.md) — hub setup and admin account creation
+- [Hub-admin install & first boot](install.md) — Hub setup and admin account creation

@@ -34,7 +34,7 @@ tunnel, which works regardless. The mechanics live in
 
 You do **not** need port forwarding, UPnP, or a reverse proxy to get remote access via
 the Hub — those are the *self-managed* routes, useful when you want direct control,
-higher throughput, or no dependency on a hub relay at all:
+higher throughput, or no dependency on a Hub relay at all:
 
 - **Direct access without the relay** (UPnP-IGD auto-mapping, manual port forwarding,
   DMZ, IPv6, reverse proxy): the full step-by-step guide is
@@ -42,10 +42,10 @@ higher throughput, or no dependency on a hub relay at all:
 - **A VPN back home** (WireGuard/Tailscale): another way to make a server "local"
   from anywhere; no Phlix-specific setup.
 
-## Troubleshooting (hub path)
+## Troubleshooting (Hub path)
 
 - **Relay works but direct candidates never win:** almost always the port trap above.
-- **Everything is slow:** the relay caps out where your hub's tunnel does; prefer a
+- **Everything is slow:** the relay caps out where your Hub's tunnel does; prefer a
   working direct candidate or a reverse proxy for heavy streaming.
 - **Server shows unclaimed/offline:** re-check the claim per
   [Claim your server](claim-server.md) — the relay depends on the server's outbound

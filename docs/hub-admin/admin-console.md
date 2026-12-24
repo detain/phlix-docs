@@ -6,7 +6,7 @@ description: The Hub's web admin console — pages, access control, and the admi
 # Hub Admin Console
 
 The Hub ships a **web admin console** built on the shared **`@phlix/ui`** design system (the same
-admin shell the Phlix media server uses, composed with a hub-specific page set). It lives inside the
+admin shell the Phlix media server uses, composed with a Hub-specific page set). It lives inside the
 Hub's Vue single-page app at **`/app/admin/*`** and is gated to admins.
 
 > **Server vs Hub.** The media server's admin console is a React app at `/admin` (see

@@ -7,6 +7,8 @@ description: EPUB, PDF, and CBZ libraries with OPDS 1.2 feeds — and the fact t
 
 **Since:** phlix-ui 0.17.0
 
+## TL;DR
+
 The books library provides support for electronic book formats (EPUB, PDF, CBZ) with OPDS (Open Publication Distribution System — a standard catalog feed format for ebooks) 1.2 feed generation for third-party client compatibility.
 
 ::: danger A book scan extracts NO metadata from the book file

@@ -25,7 +25,7 @@ The top section always shows:
 |---|---|
 | **Server Name** | The name you gave the server when you claimed it. |
 | **Version** | The running `phlix-server` version (e.g. `0.9.4`). |
-| **Status** | `online` (green badge) or `offline` (grey badge). Derived from the last heartbeat timestamp — a server that has not reported in over 2 minutes is considered offline. |
+| **Status** | `online` (green badge) or `offline` (gray badge). Derived from the last heartbeat timestamp — a server that has not reported in over 2 minutes is considered offline. |
 | **Last Seen** | When the server last sent a heartbeat — shown as a relative time (e.g. "2 minutes ago") and as an absolute datetime on hover. |
 | **Hostname Candidates** | Zero or more hostnames or IP addresses the server is advertising. These are the values the server reports as its possible network addresses. |
 
@@ -162,7 +162,7 @@ The server detail page is a client-side-rendered shell. Once loaded, the page fe
 
 **Symptom:** The server detail page shows "You do not have permission to view this server."
 
-**Reason:** The server exists but is owned by a different hub account.
+**Reason:** The server exists but is owned by a different Hub account.
 
 **Fix:** Only the Hub account that claimed a server can view its detail page. Contact the owner if you need access.
 
@@ -189,8 +189,8 @@ The server detail page is a client-side-rendered shell. Once loaded, the page fe
 
 ---
 
-## Next Steps
+## See Also
 
-- [Claim a Server](./claim-server.md) — how to add a server to your hub account.
-- [Library Sharing](./library-sharing.md) — share library access with other hub users.
-- [What is the Hub?](./what-is-the-hub.md) — overview of all hub features.
+- [Claim a Server](./claim-server.md) — how to add a server to your Hub account.
+- [Library Sharing](./library-sharing.md) — share library access with other Hub users.
+- [What is the Hub?](./what-is-the-hub.md) — overview of all Hub features.

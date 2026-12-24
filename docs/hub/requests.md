@@ -9,7 +9,7 @@ description: Requesting movies and shows through a Jellyseerr-class UI, with app
 
 Hub's media request system lets users request movies and TV shows through a Jellyseerr-class UI. When an admin approves a request, the Hub automatically adds the title to Radarr (movies) or Sonarr (series) for download and import into the library.
 
-Admin approval is the default, not a requirement: a hub can turn on [auto-approve](#skipping-approval-auto-approve) so new requests go to Radarr/Sonarr without waiting for an admin.
+Admin approval is the default, not a requirement: a Hub can turn on [auto-approve](#skipping-approval-auto-approve) so new requests go to Radarr/Sonarr without waiting for an admin.
 
 ---
 
@@ -96,14 +96,14 @@ services:
 
 ### Skipping approval (auto-approve)
 
-By default every request waits in the queue as `pending` until an admin approves or denies it — the workflow §3 describes. The `requests.auto_approve` hub setting (boolean, **default `false`**) removes that step:
+By default every request waits in the queue as `pending` until an admin approves or denies it — the workflow §3 describes. The `requests.auto_approve` Hub setting (boolean, **default `false`**) removes that step:
 
 - **Where to set it.** At boot with `HUB_REQUESTS_AUTO_APPROVE` (`true`, `1`, `yes` or `on`), or at runtime from **Hub Admin → Settings** (`/app/admin/settings`, backed by `PUT /api/v1/admin/settings`) — see [Hub Admin Console → Settings](../hub-admin/admin-console.md#settings). The Hub re-reads the setting for every new request, so a change applies without a restart.
-- **What changes.** Each new request is still stored as `pending` first; the Hub then immediately runs the same approval as `POST /api/v1/admin/requests/{id}/approve` and sends the title to Radarr/Sonarr. When that succeeds, the create response already shows status `approved`.
+- **What changes.** Each new request is still stored as `pending` first; the Hub then immediately runs the same approval as `POST /api/v1/admin/requests/<request-id>/approve` and sends the title to Radarr/Sonarr. When that succeeds, the create response already shows status `approved`.
 - **When it fails.** Auto-approval is best-effort. If the approval fails (Arr unreachable, integration disabled, wrong API key — see §6), the request simply stays `pending` in the admin queue for manual review, and the Hub logs the underlying Arr warning (for example `Radarr addMovie failed` or `Cannot approve movie request: Radarr not configured`). Filing the request itself never fails because of it.
 - **Notifications.** The user gets the usual submission notification. The separate "approved" notification is sent only by the manual approve endpoint, so a user whose request was auto-approved does not receive it.
 
-> **Warning:** With auto-approve on, there is no admin review: any signed-in user's request is sent straight to Radarr/Sonarr and starts a download. Enable it only on a hub where you trust everyone who can file requests.
+> **Warning:** With auto-approve on, there is no admin review: any signed-in user's request is sent straight to Radarr/Sonarr and starts a download. Enable it only on a Hub where you trust everyone who can file requests.
 
 ---
 
@@ -152,7 +152,7 @@ Each request shows:
 
 > If [auto-approve](#skipping-approval-auto-approve) is on, the Hub runs this approval step itself as soon as a request is filed; only requests whose automatic approval failed are left here for an admin.
 
-**Approve** — `POST /api/v1/admin/requests/{id}/approve`
+**Approve** — `POST /api/v1/admin/requests/<request-id>/approve`
 
 The Hub calls the appropriate Arr API:
 
@@ -161,7 +161,7 @@ The Hub calls the appropriate Arr API:
 
 Both use the first available quality profile and the existing root folder from the Arr instance. The request status transitions to `approved`.
 
-**Deny** — `POST /api/v1/admin/requests/{id}/deny`
+**Deny** — `POST /api/v1/admin/requests/<request-id>/deny`
 
 ```json
 {
@@ -269,8 +269,8 @@ curl -H "X-Api-Key: your-api-key" \
 
 ---
 
-## 7. Next Steps
+## 7. See Also
 
 - [API Reference: Media Requests](../reference/api/hub-media-requests.md) — full endpoint and response shapes
-- [What is the Hub](./what-is-the-hub.md) — overview of hub features and access management
+- [What is the Hub](./what-is-the-hub.md) — overview of Hub features and access management
 - [Shared Libraries with Friends](./share-with-friends.md) — share libraries after requests are fulfilled

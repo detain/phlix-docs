@@ -57,7 +57,7 @@ To switch servers later, sign out and back in (the picker returns). To go back t
 
 - The channel speaks plain, unencrypted WebSocket (`ws://`) directly to your server's SyncPlay port **8097**.
 - Roku's socket API has no TLS support at all, so `wss://` is impossible for this client.
-- The Hub relay's HTTP proxy carries no WebSocket traffic, so hub mode has no path to the worker: the Watch Together overlay opens with "Watch Together isn't available in hub mode yet".
+- The Hub relay's HTTP proxy carries no WebSocket traffic, so Hub mode has no path to the worker: the Watch Together overlay opens with "Watch Together isn't available in Hub mode yet".
 - On a LAN this works as-is; remotely you would need the server's plaintext `:8097` reachable by the Roku (not recommended without a VPN).
 :::
 
@@ -81,7 +81,7 @@ To switch servers later, sign out and back in (the picker returns). To go back t
 
 **Fix:** Download the current `phlix.zip` from the [releases page](https://github.com/detain/phlix-roku-client/releases) and install it through the device web interface again (`http://<ROKU_IP>` → Installer) — the same channel ID is replaced in place, and your saved server address and session survive the update.
 
-## Next Steps
+## See Also
 
 - [Casting](./casting.md) — your Roku box as a cast target from another Phlix app
 - [Tizen](./tizen.md) — Samsung Smart TV app

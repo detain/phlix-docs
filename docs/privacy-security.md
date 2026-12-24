@@ -74,7 +74,7 @@ When traffic **is** relayed through the Hub, all of the above passes through the
 
 Phlix's API authenticates with **JWTs** ([what's a bearer token?](/glossary)). Who *holds* the token depends on the client class:
 
-- **Cookie custody** — a same-origin browser session of the web portal. On login the server (or hub) sets `HttpOnly` + `Secure` + `SameSite=Lax` session and refresh cookies alongside the JSON response, and the app sends them with every same-origin call. Scripts on the page can read **neither** token — there is no `localStorage` copy to exfiltrate.
+- **Cookie custody** — a same-origin browser session of the web portal. On login the server (or Hub) sets `HttpOnly` + `Secure` + `SameSite=Lax` session and refresh cookies alongside the JSON response, and the app sends them with every same-origin call. Scripts on the page can read **neither** token — there is no `localStorage` copy to exfiltrate.
 - **Bearer custody** — apps pointed at a cross-origin API base, and every non-browser client (TVs, phones, consoles, CLI). The token is held by the app and sent as an `Authorization: Bearer` header, which no browser will auto-attach.
 
 Be aware of the trade-offs this makes:
@@ -181,7 +181,7 @@ The server validates Hub JWTs using the Hub's JWKS endpoint — no shared secret
 
 ### VPN / tunnel remote access
 
-Phlix ships no VPN of its own; the documented no-port-forward options are **Cloudflare Tunnel, WireGuard, or Tailscale** (see [Remote access without a hub](/advanced/remote-access-without-hub)):
+Phlix ships no VPN of its own; the documented no-port-forward options are **Cloudflare Tunnel, WireGuard, or Tailscale** (see [Remote access without a Hub](/advanced/remote-access-without-hub)):
 
 - Traffic stays off the public internet when using a WireGuard/Tailscale VPN or a Cloudflare Tunnel.
 - Hub-relay mode needs no port forwarding — the connection is outbound from the server to the relay.
@@ -266,7 +266,7 @@ Phlix server. This is a stopgap: once local image caching proxies all remote art
 own origin, these hosts will be removed from the policy and no browser-side TMDB call is made.
 :::
 
-## Next Steps
+## See Also
 
 - [First-run setup](first-run.md) — initial server configuration and TLS setup.
 - [Hub claim and setup](hub/claim-server.md) — understanding what the Hub can and cannot do.

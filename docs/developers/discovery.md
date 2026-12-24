@@ -42,8 +42,8 @@ USER-AGENT: Phlix/1.0
 NOTIFY * HTTP/1.1
 HOST: 239.255.255.250:1900
 NT: urn:schemas-upnp-org:device:MediaServer:1
-USN: uuid:phlix-server-{id}::urn:schemas-upnp-org:device:MediaServer:1
-LOCATION: http://{ip}:{port}
+USN: uuid:phlix-server-<id>::urn:schemas-upnp-org:device:MediaServer:1
+LOCATION: http://<ip>:<port>
 SERVER: Phlix/1.0 UPnP/1.0
 CACHE-CONTROL: max-age=1800
 ```

@@ -51,7 +51,7 @@ The Matrix (1999).mp4
     Avatar (2009).mkv
 ```
 
-- The title and year are read from the **video filename** — `{title} ({year}).{ext}` — never from the enclosing folder name. Give the file the same name the flat layout uses; the folder is organization only
+- The title and year are read from the **video filename** — `<title> (<year>).<ext>` — never from the enclosing folder name. Give the file the same name the flat layout uses; the folder is organization only
 - There is no article-inversion rule: `The Matrix` stays `The Matrix` — nothing in the scanner moves a leading "The"/"A"/"An" to the end of a name
 
 ### 2c. Multi-Version Movies
@@ -260,7 +260,7 @@ Each user profile has a rating filter set in **Settings → Profiles**: G / PG /
 
 **Fix:** Lower the profile's rating filter in **Settings → Profiles**. From the item's detail page, manually set the content rating if it shows as UNRATED.
 
-## Next Steps
+## See Also
 
 - [TV Shows library setup](tv-shows.md) — organize episodes by season with S01E01 naming
 - [Music library setup](music.md) — album art, FLAC/MP3 tagging, compiled albums

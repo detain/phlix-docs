@@ -1,6 +1,6 @@
 ---
 title: Phlix — self-hosted media server for movies, TV, music, photos & home videos
-description: Official Phlix documentation — install a self-hosted media server for movies, TV shows, music, and photos, with guides for users, developers, and hub administrators
+description: Official Phlix documentation — install a self-hosted media server for movies, TV shows, music, and photos, with guides for users, developers, and Hub administrators
 layout: home
 
 hero:
@@ -58,7 +58,7 @@ features:
       src: /icons/architecture.svg
       alt: ""
     title: Architecture & Internals
-    details: "Server & hub architecture, plugin SDK, pairing protocol, event reference, and test harness"
+    details: "Server & Hub architecture, plugin SDK, pairing protocol, event reference, and test harness"
     link: /dev/architecture-server
     linkText: Engineering docs
 
@@ -74,7 +74,7 @@ features:
 ## What these docs cover
 
 These pages describe the **current** Phlix estate: `phlix-server` (the media
-server), `phlix-hub` (the optional hub and relay service), the `phlix-ui` web
+server), `phlix-hub` (the optional Hub and relay service), the `phlix-ui` web
 portal, and the shared contract packages (`phlix-shared`, `@phlix/contracts`).
 The estate moves continuously, so the docs carry their own currency markers:
 feature pages open with a **Since:** stamp, and every page shows a

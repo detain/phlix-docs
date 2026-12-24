@@ -1,11 +1,11 @@
 ---
 title: Contributing to Phlix
-description: Everything needed to contribute across the Phlix repositories — server, hub, clients, and plugins
+description: Everything needed to contribute across the Phlix repositories — server, Hub, clients, and plugins
 ---
 
 # Contributing to Phlix
 
-Everything you need to contribute across all Phlix repositories — server, hub, clients, and plugins.
+Everything you need to contribute across all Phlix repositories — server, Hub, clients, and plugins.
 
 ## TL;DR
 
@@ -60,7 +60,7 @@ The table below names every component this site documents.
 | [`phlix-server`](https://github.com/detain/phlix-server) | PHP 8.3+, Workerman 5 | Media server (HTTP, WS, HLS, DLNA, LiveTV) |
 | [`phlix-hub`](https://github.com/detain/phlix-hub) | PHP 8.3+, Workerman 5 | Hub orchestration (pairing, relay tunnel) |
 | [`phlix-shared`](https://github.com/detain/phlix-shared) | PHP 8.3+ | Shared types, DTOs, event classes |
-| [`phlix-ui`](https://github.com/detain/phlix-ui) | TypeScript / Vue 3 | Shared design system + web app shell (the portal embedded by server and hub) |
+| [`phlix-ui`](https://github.com/detain/phlix-ui) | TypeScript / Vue 3 | Shared design system + web app shell (the portal embedded by server and Hub) |
 | [`phlix-contracts`](https://github.com/detain/phlix-contracts) | TypeScript | Wire contracts: REST DTO types and the error-code registry shared by the JS clients |
 | [`phlix-syncplay`](https://github.com/detain/phlix-syncplay) | TypeScript | Canonical SyncPlay wire protocol + NTP time-sync client for the JS clients |
 | [`phlix-tokens`](https://github.com/detain/phlix-tokens) | TypeScript / CSS | Design tokens — single source of truth for the web theme |
@@ -123,7 +123,7 @@ Both `php start.php start` commands listen on `0.0.0.0` by default, and on a fre
 
 ### phlix-ui (shared design system)
 
-`phlix-ui` ships the `/app` portal embedded by the server and the hub, and its
+`phlix-ui` ships the `/app` portal embedded by the server and the Hub, and its
 built bundle is vendored into the Tizen and Windows clients. It is distributed
 as a **git-tagged dependency** (never published to npm), so a change to it ends
 in a tag plus a re-vendor across every consumer — the cascade the estate
@@ -158,7 +158,7 @@ new tag. They always track the same major:
 | Consumer | Pin form | Re-vendor action |
 | --- | --- | --- |
 | `phlix-server/web-ui` | tag-archive URL in its `package.json` | bump the pin, `npm ci && npm run build` — vite writes the SPA bundle into the server's committed `public/assets/app/**`; commit the rebuilt bundle in `phlix-server` |
-| `phlix-hub/web-ui` | same | same, into the hub's `public/assets/app/**` |
+| `phlix-hub/web-ui` | same | same, into the Hub's `public/assets/app/**` |
 | `phlix-tizen-client` | `github:detain/phlix-ui#vX.Y.Z` | bump the pin and re-vendor the built bundle into the widget package |
 | `phlix-windows-client` | same | bump the pin and re-vendor into the Electron `package/` |
 
@@ -204,9 +204,9 @@ Use a consistent prefix so the purpose of each branch is obvious at a glance:
 
 | Prefix | Use for |
 |--------|---------|
-| `feature/{slug}` | New features |
-| `fix/{slug}` | Bug fixes |
-| `step-{phase}.{step}-{slug}` | Phase/step deliverables (e.g. `step-n.23-contributing`, `step-c.2-hubclient`) |
+| `feature/<slug>` | New features |
+| `fix/<slug>` | Bug fixes |
+| `step-<phase>.<step>-<slug>` | Phase/step deliverables (e.g. `step-n.23-contributing`, `step-c.2-hubclient`) |
 
 Never commit directly to `master`. All work happens in feature branches.
 
@@ -319,7 +319,7 @@ $db->expects($this->once())
     ->with($this->stringContains('INSERT'), $this->anything());  // write assertion
 ```
 
-Test files live in `tests/Unit/{Module}/{Class}Test.php` with namespace `Phlix\Tests\Unit\{Module}` and extend `PHPUnit\Framework\TestCase`.
+Test files live in `tests/Unit/<Module>/<Class>Test.php` with namespace `Phlix\Tests\Unit\<Module>` and extend `PHPUnit\Framework\TestCase`.
 
 Some tests skip themselves when the box lacks MySQL, Chromium, mysqldump or FFI, so the `Skipped: N` figure is not comparable between machines or between CI jobs. If you need to know whether your change moved the skip set, compare the skipped-test **names** — see [Test Harness](test-harness.md).
 
@@ -554,7 +554,7 @@ label where the page has no H1 — with markdown stripped; `description` is one
 sentence naming what the page covers, written to be read without the page in
 front of you, because it feeds `<title>`, search snippets, and share cards. New
 pages start compliant; when touching a page that predates the pair, add it in the
-same change. The clients, plugins, hub, libraries, and integrations families plus
+same change. The clients, plugins, Hub, libraries, and integrations families plus
 `faq.md` and `troubleshooting.md` reached full coverage in the 2026-10-30 pass;
 remaining pre-law pages follow the touch-in rule.
 
@@ -613,7 +613,7 @@ To complete a capture on a host that *can* run Phlix and take screenshots:
 
 ---
 
-## Next Steps
+## See Also
 
 - [`docs/dev/plugin-sdk.md`](plugin-sdk.md) — Plugin SDK internals (manifest schema, lifecycle, container bindings, events). Start here for plugin development.
 - [`docs/dev/architecture-hub.md`](architecture-hub.md) — Hub internals (pairing protocol, relay tunnel, namespace map).

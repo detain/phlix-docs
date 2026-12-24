@@ -86,7 +86,7 @@ For automated or kiosk-style deployments, you can embed the server URL at build 
 
 **Fix:** Verify the TV and your Phlix server are on the **same subnet**. Some Samsung TVs have network isolation features that prevent devices on one network from seeing each other. Ensure both devices are on the same LAN. Try using the server's direct LAN IP instead of a hostname. The Tizen app has no Hub relay sign-in, so a server that is unreachable from the TV's network simply cannot be used from that TV — see the network note above for the VPN / reverse-proxy workarounds.
 
-## Next Steps
+## See Also
 
 - [Casting](./casting.md) — cast from the web portal player the Tizen app embeds
 - [Roku](./roku.md) — alternative living room streaming platform

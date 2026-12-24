@@ -15,7 +15,7 @@ The Hub is a Workerman HTTP + WebSocket server. In one line, it:
 - multiplexes relay tunnels for remote client access;
 - issues HS256 user-session JWTs.
 
-Its primary UI is the shared Vue SPA (`@phlix/ui`) served at `/app`. This guide covers the hub-specific architecture, the complete pairing protocol flow (claim code → enrollment JWT → heartbeat → user-session JWT), relay tunnel design (outbound WS from server to hub, client multiplexing), namespace map, and debug recipes.
+Its primary UI is the shared Vue SPA (`@phlix/ui`) served at `/app`. This guide covers the Hub-specific architecture, the complete pairing protocol flow (claim code → enrollment JWT → heartbeat → user-session JWT), relay tunnel design (outbound WS from server to Hub, client multiplexing), namespace map, and debug recipes.
 
 If pairing fails, check the 10-minute claim-code expiry and the heartbeat logs. If a relay tunnel drops, check the relay logs. If auth is failing, check the audit log.
 
@@ -53,7 +53,7 @@ The Hub's primary UI is the shared **Vue 3 SPA** (the cross-repo `@phlix/ui` des
 
 The older SSR Smarty pages (`/login`, `/signup`, `/my-servers`, `/claim-server`, …) still resolve but are **legacy** — they are no longer the documented front door.
 
-> **Per-library Browse (media server only).** As of **`@phlix/ui` v0.21.0** the shared SPA's Browse home renders one rail per library (fetched from `GET /api/v1/libraries`, ordered by `display_order` then name), and each rail's **See all** opens a dedicated per-library page at **`/app/library/:id`** (route name `library`) — the full filterable, paginated grid scoped to one library. A consumer `MenuItem` can set `libraryLinks: true` to also render one nav link per library. The **media server** opts in (its **Browse** entry); the **hub does not** — the Hub has no libraries, so its home stays `/app/servers` and it renders no per-library rails or links.
+> **Per-library Browse (media server only).** As of **`@phlix/ui` v0.21.0** the shared SPA's Browse home renders one rail per library (fetched from `GET /api/v1/libraries`, ordered by `display_order` then name), and each rail's **See all** opens a dedicated per-library page at **`/app/library/:id`** (route name `library`) — the full filterable, paginated grid scoped to one library. A consumer `MenuItem` can set `libraryLinks: true` to also render one nav link per library. The **media server** opts in (its **Browse** entry); the **Hub does not** — the Hub has no libraries, so its home stays `/app/servers` and it renders no per-library rails or links.
 
 ---
 
@@ -124,7 +124,7 @@ Browser: drops any in-memory token mirror
 
 ## JWT shape
 
-All hub JWTs follow `Phlix\Shared\Auth\JwtClaims::fromPayload()`:
+All Hub JWTs follow `Phlix\Shared\Auth\JwtClaims::fromPayload()`:
 
 | Claim | Value |
 |-------|-------|
@@ -234,7 +234,7 @@ The server stores `claimId` and polls `GET /api/v1/server-claims/{claimId}` (the
 
 - The user pastes `ABCD-1234` in the SPA (**My Servers**, `https://hub.example.com/app/servers`), which calls `POST /api/v1/server-claims/claim` with `{ "claim_code": "ABCD-1234" }` (auth required). There is no `/claim` page.
 - Hub looks up `server_claims` by `claim_code` where `status=pending` AND `expires_at > NOW`
-- Hub issues **Ed25519 enrollment JWT** (7-day TTL, signed with hub's Ed25519 key):
+- Hub issues **Ed25519 enrollment JWT** (7-day TTL, signed with Hub's Ed25519 key):
 
 ```json
 {
@@ -269,7 +269,7 @@ The server stores `claimId` and polls `GET /api/v1/server-claims/{claimId}` (the
 
 # Server starts 60s heartbeat loop:
 POST https://hub.example.com/api/v1/servers/{server_id}/heartbeat
-Authorization: Bearer {enrollment_jwt}
+Authorization: Bearer <enrollment_jwt>
 
 {
   "version": "1.2.0",
@@ -307,7 +307,7 @@ The relay allows remote clients to access a server behind NAT — without openin
 2. Server sends `RelaySession::TYPE_HELLO` carrying its Ed25519 enrollment JWT for authentication
 3. Hub `TunnelManager` maps `server_id` → open `RelaySession`; authenticates server and opens a tunnel
 4. When a remote client connects to `wss://hub.example.com/client/{server_id}`, the Hub **multiplexes** the client connection over the existing server-side tunnel
-5. `RelaySession` tracks: `worker_node` (which hub worker holds the WS), `bytes_in`, `bytes_out`, `opened_at`, `close_reason`
+5. `RelaySession` tracks: `worker_node` (which Hub worker holds the WS), `bytes_in`, `bytes_out`, `opened_at`, `close_reason`
 6. If the server WS drops, `TunnelManager` marks `closed_at` and notifies pending clients with `RelaySession::TYPE_DISCONNECTED`
 7. Server re-connects automatically (HubClient retry loop with backoff); clients are notified and retry
 
@@ -366,10 +366,10 @@ php start.php start
 tail -f .logs/hub.log | grep -i "debug\|heartbeat\|relay\|claim"
 ```
 
-There is no compose `environment:` knob for hub log verbosity either — the same
+There is no compose `environment:` knob for Hub log verbosity either — the same
 `config/logger.php` handler levels apply inside the container.
 
-### Connect to hub MySQL directly
+### Connect to Hub MySQL directly
 
 ```bash
 mysql -h ${HUB_DB_HOST:-hub-db} -u phlix_hub -p phlix_hub
@@ -508,13 +508,13 @@ grep -i "relay\|wss\|connect" .logs/relay.log | tail -20
 ss -tnp | grep ":8800"
 ```
 
-**Fix:** The HubClient reconnect loop re-establishes the outbound WebSocket automatically within seconds. If tunnels drop repeatedly: (1) check NAT timeout on the server's outbound connection (reduce `PHLIX_HEARTBEAT_INTERVAL` or add server-side keepalive), (2) hub worker restart drops all relay sessions — servers reconnect automatically, (3) firewall or proxy between server and hub dropping idle connections. For production, consider a layer-4 load balancer that preserves TCP connections.
+**Fix:** The HubClient reconnect loop re-establishes the outbound WebSocket automatically within seconds. If tunnels drop repeatedly: (1) check NAT timeout on the server's outbound connection (reduce `PHLIX_HEARTBEAT_INTERVAL` or add server-side keepalive), (2) Hub worker restart drops all relay sessions — servers reconnect automatically, (3) firewall or proxy between server and Hub dropping idle connections. For production, consider a layer-4 load balancer that preserves TCP connections.
 
 ---
 
-## Next Steps
+## See Also
 
-- [`docs/dev/schema-hub.md`](schema-hub.md) — complete hub DB schema with ER diagram, table columns, indexes, and FK relationships
+- [`docs/dev/schema-hub.md`](schema-hub.md) — complete Hub DB schema with ER diagram, table columns, indexes, and FK relationships
 - [`docs/dev/pairing-protocol.md`](pairing-protocol.md) — full protocol specification with sequence diagrams
 - [`docs/dev/relay-protocol.md`](relay-protocol.md) — deep dive on tunnel establishment, message framing, and reconnection logic
 - [`docs/dev/architecture-server.md`](architecture-server.md) — server-side architecture (library scanning, transcoding, streaming, DLNA, Live TV)

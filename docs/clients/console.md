@@ -175,7 +175,7 @@ If posters appear as text characters instead of images:
 - Ensure ffmpeg and ffprobe are installed: `ffmpeg -version`
 - For audio playback, ensure ffplay or mpv is installed
 
-## Next Steps
+## See Also
 
 - [Casting](./casting.md) — what the `C` key can reach, and why a device may not appear
 - [Windows client](./windows) — native desktop app with system tray

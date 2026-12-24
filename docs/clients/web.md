@@ -124,7 +124,7 @@ top-bar nav (**Music**, **Books**, **Audiobooks**, **Photos**, **Search**):
 
 | Section | Pages | Entry URL |
 | --- | --- | --- |
-| **Music** | Artists → albums → tracks browser (opens on the **artists** grid), plus standalone artist, album, all-tracks and player pages | `/app/music` (artists), `/app/music/artists`, `/app/music/artist/{name}`, `/app/music/album/{title}`, `/app/music/tracks`, `/app/music/player` |
+| **Music** | Artists → albums → tracks browser (opens on the **artists** grid), plus standalone artist, album, all-tracks and player pages | `/app/music` (artists), `/app/music/artists`, `/app/music/artist/<name>`, `/app/music/album/<title>`, `/app/music/tracks`, `/app/music/player` |
 | **Books** | Library grid, book detail, and a built-in reader | `/app/books`, `/app/books/{id}`, `/app/books/{id}/read` |
 | **Audiobooks** | Library grid, detail with chapter list, and the player | `/app/audiobooks`, `/app/audiobooks/{id}`, `/app/audiobooks/{id}/play` |
 | **Photos** | Date-grouped album grid, album view, single-photo view, and a slideshow. The photo view has an EXIF panel, but it is rendered only when the photo has EXIF data and [a scan never extracts any](/libraries/photos), so today it never appears. | `/app/photo/albums`, `/app/photo/album/{id}`, `/app/photo/photo/{id}`, `/app/photo/slideshow` |
@@ -263,7 +263,7 @@ Using the Hub is the recommended way to access your server remotely, because the
 `thisisunsafe` turns off Chrome's certificate check for that host, and the exception stays in place for that host after you leave the warning page. If the warning comes from a remote or shared server, it may mean someone is intercepting your connection; skipping it would send your login and tokens to them. Use it only against a server on your own machine or LAN that you set up yourself, and fix the certificate instead wherever you can.
 :::
 
-## Next Steps
+## See Also
 
 - [Casting](./casting.md) — send what you are watching to a Chromecast, AirPlay, Roku or DLNA device
 - [Mobile app](./mobile.md) — iOS and Android

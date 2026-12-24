@@ -199,7 +199,7 @@ with SQL for capacity planning and alerting:
 | `relay_latency_h_le_10 … _h_gt_5000` | histogram | Per-request latency buckets (first-byte + total observations) |
 
 `relay_cancels` (migration `039_relay_cancel_metric`) counts cancellations sent when a browser
-abandons an in-flight stream. The `HTTP_CANCEL = 0x12` frame is advisory (hub → server only, no
+abandons an in-flight stream. The `HTTP_CANCEL = 0x12` frame is advisory (Hub → server only, no
 response); the server-side stop-work half lives in `phlix-server`.
 
 Metrics are collected per worker and flushed on a throttle; the DB retention prune runs from the

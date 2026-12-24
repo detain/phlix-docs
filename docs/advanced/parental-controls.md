@@ -170,7 +170,7 @@ fortress:
 
 ---
 
-## Related Pages
+## See Also
 
 - [User Management](/admin/user-management) — creating users and profiles
 - [Server Settings](/admin/server-settings) — the global defaults behind these switches

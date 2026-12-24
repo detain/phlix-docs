@@ -88,7 +88,7 @@ gh run view <run-id> --log | scripts/skipped-test-names.sh > /tmp/ci.txt
 ```
 
 Only the name set goes to stdout, so `comm` and `diff` can consume it directly; the
-denominators (lines read, skips summarised, names declared, names extracted) always go to
+denominators (lines read, skips summarized, names declared, names extracted) always go to
 stderr. It refuses to hand over a set it cannot vouch for, and the exit code says why:
 
 | exit | meaning |
@@ -107,7 +107,7 @@ never echoed.
 
 The canonical, exhaustive statement of all this — every exit path with the input class that
 reaches it, and the five numbered known limits of the arithmetic — is the header comment of
-`scripts/skipped-test-names.sh` itself, summarised in `phlix-server`'s `README.md` under
+`scripts/skipped-test-names.sh` itself, summarized in `phlix-server`'s `README.md` under
 "Comparing skip sets between two runs". Read the header before trusting a diagnosis on a
 whole-workflow log, where several runs share one input.
 

@@ -7,7 +7,7 @@ description: The single admin landing page for environment variables, CLI comman
 
 **Since:** phlix-ui 0.18.0
 
-> **Scope:** this reference covers the **media server** (`phlix-server`) — its environment variables, `php bin/phlix` CLI, and `config/*.php` files. The **hub** (`phlix-hub`) is administered through its web console, not these CLIs/configs. Hub admins should use the [Hub Admin Console](../hub-admin/admin-console.md) and the `hub-admin/*` guides; see [Hub administration](#hub-administration) at the bottom of this page for the pointer and the Hub's `/api/v1/admin/*` API summary.
+> **Scope:** this reference covers the **media server** (`phlix-server`) — its environment variables, `php bin/phlix` CLI, and `config/*.php` files. The **Hub** (`phlix-hub`) is administered through its web console, not these CLIs/configs. Hub admins should use the [Hub Admin Console](../hub-admin/admin-console.md) and the `hub-admin/*` guides; see [Hub administration](#hub-administration) at the bottom of this page for the pointer and the Hub's `/api/v1/admin/*` API summary.
 
 ## TL;DR
 
@@ -47,14 +47,14 @@ Ongoing operation is driven by the `php bin/phlix <command>` console. Run `php b
 | Command | Description |
 | --- | --- |
 | `php bin/phlix library:list` | List configured media libraries. |
-| `php bin/phlix library:scan {libraryId} [--rescan] [--force]` | Scan a library for new content. `--rescan` re-walks the tree and prunes items whose file is gone — non-destructive, including for a top-level item whose file was *moved* without being renamed, which the prune re-points instead of deleting ([Moving a file](../admin/library-management#moving-a-file)). On a **music** library it also re-reads every file's tags, which is what repairs a track filed under the wrong album/artist after a retag; on other library types the re-read flag is ignored and already-indexed rows are not re-matched. Refuses to start when the library has any queued/running scan job unless `--force` is given. See [CLI reference](./cli#library-scan). |
+| `php bin/phlix library:scan <libraryId> [--rescan] [--force]` | Scan a library for new content. `--rescan` re-walks the tree and prunes items whose file is gone — non-destructive, including for a top-level item whose file was *moved* without being renamed, which the prune re-points instead of deleting ([Moving a file](../admin/library-management#moving-a-file)). On a **music** library it also re-reads every file's tags, which is what repairs a track filed under the wrong album/artist after a retag; on other library types the re-read flag is ignored and already-indexed rows are not re-matched. Refuses to start when the library has any queued/running scan job unless `--force` is given. See [CLI reference](./cli#library-scan). |
 | `php bin/phlix plugin:list` | List installed plugins and their enabled state. |
-| `php bin/phlix plugin:enable {name}` / `plugin:disable {name}` | Enable / disable an installed plugin by manifest name. |
-| `php bin/phlix plugin:install {source}` / `plugin:uninstall {name}` | Install from an HTTPS / `file://` source, or uninstall by name. |
+| `php bin/phlix plugin:enable <name>` / `plugin:disable <name>` | Enable / disable an installed plugin by manifest name. |
+| `php bin/phlix plugin:install <source>` / `plugin:uninstall <name>` | Install from an HTTPS / `file://` source, or uninstall by name. |
 | `php bin/phlix backup:create [--label=]` | Create a server backup archive (optionally labeled). |
 | `php bin/phlix backup:list` | List stored server backups. |
 | `php bin/phlix hwaccel:probe` | Probe for available hardware-acceleration encoders. |
-| `php bin/phlix user:reset-password {user} [--password=]` | Reset a user's password by username or email (Argon2ID; generates and prints a strong random password when `--password` is omitted). |
+| `php bin/phlix user:reset-password <user> [--password=]` | Reset a user's password by username or email (Argon2ID; generates and prints a strong random password when `--password` is omitted). |
 
 ### Operational (still script-based — no `bin/phlix` command yet)
 
@@ -281,10 +281,10 @@ Restart the server after changing `JWT_SECRET`. All existing sessions will be in
 
 ## Hub administration
 
-Everything above administers the **media server**. The **hub** (`phlix-hub`) is a separate service with its own administration model — it is operated through a gated web console (the Vue SPA at `/app/admin/*`), not through `bin/phlix` CLI commands or `config/*.php` files.
+Everything above administers the **media server**. The **Hub** (`phlix-hub`) is a separate service with its own administration model — it is operated through a gated web console (the Vue SPA at `/app/admin/*`), not through `bin/phlix` CLI commands or `config/*.php` files.
 
-- **Web console:** [Hub Admin Console](../hub-admin/admin-console.md) — Hub Dashboard, Users, Logs, Settings, and Audit Logs pages, visible only to admins. The first user to register on a hub is auto-promoted to admin.
-- **More hub-admin guides:** see the `hub-admin/*` section (install, network, TLS, audit log, backup/restore, …) for hub deployment and operations.
+- **Web console:** [Hub Admin Console](../hub-admin/admin-console.md) — Hub Dashboard, Users, Logs, Settings, and Audit Logs pages, visible only to admins. The first user to register on a Hub is auto-promoted to admin.
+- **More Hub-admin guides:** see the `hub-admin/*` section (install, network, TLS, audit log, backup/restore, …) for Hub deployment and operations.
 
 The console is backed by the Hub's JSON admin API under `/api/v1/admin/*` (all gated **auth + admin**):
 
@@ -298,9 +298,9 @@ The console is backed by the Hub's JSON admin API under `/api/v1/admin/*` (all g
 
 For request/response shapes see [Hub admin API](api.md#hub-admin-api) in the API reference.
 
-## Next Steps
+## See Also
 
 - [Environment variables detail](env-vars.md) — complete table of every env var.
-- [CLI commands detail](cli.md) — the full `bin/phlix` command reference plus the remaining hub-pairing and port-forwarding scripts.
+- [CLI commands detail](cli.md) — the full `bin/phlix` command reference plus the remaining Hub-pairing and port-forwarding scripts.
 - [Backup & restore](../advanced/backup-restore.md) — backup strategies and restore procedures.
 - [Troubleshooting](../troubleshooting.md) — diagnosing startup and runtime issues.

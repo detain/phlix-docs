@@ -353,7 +353,7 @@ being *alive*, not broken.
 - **Cause:** the examples refuse to parse without real secrets and an explicit image pin — loud over silently
   booting public placeholder passwords (see §3). The `HUB_DB_PASSWORD` gate also fires when you use the shared
   `.env.example` with the *server-only* stack, because Compose interpolates every env-file line regardless of use.
-- **Fix:** fill the variables your stack needs; delete (or fill) the unused hub gate; set `PHLIX_SERVER_IMAGE` to a
+- **Fix:** fill the variables your stack needs; delete (or fill) the unused Hub gate; set `PHLIX_SERVER_IMAGE` to a
   §1 pinned tag.
 
 ### Volume permission errors
@@ -394,7 +394,7 @@ being *alive*, not broken.
 
 ---
 
-## Next Steps
+## See Also
 
 - [First run](/first-run) — create the first account (it becomes the administrator) at `http://your-server:32400`
 - [Hardware transcoding](/advanced/hardware-transcoding) — configure NVENC/VAAPI/Quicksync for better transcoding performance

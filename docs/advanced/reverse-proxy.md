@@ -28,7 +28,7 @@ Phlix can run behind a reverse proxy (nginx, Caddy, or Apache) to terminate TLS,
 Because the browser dials **port 8097 by number** — not a path on your 443 listener — a location-based rule on the main site block cannot reach the sync socket. When the portal is served over HTTPS with Watch Together, the proxy must also terminate TLS on port 8097 and forward to the sync worker, as in the dedicated blocks below. (Alternatively, keep `:8097` on the LAN/VPN only: rooms then work for local and tunneled guests while remote HTTPS guests simply have no sync socket; Roku clients require plain `ws://` — see [SyncPlay](syncplay.md).)
 
 ::: warning Hub-served pages differ
-Pages served by the Hub dial the hub relay socket and honor the `HUB_WS_URL` / `HUB_WS_PATH` override seam. This page covers fronting your own `phlix-server`.
+Pages served by the Hub dial the Hub relay socket and honor the `HUB_WS_URL` / `HUB_WS_PATH` override seam. This page covers fronting your own `phlix-server`.
 :::
 
 ## General Requirements
@@ -159,7 +159,7 @@ Listen 8097
 
 `PHLIX_DOMAIN` pins **this server's public host[:port]** (e.g. `phlix.example.com`, or `phlix.example.com:8443`). `scripts/install.sh --domain HOST` sets it. Where it matters:
 
-- **Hub pairing** — the server advertises a public URL to the hub (scheme follows `PHLIX_TLS_ENABLED`); unset, no public URL is advertised.
+- **Hub pairing** — the server advertises a public URL to the Hub (scheme follows `PHLIX_TLS_ENABLED`); unset, no public URL is advertised.
 - **OAuth callbacks** — the GitHub/OAuth redirect may be derived from the request `Host` **only** when it equals `PHLIX_DOMAIN`; unset or mismatched, the callback derivation is refused instead of forging a URL.
 - **Plugin admin surfaces** — public URLs are offered only against this operator-pinned host; with no `PHLIX_DOMAIN`, no URL is offered.
 

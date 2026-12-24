@@ -88,7 +88,7 @@ The app inherits schema-driven settings from the server. Local preferences (wind
 
 **Fix:** Confirm the Phlix server is running and reachable from this PC (open `http://<server>:8096` in a browser). The app hosts the same web portal, so anything the browser can reach, the app can reach.
 
-## Next Steps
+## See Also
 
 - [Casting](./casting.md) — the cast button in the portal player the app hosts
 - [Web portal](./web.md) — the same player in any browser

@@ -5,6 +5,8 @@ description: Phlix client apps for TVs, phones, desktop, and the web
 
 # Clients
 
+## TL;DR
+
 Phlix is available on a wide range of platforms — from living-room TVs to phones to the web browser on your laptop.
 
 ## Available Clients

@@ -161,7 +161,7 @@ A `default` key appears in a schema entry **only** when the manifest declares on
 
 ---
 
-## 8. Next Steps
+## 8. See Also
 
 - [Install from URL](./install-from-url) — install any public plugin by `plugin.json` URL
 - [Install from Catalog](./install-from-catalog) — curated, digest-pinned plugins in one click

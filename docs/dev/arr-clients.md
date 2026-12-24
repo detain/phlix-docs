@@ -228,7 +228,7 @@ is the only bundled implementation and is blocking.
 a non-blocking transport (for example one backed by `workerman/http-client`) so a
 slow *arr instance cannot stall the worker. The one exception is phlix-hub, which
 keeps the default `CurlArrTransport`: its Swoole worker start installs a *curated*
-runtime-hook mask that **drops the curl hooks**, so on hub workers `curl_exec` is
+runtime-hook mask that **drops the curl hooks**, so on Hub workers `curl_exec` is
 an ordinary blocking syscall. Running the default transport there is an
 adjudicated, tolerated worker stall (bounded by the request timeout, several calls
 deep on the admin approve chain) — not a coroutine-friendly property; the
@@ -370,12 +370,12 @@ empty body returns `[]`:
 
 | Condition | Message pattern |
 |-----------|----------------|
-| HTTP 401 | `{App} API authentication failed (401)` |
-| HTTP 404 | `{App} API resource not found (404): {path}` |
-| HTTP ≥ 400 | `{App} API error: HTTP {code}` plus a capped single-line body excerpt, `SecretRedactor`-redacted before the cap |
-| HTTP ≥ 300 (redirects are never followed) | `{App} API redirect not followed (HTTP {code}): {path}` |
-| Body decodes to a non-array | `Invalid JSON response from {App}` |
-| Request body `json_encode` fails | `json_encode failed for {App} request body` |
+| HTTP 401 | `<App> API authentication failed (401)` |
+| HTTP 404 | `<App> API resource not found (404): <path>` |
+| HTTP ≥ 400 | `<App> API error: HTTP <code>` plus a capped single-line body excerpt, `SecretRedactor`-redacted before the cap |
+| HTTP ≥ 300 (redirects are never followed) | `<App> API redirect not followed (HTTP <code>): <path>` |
+| Body decodes to a non-array | `Invalid JSON response from <App>` |
+| Request body `json_encode` fails | `json_encode failed for <App> request body` |
 
 **Default-transport failures** (`CurlArrTransport`), which surface through the
 request path. An injected transport must return non-2xx statuses without
@@ -419,7 +419,7 @@ try {
 `composer require detain/phlix-shared` consumer never receives them — they
 exist in the git checkout only. That is deliberate, and it carries a duty:
 consumer-facing operational forensics (the TRaSH-Guides inert-defaults
-posture above, the shared-handle law, the hub runtime-hook truth) must live
+posture above, the shared-handle law, the Hub runtime-hook truth) must live
 in **shipped surfaces** — the class docblocks under `src/` and this published
 guide — not only in the excluded files. When you correct or extend a note
 like those, write it where a dist consumer can actually read it.

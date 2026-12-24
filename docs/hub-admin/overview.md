@@ -125,7 +125,7 @@ The Hub is configured entirely through `HUB_*` environment variables (database, 
 domain, ports). The [Install](./install.md) page documents every variable and a full Ubuntu /
 Docker walkthrough.
 
-## Where to next
+## See Also
 
 - [Hub Admin map](/hub-admin) — the landing page listing every operator guide
 - [Admin Console](./admin-console.md) — the web admin console (Hub Dashboard, Users, Logs, Settings, Audit Logs)

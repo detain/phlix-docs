@@ -1,6 +1,6 @@
 ---
 title: Capacity Planning
-description: Real hub capacity knobs, per-user relay quotas and throttles, bandwidth math, and sizing policy for a Phlix Hub instance
+description: Real Hub capacity knobs, per-user relay quotas and throttles, bandwidth math, and sizing policy for a Phlix Hub instance
 ---
 
 # Capacity Planning
@@ -45,9 +45,9 @@ watch-party clients on :8804. Hub-to-hub federation links ride :8805.
 
 ::: warning Relay state is in-process
 Tunnel and session state is held by the single relay workers — it is not shared through the DB.
-You cannot put two hub instances behind a load balancer and expect a tunnel established on one
+You cannot put two Hub instances behind a load balancer and expect a tunnel established on one
 to serve a proxy request admitted by the other. Scale **up** (one bigger box, `HUB_WORKERS`
-tuned for the HTTP surface) rather than **out**; joining hubs is what federation (:8805) is for,
+tuned for the HTTP surface) rather than **out**; joining Hubs is what federation (:8805) is for,
 not horizontal relay scaling.
 :::
 
@@ -77,7 +77,7 @@ not horizontal relay scaling.
 
 There is **no** relay on/off kill-switch env var, no relay-session-count limit knob, and no
 env-based per-session Mbps setting — none of those keys exist in the codebase. The relay is
-always on when the hub runs; you gate it with TLS mandates, the handshake deadline, and the
+always on when the Hub runs; you gate it with TLS mandates, the handshake deadline, and the
 rate limiters, and you shape bandwidth per user via the settings/quota system below.
 
 ## Live overrides — `hub_settings` (admin UI, no restart)
@@ -97,7 +97,7 @@ default**, consulted live by the consumers. Capacity-relevant keys (bounds from
 | `server.metrics.enabled` / `server.metrics.retention_days` | bool / int | retention 1–3650, default 7 | Telemetry controls. |
 | `invite.default_expiry_seconds` | int | 0–31536000, default 604800 | Invite-link lifetime default. |
 | `hub.maintenance_mode` | bool | default false | Flips the 503 maintenance gate. |
-| `federation.enabled` | bool | default true | Gates hub-to-hub link dials and :8805 mutators. |
+| `federation.enabled` | bool | default true | Gates Hub-to-hub link dials and :8805 mutators. |
 | `auth.access_ttl` / `auth.refresh_ttl` / `auth.signups_disabled` | int / int / bool | — | Auth budget; signups gate. |
 
 ## Relay bandwidth: the real model
@@ -118,8 +118,8 @@ API: `GET /api/v1/me/bandwidth` (own usage), `GET /api/v1/admin/users/{id}/bandw
 
 ### Bandwidth math (using the enforced levels)
 
-Video bitrates themselves are set by the **media server's transcode profiles**, not the hub —
-the hub only paces what it relays. Plan aggregate uplink from the throttle levels:
+Video bitrates themselves are set by the **media server's transcode profiles**, not the Hub —
+the Hub only paces what it relays. Plan aggregate uplink from the throttle levels:
 
 ```text
 Worst-case hub uplink  = Σ (active relayed viewers × their throttle_bps)
@@ -134,7 +134,7 @@ playback.
 
 ## Example manual hosting policy
 
-The hub ships **no tier system, no billing hooks, and no free/paid code path** — there is
+The Hub ships **no tier system, no billing hooks, and no free/paid code path** — there is
 nothing to "enforce a 720p/2-stream limit on free users" in software. If you host for others
 and want tiers, you implement them **by hand** with the per-user controls above:
 
@@ -152,14 +152,14 @@ curl -X PUT https://<hub>/api/v1/admin/users/<id>/quota \
 Keep it simple: a small set of throttle levels is easier to reason about than arbitrary bps,
 and `0` (Unlimited) is a real, commonly-correct choice for your own devices and family.
 
-For site-wide ceilings (a shared hub used by a group), tighten the admission knobs instead:
+For site-wide ceilings (a shared Hub used by a group), tighten the admission knobs instead:
 `server.max_servers_per_user = 1` and `server.max_users_per_server = 8` are a reasonable
 "one server per member, small families only" posture — set once in the admin UI, enforced per
 claim/share with no restart.
 
 ## Abuse and usage accounting (real tables)
 
-All relay accounting queries below run against the hub database — no external analytics stack
+All relay accounting queries below run against the Hub database — no external analytics stack
 is required. Note there is **no `relay_session_logs` table**; sessions are metered in
 `relay_sessions` (per-tunnel bytes, live while open) and rolled up per user-month in
 `relay_user_quotas`.
@@ -224,9 +224,9 @@ flush (`PHLIX_HUB_METRICS_RETENTION_DAYS` / `server.metrics.retention_days`, 7).
 (`PHLIX_HUB_METRICS_ENABLED=0`) is a legitimate capacity choice on a tiny box: the collector
 no-ops with zero per-request overhead, at the cost of the live-traffic panel.
 
-## Next Steps
+## See Also
 
-- [First Boot](./first-boot.md) — initial hub setup
+- [First Boot](./first-boot.md) — initial Hub setup
 - [Relay Tuning](./relay-tuning.md) — rate-limiter table, quota/throttle API, observability metrics
 - [Monitoring & Alerting](./monitoring-alerting.md) — health, logs, metrics API
 - [Sharing with Friends](../hub/share-with-friends.md) — user-facing share/collaborator guide

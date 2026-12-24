@@ -54,7 +54,7 @@ description: Keep playback in lockstep across devices so a household or remote f
    - **Create room** — type a **Room name**, optionally set a **Password**, then click **Create**. You are the host. An empty password field means an open room — the field's own hint says "Leave empty for a password-free room", and that choice is the only public/private switch the server knows.
    - **Join room** — pick a group from the **Rooms** list when it shows one. Locked rooms are listed too — each carries a **lock badge** ("Password-protected") instead of being hidden — or type the **Room ID** you were given (it looks like `sp_…`). Fill in the optional **Password** field when the room has one; picking a badged room from the list makes the field required up front. Click **Join**.
    - A wrong or missing password is a prompt, not a dead end: the dialog reports "The group password is not correct." and puts the cursor back in the password field so you can try again.
-4. A "Joined {name}" confirmation appears and the player's sync controls take over: transport buttons become **"Play for everyone" / "Pause for everyone"**, and rewind/fast-forward move the whole group.
+4. A `Joined <name>` confirmation appears and the player's sync controls take over: transport buttons become **"Play for everyone" / "Pause for everyone"**, and rewind/fast-forward move the whole group.
 
 ### Password-protected rooms
 
@@ -144,7 +144,7 @@ A group's shared queue is capped: the server refuses a queue with more than **1,
 
 ---
 
-## Related Pages
+## See Also
 
 - [Glossary](../glossary.md) — what WebSocket, relay and NAT mean in plain words
 - [Web portal](../clients/web.md) · [Mobile app](../clients/mobile.md) · [Roku channel](../clients/roku.md)

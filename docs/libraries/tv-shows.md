@@ -279,7 +279,7 @@ series. See
 
 **Symptom:** Episodes show under a separate show entry, or are not grouped at all.
 
-**Cause:** A season folder whose name carries no season marker the classifier recognises, or episode filenames that lack a shared show-name prefix. Note that zero-padding is **not** the issue: `Season 1/` and `Season 01/` are both recognised — the classifier accepts 1–3 digit season numbers.
+**Cause:** A season folder whose name carries no season marker the classifier recognizes, or episode filenames that lack a shared show-name prefix. Note that zero-padding is **not** the issue: `Season 1/` and `Season 01/` are both recognized — the classifier accepts 1–3 digit season numbers.
 
 **Fix:** Name season folders `Season <N>` (or `S<NN>`) with N between 1 and 999, and give each episode file an `SxxExx` code. Note: `Season 0`, `Season 00` and `S00` all map to the Specials container — as does `Specials/`.
 
@@ -317,7 +317,7 @@ Phlix resolves TV series, season, and episode metadata through **TheMovieDB (TMD
 
 **Fix:** Use a single library path per show. Run **Empty Library** then re-scan with a single path per show.
 
-## Next Steps
+## See Also
 
 - [Movies library setup](movies.md) — film organization, NFO metadata, extras handling
 - [Music library setup](music.md) — album art, FLAC/MP3 tagging, compiled albums

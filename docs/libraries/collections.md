@@ -75,10 +75,10 @@ Anything you create today is private to your account.
 
 Heritage lists carry a visible consequence in the **Add to playlist** picker: they are
 readable by every member but editable only by an admin, so those rows appear greyed
-out, labelled "(shared, read-only)" — you can open and watch such a list, but adding
+out, labeled "(shared, read-only)" — you can open and watch such a list, but adding
 titles to one is not offered.
 
-## Related Pages
+## See Also
 
 - [Adding people to your household](../adding-people.md) — profiles and who sees what
 - [Sharing a library with friends](../hub/share-with-friends.md) — giving access to whole libraries

@@ -122,7 +122,7 @@ boot()
 - Server mode (`{ app: 'server', apiBase }`) resolved as `serverUrl || envUrl || 'http://localhost:8096'`.
 
 In plain-browser dev (no `window.electronAPI`), `boot()` falls back to a per-session `browser-<uuid>`,
-no hub, and `VITE_PHLIX_SERVER_URL` for the server URL.
+no Hub, and `VITE_PHLIX_SERVER_URL` for the server URL.
 
 ## The `app://` Protocol
 

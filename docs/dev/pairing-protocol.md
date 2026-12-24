@@ -120,7 +120,7 @@ admin endpoint. Server-side rotation also has **no overlap window**: `rotate()`
 overwrites `config/hub-server-key.pem` in place, so the outgoing public key becomes
 immediately unavailable and any JWT still bearing the old `kid` fails verification.
 
-The hub-side manager (`phlix-hub/src/Hub/Ed25519KeyManager.php`) *does* retain the
+The Hub-side manager (`phlix-hub/src/Hub/Ed25519KeyManager.php`) *does* retain the
 outgoing public key for a 24-hour overlap, but its `rotate()` is likewise uncalled
 in production. Treat everything below as the intended design, not current
 behavior.
@@ -282,7 +282,7 @@ Content-Type: application/json
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `server_name` | `string` | Yes | Operator-chosen friendly name shown on hub dashboard |
+| `server_name` | `string` | Yes | Operator-chosen friendly name shown on Hub dashboard |
 | `version` | `string` | Yes | Server semver (e.g. `0.11.0`). Hub may reject incompatible versions |
 | `public_keys` | `object` | Yes | JWK of the server's Ed25519 public key (kid references current active key) |
 | `hostname_candidates` | `list<string>` | Yes | Hostnames/IPs the server believes it is reachable at. Hub uses the first publicly reachable one; falls back to relay |
@@ -330,8 +330,8 @@ Before accepting a claim request, the Hub:
 |-------------|-----------|---------|
 | `400` | `SERVER_KEY_INVALID` | JWK malformed or not Ed25519 |
 | `400` | `HUB_PROTOCOL_UNSUPPORTED` | `protocol_version` not `"v1"` |
-| `400` | `SERVER_VERSION_INCOMPATIBLE` | Server version below hub's minimum |
-| `500` | `HUB_INTERNAL_ERROR` | Unexpected hub error |
+| `400` | `SERVER_VERSION_INCOMPATIBLE` | Server version below Hub's minimum |
+| `500` | `HUB_INTERNAL_ERROR` | Unexpected Hub error |
 
 ---
 
@@ -392,11 +392,11 @@ The `enrollment_jwt` is signed by the Hub with **its own Ed25519 key**.
 | Claim | Value | Description |
 |-------|-------|-------------|
 | `iss` | `phlix-hub` | Issuer identifier |
-| `sub` | `server_id` | UUID assigned by hub |
+| `sub` | `server_id` | UUID assigned by Hub |
 | `aud` | `server` | Audience: this token is for the server |
 | `exp` | `now + 7d` | 7-day validity — server must re-enroll before expiry |
 | `iat` | `now` | Issued-at |
-| `kid` | key ID | Which hub signing key was used |
+| `kid` | key ID | Which Hub signing key was used |
 | `hub_base_url` | `https://hub.example.com` | Hub API base for heartbeat destination |
 | `server_id` | UUID | Same as `sub` |
 
@@ -459,7 +459,7 @@ Content-Type: application/json
 | `active_transcodes` | `int` | Yes | Concurrent active transcode processes |
 | `hostname_candidates` | `list<string>` | Yes | All hostnames the server thinks it's reachable at; first publicly reachable is used |
 | `libraries` | `list<object>` | No | Summary of connected libraries with item counts |
-| `capabilities` | `list<string>` | No | Server capabilities for hub dashboard display |
+| `capabilities` | `list<string>` | No | Server capabilities for Hub dashboard display |
 
 ### Hub Behavior on Heartbeat
 
@@ -472,7 +472,7 @@ Content-Type: application/json
 ### Heartbeat Frequency
 
 - Server sends heartbeat **every 60 seconds**
-- If hub misses **3 consecutive heartbeats** (3 minutes), it marks the
+- If Hub misses **3 consecutive heartbeats** (3 minutes), it marks the
   server as `offline`
 - ⚠ A per-server heartbeat interval is **not implemented**. The
   `servers.heartbeat_interval` column exists (default 60) but nothing writes it
@@ -519,7 +519,7 @@ during which both old and new signing keys are accepted.
 
 ::: warning Not yet implemented on the Hub
 The server side is live: `HubJwtValidator` exists and expects
-`iss == 'phlix-hub'` and `aud == 'phlix-server'`. But **no hub code path mints a
+`iss == 'phlix-hub'` and `aud == 'phlix-server'`. But **no Hub code path mints a
 user-session JWT** — the only Ed25519 token the Hub issues today is the enrollment
 JWT, whose audience is `server`, and `hub_user_id` appears nowhere in phlix-hub. As
 things stand the server's validator would reject every token the Hub currently
@@ -612,9 +612,9 @@ All pairing protocol errors use this envelope:
 |-----------|------------|-------------|
 | `SERVER_KEY_INVALID` | 400 | Server's JWK is malformed or not Ed25519 |
 | `HUB_PROTOCOL_UNSUPPORTED` | 400 | Hub doesn't support the server's protocol version |
-| `SERVER_VERSION_INCOMPATIBLE` | 400 | Server version below hub minimum |
-| `HUB_UNREACHABLE` | 503 | Server cannot reach hub (network issue) |
-| `HUB_JWKS_FETCH_FAILED` | 503 | Server cannot fetch hub's JWKS |
+| `SERVER_VERSION_INCOMPATIBLE` | 400 | Server version below Hub minimum |
+| `HUB_UNREACHABLE` | 503 | Server cannot reach Hub (network issue) |
+| `HUB_JWKS_FETCH_FAILED` | 503 | Server cannot fetch Hub's JWKS |
 
 ### Hub-Side Errors (Hub → Server or User → Hub requests)
 
@@ -623,11 +623,11 @@ All pairing protocol errors use this envelope:
 | `CLAIM_CODE_NOT_FOUND` | 404 | Claim code doesn't exist in DB |
 | `CLAIM_CODE_EXPIRED` | 410 | Claim code TTL has elapsed |
 | `CLAIM_CODE_ALREADY_CLAIMED` | 409 | Claim code already used by another user |
-| `SERVER_NOT_FOUND` | 404 | Server ID not known to hub |
-| `UNAUTHENTICATED` | 401 | User not signed in to hub |
+| `SERVER_NOT_FOUND` | 404 | Server ID not known to Hub |
+| `UNAUTHENTICATED` | 401 | User not signed in to Hub |
 | `AUTHORIZATION_FAILED` | 403 | User doesn't own this server |
 | `ENROLLMENT_TOKEN_EXPIRED` | 401 | Server's enrollment JWT has expired |
-| `HUB_INTERNAL_ERROR` | 500 | Unexpected hub error |
+| `HUB_INTERNAL_ERROR` | 500 | Unexpected Hub error |
 
 ---
 
@@ -640,7 +640,7 @@ All pairing protocol errors use this envelope:
   `POST /api/v1/server-claims/new`, `GET /api/v1/server-claims/{claimId}`, and
   `POST /api/v1/server-claims/claim` — consume one unit of a per-action,
   trusted-proxy-IP bucket (`server_claims:{new,status,claim}:<ip>`) before any
-  handler or database work runs: 60 requests / 60 s per bucket per hub worker. A
+  handler or database work runs: 60 requests / 60 s per bucket per Hub worker. A
   tripped bucket answers through the Hub's central mapping — `429` +
   `Retry-After` + `{"error":"Too Many Requests","code":"rate_limited"}` — and
   writes one `claim_code_rate_limited` audit row per over-budget transition.
@@ -648,14 +648,14 @@ All pairing protocol errors use this envelope:
   counter like login's, because the three surfaces guard different secrets: the
   two public ones carry a UUIDv4 claim id (~2^122 — unguessable by repetition, so
   the bucket caps anonymous flood cost), while `POST …/claim` sits behind
-  `AuthMiddleware`: its guesser is an authenticated hub user, attributable and
+  `AuthMiddleware`: its guesser is an authenticated Hub user, attributable and
   account-metered, grinding an ~2^40 code space with a 600 s TTL — even at the
   limiter's ceiling (roughly `60 × HUB_WORKERS` guesses/minute/IP) the window
   outlasts any feasible grind. The code space and TTL remain the real defense;
   the limiter is cost control, not a second secret.
 - Operational note: sustained bursts of `429`s or `claim_code_rate_limited` audit
   rows on these surfaces mean someone is probing pairing — see the rate-limit
-  pointer in the [hub-admin install guide](../hub-admin/install.md).
+  pointer in the [Hub-admin install guide](../hub-admin/install.md).
 - Single-use: the claim is marked `claimed_by` under `SELECT … FOR UPDATE`, so a
   replay gets `CLAIM_CODE_ALREADY_CLAIMED`
 - 10-minute TTL prevents indefinite exposure
@@ -670,7 +670,7 @@ All pairing protocol errors use this envelope:
 
 ### Signature Verification
 
-- Server **always** validates hub JWT signatures against JWKS from
+- Server **always** validates Hub JWT signatures against JWKS from
   `hub_jwks_url` — never hardcodes the Hub's public key
 - Server caches JWKS for 15 minutes; refetches on 401 to handle rotation
 - Ed25519 signature verification is constant-time and resistant to
@@ -700,14 +700,14 @@ Where each piece of this protocol lives in the code:
   keypair, claim + heartbeat flows
 - **Hub side:** server-claim and registry endpoints (hub `1d1def4c`)
 - **"My Servers" dashboard:** built on the registry data (hub `024bffe2`)
-- **Delegated auth:** hub JWKS + user-session JWT validation
+- **Delegated auth:** Hub JWKS + user-session JWT validation
   (server `4576b798`)
 - **Relay tunnel:** WebSocket reverse proxy (server `ba9cdbd9`)
 - **UPnP + port-forward helper:** UPnP-IGD, STUN, NAT-PMP (server `8a9a6ed7`)
 - **Public hostname claim:** `SubdomainClient` on the server
   (server `876065c1`); subdomain allocation, TLS certs and
-  `RelayRouter` on the hub (hub `19d05b7b`)
-- **Shared libraries:** hub library sharing for friends/family
+  `RelayRouter` on the Hub (hub `19d05b7b`)
+- **Shared libraries:** Hub library sharing for friends/family
   (hub `17b93177`); heartbeat carries library info from the server
   (server `3f06a1a5`)
 - **phlix-shared** provides: `ClaimRequest`, `ClaimResponse`,

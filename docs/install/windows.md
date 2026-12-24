@@ -255,7 +255,7 @@ Expected: phlix-server index page loads (HTTP 200).
 
 ---
 
-## Next Steps
+## See Also
 
 - [First run](/first-run) — create the first account (it becomes the administrator) at `http://your-server:8096`
 - [Docker install](/install/docker) — alternative install method using containers

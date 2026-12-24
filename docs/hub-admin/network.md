@@ -1,11 +1,11 @@
 ---
 title: Network Configuration (Hub Admin Guide)
-description: Configuring network settings for Phlix server deployments from the hub administrator side
+description: Configuring network settings for Phlix server deployments from the Hub administrator side
 ---
 
 # Network Configuration (Hub Admin Guide)
 
-Guide for hub administrators configuring network settings for Phlix server deployments.
+Guide for Hub administrators configuring network settings for Phlix server deployments.
 
 ## Port Forwarding
 

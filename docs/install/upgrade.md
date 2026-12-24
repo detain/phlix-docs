@@ -52,7 +52,7 @@ The automated install script handles all of the above:
 curl -fsSL https://raw.githubusercontent.com/detain/phlix-server/master/scripts/install.sh | sudo bash -s -- --update -y --i-have-taken-a-db-snapshot
 ```
 
-`--update` preserves `/etc/phlix/env` so your secrets (`DB_PASSWORD`, `JWT_SECRET`, `PHLIX_SECRET_KEY`) survive across upgrades. Always confirm the env file is preserved before running the update script.
+`--update` preserves `/etc/phlix/env` so your secrets (`DB_PASSWORD`, `JWT_SECRET`) survive across upgrades. (`PHLIX_SECRET_KEY` is a docker-entrypoint-only alias — the systemd/bare-metal PHP path never reads it, so it is not a secret to protect here; a legacy env file that carries only that alias gets a real `JWT_SECRET` backfilled by the installer on `--update`.) Always confirm the env file is preserved before running the update script.
 
 Pending migrations are **forward-only** (some DELETE/rewrite rows), so `--update`
 will not run silently: it stops for a snapshot acknowledgment — a typed `yes` at

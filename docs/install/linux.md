@@ -755,7 +755,10 @@ the coroutine runtime on every push.
 
 - **Symptom:** `bind(): Address already in use`
 - **Fix:** `sudo ss -tlnp | grep 8096` to find the conflicting process; stop it or change the
-  `port` in `config/server.php`.
+  bound port. On the shipped systemd layout the port comes from `PHLIX_HTTP_PORT` in
+  `/etc/phlix/env` (env beats the config file), so edit that and `systemctl restart
+  phlix-server` — changing `port` in `config/server.php` alone does nothing there. Only
+  a bare `php start.php start` with no `PHLIX_HTTP_PORT` set falls back to `server.port`.
 
 ### Service exits immediately
 

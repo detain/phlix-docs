@@ -9,7 +9,7 @@ description: Where the logs live and how to work through common server, playback
 
 ## TL;DR
 
-Phlix writes logs to `.logs/`. Most failures trace to file permissions, misconfigured settings, or a missing binary. Start every debugging session with `tail -f .logs/app.log` to see what is happening in real time — the server funnels every log channel there. If playback fails, check that FFmpeg is installed and your GPU encoders are accessible. If the Hub won't connect, verify the JWKS URL is reachable and that your server can make outbound HTTPS connections.
+Phlix writes logs to `.logs/`. Most failures trace to file permissions, misconfigured settings, or a missing binary. Start every debugging session with `tail -f .logs/app.log` to see what is happening in real time — `app.log` is the catch-all every channel lands in — but read [Log locations](#log-locations) before you conclude a record is missing: the security audit trail keeps a dedicated file of its own. If playback fails, check that FFmpeg is installed and your GPU encoders are accessible. If the Hub won't connect, verify the JWKS URL is reachable and that your server can make outbound HTTPS connections.
 
 ## Shell Blocks
 
@@ -19,6 +19,7 @@ Phlix writes logs to `.logs/`. Most failures trace to file permissions, misconfi
 .logs/                           # Rotating application logs (Monolog, size-bounded)
 .logs/app.log                    # ALL channels, info and above — the general log
 .logs/error.log                  # ALL channels, error and above — start here for failures
+.logs/audit.log                  # AUDIT channel — the security trail (pinned at info)
 .logs/events.log                 # EVENTS channel only (audited events; env-gated)
 .logs/plugins.log                # PLUGINS channel — plugin lifecycle
 workerman.log                    # Workerman worker stdout (same dir as start command)
@@ -26,14 +27,26 @@ workerman.log                    # Workerman worker stdout (same dir as start co
 
 There is deliberately one file per *sink*, not one per *channel*: auth, session,
 HTTP, websocket, media and streaming records all land in `app.log` (and, for
-errors, `error.log`). Transcode jobs additionally write an `ffmpeg.log` next to
-their segment output directory.
+errors, `error.log`).
+
+`audit.log` is the row worth understanding. AUDIT records are **not** excluded
+from `app.log` — they land there like every other channel — but they are written
+a second time to a dedicated sink for retention. That sink is pinned to `info`
+by purpose, so setting `PHLIX_LOG_LEVEL=error` mid-incident shrinks `app.log`
+without ever silencing the failed-login and permission-denied trail in
+`audit.log`. If you are looking for `invalid_credentials`, token revocations,
+API-key changes or data exports and cannot see them in a throttled `app.log`,
+check `audit.log` before concluding the events never happened.
+
+Transcode jobs additionally write an `ffmpeg.log` next to their segment output
+directory.
 
 ### Log tailing commands
 
 ```bash
 tail -f .logs/app.log                 # Everything, info and above
 tail -f .logs/error.log               # Failures only
+tail -f .logs/audit.log               # Security trail (logins, denials, key changes)
 grep -i '"channel":"auth"' .logs/app.log | tail -50   # Recent auth records
 tail -f .logs/plugins.log             # Plugin lifecycle only
 ```
@@ -89,12 +102,23 @@ and stores the new password as an Argon2ID hash:
 # Preferred: generates a strong random password and prints it once
 php bin/phlix user:reset-password admin@example.com
 
-# Or set a specific password (it is not echoed back)
+# Set a chosen password from a file (a trailing newline is trimmed)…
+php bin/phlix user:reset-password admin --password-file=/root/admin.pass
+
+# …or from stdin: the same option with "-", so the secret never reaches argv
+printf '%s' "$NEW_PASSWORD" | php bin/phlix user:reset-password admin --password-file=-
+
+# Legacy: the password on the command line (it is not echoed back)
 php bin/phlix user:reset-password admin --password='S3cret!Passphrase'
 ```
 
-The generated form is the safer default: a password typed on the command line
-sits in your shell history and in the process listing while the command runs.
+The generated form is the safer default for a one-off reset: a password typed on
+the command line sits in your shell history and in the process listing while the
+command runs. `--password-file=` is the route for a password you chose yourself
+without that exposure — `-` reads it from a pipe. An explicit non-empty
+`--password` still wins over `--password-file=`; the argv form is kept for
+legacy scripts, and the command's own help steers anything but a throwaway local
+account to the file form.
 
 The reset itself revokes every existing session for that account (the command
 stamps `tokens_not_valid_after` on the user row), so no server restart is
@@ -104,10 +128,10 @@ into the `users` table is **not** supported: it skips the revocation stamp and
 the flag handling. The command's full semantics are in the
 [CLI Reference](reference/cli.md).
 
-`user:reset-password` has no file or stdin form, so the generated password is
-its only argv-free route. If you would rather create a fresh admin account,
-`user:create` takes `--password-file` to keep the password off the command line,
-and `user:promote` then grants the admin role:
+Both `user:reset-password` and `user:create` take `--password-file=`, so neither
+command needs a secret on the command line. If you would rather create a fresh
+admin account than reset an existing one, `user:create` accepts the same file and
+stdin forms, and `user:promote` then grants the admin role:
 
 ```bash
 # Read the password from a file (a trailing newline is trimmed)...
@@ -140,9 +164,14 @@ For production, use systemd:
 systemctl start phlix-server
 ```
 
-**Cause 2 — Wrong port:** The `config/server.php` `http_port` value differs from the URL being accessed.
+**Cause 2 — Wrong port:** The port the server actually bound differs from the URL being accessed. There is no `http_port` key in `config/server.php` — the key is `port` under `server`. And the config file is only the middle layer: the listener resolves `env > config > shipped default`, so an environment seam always wins over whatever the file says.
 
-**Fix:** Check the `port` key in `config/server.php` and ensure your URL uses the same port.
+**Fix:** Check which layer actually decides the port on your host before editing anything. On the shipped systemd layout `scripts/install.sh` writes `PHLIX_HTTP_PORT=8096` into `/etc/phlix/env`, and because env beats the file, editing `config/server.php` there changes nothing — the operator who does that concludes the server is broken. Change the port in `/etc/phlix/env` (or a unit drop-in) and restart; only on a bare `php start.php start` with no env seam set does `server.port` decide the bind. Then ensure your URL uses the port the process really holds:
+
+```bash
+sudo ss -tlnp | grep -E 'phlix|worker'   # the port the daemon actually bound
+grep PHLIX_HTTP_PORT /etc/phlix/env 2>/dev/null   # the systemd-layer override
+```
 
 **Cause 3 — Firewall blocking:** Port 8096 is not open on the host firewall.
 
@@ -251,7 +280,7 @@ curl -v https://hub.phlix.example.com
 ```
 If it times out or is rejected, check egress rules on your firewall or VPS panel. See [Remote access without Hub](advanced/remote-access-without-hub.md) for alternatives such as a reverse tunnel or VPN.
 
-**Cause 2 — Claim code expired:** Claim codes are single-use and valid for 15 minutes after generation.
+**Cause 2 — Claim code expired:** Claim codes are single-use and valid for 10 minutes after generation.
 
 **Fix:** Re-generate a fresh claim code in the server's admin UI under Hub → Generate Claim Code.
 
@@ -275,7 +304,8 @@ A: It depends on your hardware and playback mode. Direct play (no transcoding) u
 
 **Q: How do I reset the admin password?**
 A: Run the CLI command — with `--password` omitted it generates a strong random
-password and prints it once:
+password and prints it once. To set your own password without putting it on the
+command line, add `--password-file=` (`-` reads it from stdin):
 ```bash
 php bin/phlix user:reset-password admin@example.com
 ```
@@ -298,4 +328,4 @@ A: Work through these in order:
 3. Verify your file naming matches the conventions in [Movies library](libraries/movies.md) or [TV library](libraries/tv-shows.md). If the scanner logs show "unrecognized file", rename the file to match the expected pattern.
 
 **Q: Where are the Workerman/FFmpeg logs?**
-A: Workerman stdout is written to `workerman.log` in the directory where you ran `php start.php start`. Each transcode job writes an `ffmpeg.log` next to its segment output directory. Phlix application logs are in `.logs/` split by sink — `app.log` carries every channel (auth, HTTP, websocket, media, session, streaming) at info and above, and `error.log` carries errors from all of them.
+A: Workerman stdout is written to `workerman.log` in the directory where you ran `php start.php start`. Each transcode job writes an `ffmpeg.log` next to its segment output directory. Phlix application logs are in `.logs/` split by sink — `app.log` carries every channel (auth, HTTP, websocket, media, session, streaming) at info and above, and `error.log` carries errors from all of them. The AUDIT channel is written to all three: it lands in `app.log`/`error.log` like every other channel, and additionally in a dedicated `audit.log` that stays at info no matter how far you throttle `PHLIX_LOG_LEVEL`.

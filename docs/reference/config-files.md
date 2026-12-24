@@ -76,7 +76,7 @@ The curated hook allowlist enables socket, sleep, and stream hooks only. `SWOOLE
 
 `segment_dir` is the single source of truth — both the transcode writer and the HLS streamer read from the same path. `min_disk_space_bytes` is overridable via `HLS_MIN_DISK_SPACE_BYTES` (default 500 MiB).
 
-### Rate limiting (SV-4.15)
+### Rate limiting
 
 Per-surface auth rate limits for the previously-unlimited surfaces (`register`, `refresh`, WebAuthn `start`+`finish`, public JWKS, WS-connect on `:8097`). Over-limit HTTP surfaces reply `429 Too Many Requests` + `Retry-After` (body `{"error":"Too Many Requests","code":"rate_limited"}`); WS-connect rejects the handshake. `login` keeps its own DB-backed limiter (migration 074) and is not configured here.
 
@@ -96,7 +96,7 @@ Per-surface auth rate limits for the previously-unlimited surfaces (`register`, 
 'trusted_proxies' => \Phlix\Common\Http\TrustedProxyResolver::configuredProxies(),
 ```
 
-Register/refresh/WebAuthn are backed by the shared DB table `migrations/085_rate_limit_buckets.sql` (true-global across all HTTP workers); JWKS and WS-connect are worker-local in-memory. **Run migration 085 on deploy.** See [Environment Variables](/reference/env-vars#auth-rate-limiting-sv-4-15) and [Reverse Proxy Configuration](/advanced/reverse-proxy).
+Register/refresh/WebAuthn are backed by the shared DB table `migrations/085_rate_limit_buckets.sql` (true-global across all HTTP workers); JWKS and WS-connect are worker-local in-memory. **Run migration 085 on deploy.** See [Environment Variables](/reference/env-vars#auth-rate-limiting) and [Reverse Proxy Configuration](/advanced/reverse-proxy).
 
 ### WebSocket (SyncPlay)
 

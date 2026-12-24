@@ -90,7 +90,7 @@ const SITE_HOSTNAME = 'https://detain.github.io/phlix-docs/'
  */
 export const MOVED_SLUG_REDIRECTS: Record<string, string> = {
   'advanced/adding-people': 'adding-people',
-  'clients/skip-button-integration-brief': 'developers/skip-button-integration-brief',
+  'clients/skip-button-integration-brief': 'reference/skip-button-protocol',
   'hub/relay/frame-decoder': 'dev/relay/frame-decoder',
   'hub/relay/idle-reaper': 'dev/relay/idle-reaper',
   'hub/relay/tunnel': 'dev/relay/tunnel',
@@ -520,18 +520,12 @@ export default defineConfig({
       ],
       // Same tree for the /developers/* pages themselves (see the const
       // docblock): landing link on top, then the full sibling group.
-      // The "Client Integration Briefs" group holds hand-off specs for client
-      // builders — engineering-facing documents that sit in this tree, not in
-      // the consumer /clients/ sidebar readers browse.
+      // The former "Client Integration Briefs" group held the skip-button
+      // hand-off brief; it was retired in favour of the canonical protocol
+      // spec at /reference/skip-button-protocol (S-docs-013).
       '/developers/': [
         { text: 'Developer Docs', link: '/developers' },
         streamingProvidersGroup,
-        {
-          text: 'Client Integration Briefs',
-          items: [
-            { text: 'Skip Button Integration Brief', link: '/developers/skip-button-integration-brief' },
-          ]
-        }
       ],
       '/hub-admin/': [
         {

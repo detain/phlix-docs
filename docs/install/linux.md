@@ -276,7 +276,7 @@ PHLIX_HTTP_PORT=8096
 # `openssl rand -hex 32` to invalidate all existing tokens.
 JWT_SECRET=
 
-# TRUSTED_PROXIES (SV-4.15): comma-separated reverse-proxy IPs/CIDRs whose
+# TRUSTED_PROXIES: comma-separated reverse-proxy IPs/CIDRs whose
 # X-Forwarded-For / X-Real-IP headers are TRUSTED when deriving the real client
 # IP used to key auth rate-limiting. UNSET = loopback-only default
 # (127.0.0.0/8,::1/128), which is CORRECT for the standard single-box install
@@ -320,7 +320,7 @@ PHLIX_SEGMENT_DIR=/var/phlix/hls
 # of FFmpeg hitting ENOSPC). Default 500 MiB (config/server.php).
 #HLS_MIN_DISK_SPACE_BYTES=524288000
 #
-# Per-surface auth rate limits (SV-4.15): *_MAX = attempts, *_WINDOW = seconds.
+# Per-surface auth rate limits: *_MAX = attempts, *_WINDOW = seconds.
 # Absent => RateLimitProfiles::defaults(). Surfaces: register, refresh,
 # webauthn_start, webauthn_finish, jwks, ws_connect.
 #RATE_LIMIT_REGISTER_MAX=

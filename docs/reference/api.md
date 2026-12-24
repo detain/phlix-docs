@@ -45,7 +45,7 @@ handshake**, before any frames flow:
   is closed before it is established). Anonymous connections are only allowed
   when the server runs without an auth secret (development).
 - Connection attempts are rate-limited by IP — `RATE_LIMIT_WS_CONNECT_MAX` /
-  `_WINDOW` defaults, see [Environment variables](/reference/env-vars#auth-rate-limiting-sv-4-15).
+  `_WINDOW` defaults, see [Environment variables](/reference/env-vars#auth-rate-limiting).
 
 The authoritative frame-level protocol (join/sync commands, group state) lives
 in the `phlix-syncplay` repo's `SPEC.md`; this section covers only how the
@@ -53,13 +53,13 @@ socket authenticates.
 
 ## Auth Endpoints
 
-> **Rate limiting (SV-4.15).** `register`, `refresh`, and the WebAuthn login
+> **Rate limiting.** `register`, `refresh`, and the WebAuthn login
 > `start`/`finish` endpoints (and the public JWKS endpoint) are rate-limited per
 > surface. Over-limit requests return **`429 Too Many Requests`** with a
 > `Retry-After` header and body `{"error":"Too Many Requests","code":"rate_limited"}`.
 > Limits are tunable via `RATE_LIMIT_*` and keyed on the real client IP — set
 > `TRUSTED_PROXIES` behind a proxy. See
-> [Auth rate limiting](/reference/env-vars#auth-rate-limiting-sv-4-15) and
+> [Auth rate limiting](/reference/env-vars#auth-rate-limiting) and
 > [Security hardening](/security/hardening#_11-auth-rate-limiting-built-in).
 
 ### POST /api/v1/auth/register

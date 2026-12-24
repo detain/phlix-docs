@@ -25,4 +25,4 @@ Every app with a cast button can hand the current item to a device on your netwo
 
 ## Skip Button
 
-Phlix supports the [Skip Button protocol](../developers/skip-button-integration-brief) for hands-free navigation during intros and recaps.
+Phlix supports the [Skip Button protocol](../reference/skip-button-protocol) for hands-free navigation during intros and recaps.

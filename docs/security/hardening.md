@@ -93,7 +93,7 @@ To put TLS on the tunnel you must enable it on **both ends**:
 | 2 | Server (dialer) | `PHLIX_RELAY_TLS=1` — dials the tunnel as `wss://` (or set the `hub_relay_ws_url` key in `config/relay.php` to an explicit `wss://` URL, which overrides the derived scheme). Certificate verification is on by default (`PHLIX_RELAY_TLS_VERIFY`, CA bundle via `PHLIX_RELAY_TLS_CAFILE`) |
 | 3 | Server (policy, **on by default**) | `PHLIX_RELAY_REQUIRE_TLS` — fail-closed: the server **refuses** any tunnel dial that resolves to plaintext `ws://`, before the socket opens. This beats a Hub `allow_plaintext` ACK: the refusal is enforced server-side, so a misconfigured or compromised Hub setting cannot re-open the cleartext path. Nothing to enable — the default is ON; only an explicit `PHLIX_RELAY_REQUIRE_TLS=0` opts out |
 
-Why step 3 matters: the relay tunnel honors the `X-Phlix-Relay-User` identity header the Hub attaches, so anyone able to position themselves on a plaintext `ws://` tunnel could impersonate users to the server. The switch defaults **ON** (fail-closed; flipped from warn-only opt-in by R17-01): unset, empty, or junk values keep TLS required, and a plaintext dial is rejected and audited (`connect` error logged, reconnect scheduled) instead of silently carrying tokens in the clear. Only an explicit `PHLIX_RELAY_REQUIRE_TLS=0` opts out to the legacy warn-only posture, where the server logs a warning on a plaintext tunnel but still connects — the opt-out is announced in the startup log.
+Why step 3 matters: the relay tunnel honors the `X-Phlix-Relay-User` identity header the Hub attaches, so anyone able to position themselves on a plaintext `ws://` tunnel could impersonate users to the server. The switch defaults **ON** (fail-closed; flipped from warn-only opt-in by server `73b7c845`): unset, empty, or junk values keep TLS required, and a plaintext dial is rejected and audited (`connect` error logged, reconnect scheduled) instead of silently carrying tokens in the clear. Only an explicit `PHLIX_RELAY_REQUIRE_TLS=0` opts out to the legacy warn-only posture, where the server logs a warning on a plaintext tunnel but still connects — the opt-out is announced in the startup log.
 
 See [Remote Access via the Hub](/hub/remote-access) and [Self-Host the Hub](/hub/self-host-the-hub).
 
@@ -238,10 +238,10 @@ Set up a log aggregation system or use `fail2ban` to auto-block IPs with repeate
 
 ## 11. Auth rate limiting (built-in)
 
-Phlix rate-limits its abuse-prone auth surfaces out of the box (SV-4.15) — this is defense-in-depth on top of any `fail2ban` you add in step 10. The `register`, `refresh`, WebAuthn login `start`/`finish`, public JWKS, and WS-connect (`:8097`) surfaces each have their own limiter (`login` keeps its long-standing DB-backed IP limiter).
+Phlix rate-limits its abuse-prone auth surfaces out of the box (server `de990be6`) — this is defense-in-depth on top of any `fail2ban` you add in step 10. The `register`, `refresh`, WebAuthn login `start`/`finish`, public JWKS, and WS-connect (`:8097`) surfaces each have their own limiter (`login` keeps its long-standing DB-backed IP limiter).
 
 - **Over-limit HTTP responses:** `429 Too Many Requests` + a `Retry-After` header, body `{"error":"Too Many Requests","code":"rate_limited"}`. WS-connect rejects the handshake.
-- **Tune per surface** with `RATE_LIMIT_<SURFACE>_MAX` / `RATE_LIMIT_<SURFACE>_WINDOW` — see [Environment Variables](/reference/env-vars#auth-rate-limiting-sv-4-15).
+- **Tune per surface** with `RATE_LIMIT_<SURFACE>_MAX` / `RATE_LIMIT_<SURFACE>_WINDOW` — see [Environment Variables](/reference/env-vars#auth-rate-limiting).
 - **Behind a reverse proxy, set `TRUSTED_PROXIES`.** IP-keyed limits derive the client IP from `X-Forwarded-For`/`X-Real-IP`. If your non-loopback nginx/HAProxy hops are **not** listed in `TRUSTED_PROXIES`, every request buckets under the proxy address (so one abuser can lock out everyone, or spoof the header to dodge the limit). The stock loopback-fronted install needs no change; a custom proxy topology **must** list its hops. See [Reverse Proxy Configuration](/advanced/reverse-proxy).
 - **Apply migration `085_rate_limit_buckets.sql`** on deploy — it backs the shared, cross-worker limiter for the credential-enumeration surfaces.
 

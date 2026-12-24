@@ -49,7 +49,7 @@ still moving.
 | `PHLIX_SIGNED_URL_TTL`    | `21600` (6 h)               | Lifetime, in seconds, of a minted signed media URL before it expires. Must be a positive integer. Read by `Phlix\Auth\SignedUrl::fromEnv()`. |
 | `PHLIX_COOKIE_INSECURE`   | _unset_                     | Local-dev opt-out that drops the `Secure` flag from the `phlix_session` / `phlix_refresh` auth cookies so they work over a LAN-IP HTTP URL. Must be **exactly `1`** (a string comparison — `true` does not match); with the env unset the admin setting `auth.cookie.insecure` is the stored twin that governs (env-`1` short-circuits ahead of it). `auth.cookie.enabled=false` is the separate master switch that stops cookie emission entirely. Under `PHLIX_ENV=production` the opt-in logs a once-per-worker warning but remains honored — loud, not fatal. **Never set in production.** See [Auth architecture](/dev/auth-architecture). |
 
-## Auth rate limiting (SV-4.15)
+## Auth rate limiting
 
 The previously-unlimited auth surfaces (`register`, `refresh`, WebAuthn login
 `start`+`finish`, PIN verify, the public JWKS endpoint, WS-connect on `:8097`,
@@ -58,7 +58,8 @@ rate-limited per surface. HTTP surfaces reply `429 Too Many Requests` with a
 `Retry-After` header and body `{"error":"Too Many Requests","code":"rate_limited"}`;
 WS-connect rejects the handshake. `login` keeps its own IP-keyed DB-backed limiter
 (migration 074) and is not configured here. Read by `config/server.php` →
-`rate_limit` and `Phlix\Common\RateLimit\RateLimitProfiles`.
+`rate_limit` and `Phlix\Common\RateLimit\RateLimitProfiles` (shipped in server
+`de990be6`).
 
 Each surface's `max` (attempts) and `window` (seconds) are overridable by a pair
 of env vars named for the surface. `<SURFACE>` ∈ `REGISTER`, `REFRESH`,
@@ -247,7 +248,7 @@ See [`docs/hub/requests.md`](../hub/requests.md) for the full media-request work
 | `PHLIX_RELAY_PING_INTERVAL`    | `30`                               | Seconds between keep-alive ping frames sent over the relay tunnel. See `Phlix\Hub\RelayConfig` and `config/relay.php`. |
 | `PHLIX_RELAY_PING_TIMEOUT`     | `10`                               | Seconds to wait for a pong response before considering the relay connection dead. See `Phlix\Hub\RelayConfig` and `config/relay.php`. |
 | `PHLIX_RELAY_ALLOW_PLAINTEXT`  | `false`                            | When truthy, permits the Hub tunnel to dial a plaintext `ws://` endpoint (warn-only posture). **Subordinate to `PHLIX_RELAY_REQUIRE_TLS`** — that switch now defaults ON and wins, so this override only has effect when the requirement is explicitly opted out (`PHLIX_RELAY_REQUIRE_TLS=0`). See `Phlix\Hub\RelayConfig`. |
-| `PHLIX_RELAY_REQUIRE_TLS`      | **ON** (opt-out via `0`)           | Hardening switch read through `EnvConfig::boolOptOut`: unset, empty, or unrecognized values keep TLS **required** (junk values log a warning and still require it); only the explicit false words (`0`, `false`, `no`, `off`) opt out, and the opt-out is announced in the startup log. When on, the relay **refuses plaintext `ws://` hub dials at connect time** and fails closed instead of warning. It **wins over** `PHLIX_RELAY_ALLOW_PLAINTEXT`. The opt-out exists for LAN/lab topologies only: a plaintext tunnel honors the Hub's `X-Phlix-Relay-User` header, so anyone who can reach the socket could impersonate relayed users. Default flipped ON by R17-01 (was warn-only opt-in). Config key `relay.require_tls`. See `Phlix\Hub\RelayConfig` and `config/relay.php`. |
+| `PHLIX_RELAY_REQUIRE_TLS`      | **ON** (opt-out via `0`)           | Hardening switch read through `EnvConfig::boolOptOut`: unset, empty, or unrecognized values keep TLS **required** (junk values log a warning and still require it); only the explicit false words (`0`, `false`, `no`, `off`) opt out, and the opt-out is announced in the startup log. When on, the relay **refuses plaintext `ws://` hub dials at connect time** and fails closed instead of warning. It **wins over** `PHLIX_RELAY_ALLOW_PLAINTEXT`. The opt-out exists for LAN/lab topologies only: a plaintext tunnel honors the Hub's `X-Phlix-Relay-User` header, so anyone who can reach the socket could impersonate relayed users. Default flipped ON by server `73b7c845` (was warn-only opt-in). Config key `relay.require_tls`. See `Phlix\Hub\RelayConfig` and `config/relay.php`. |
 
 ## Port forwarding / remote access
 

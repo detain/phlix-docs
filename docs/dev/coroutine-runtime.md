@@ -132,7 +132,7 @@ they cannot collide with webman's own internal keys
 |---|---|---|
 | `phlix.userId` | `AuthMiddleware`, `AdminMiddleware`, `SignedUrlMiddleware` | admin self-lockout checks (`AdminUserController`), marker ownership (`MediaMarkerController`), `AccessScheduleMiddleware`, `StreamLimitMiddleware` |
 | `phlix.profileId` | `RequestAuthenticator`, `AccessScheduleMiddleware` | active-profile fallback in `RatingGate` / `ItemRepository`, fast-path profile resolution (`PreRouterFastPaths`), access-schedule + stream-limit checks |
-| `phlix.relayCancelGroup` | `Hub\RelayConsumer` (RELAY path) and `Server\Workerman\HttpHandler` (DIRECT-LAN path, via the transport-neutral `setCancelGroup()` alias) | `TranscodeManager` reads it so an on-demand segment encode launched during dispatch is registered under the request's cancel-group id for group-kill: SV-4.2 / X1 `HTTP_CANCEL` on the relay path, socket-close kill on the direct path |
+| `phlix.relayCancelGroup` | `Hub\RelayConsumer` (RELAY path) and `Server\Workerman\HttpHandler` (DIRECT-LAN path, via the transport-neutral `setCancelGroup()` alias) | `TranscodeManager` reads it so an on-demand segment encode launched during dispatch is registered under the request's cancel-group id for group-kill: `HTTP_CANCEL` on the relay path, socket-close kill on the direct path (cancellation shipped in server `470111ad`, relay frame `0207bf1e`) |
 
 The two identity keys are **set-only**: published once per request
 during auth and relying on the eventLoop destroying the coroutine's

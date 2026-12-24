@@ -601,8 +601,17 @@ re-saving a key replaces its previous override in place.
 
 ## Roadmap
 
-- **Settings UI (Phase 1.3)** — graphical screens in the admin console for editing
-  these groups will be added; this page will gain a UI walkthrough section then.
+The graphical settings editor is **shipped** — it is the Settings SPA documented at the
+top of this page (`/admin/settings`, schema-driven tabs, saved through
+`PUT /api/v1/admin/settings`). What is genuinely outstanding is narrower:
+
+- **Removing an override** — `AdminSettingsController` routes only `GET` and `PUT`;
+  there is no delete. An override can be overwritten with a new value but cannot be
+  dropped so the config-file default wins again (see
+  [The Effective-Value Model](#the-effective-value-model)).
+- **Series priority in live matching** — the configured `metadata.provider_priority`
+  series order is not yet consumed by `SeriesMetadataResolver`, which still runs a
+  fixed `['tmdb']` order (see the warning under **Metadata source priority** above).
 - **Shared schema (step 0.7)** ✅ *shipped* — the shared `server-settings.schema.json`
   (in `detain/phlix-shared`) is now the single source of truth for key names and
   types; `AdminSettingsController` derives its allow-list from it. See

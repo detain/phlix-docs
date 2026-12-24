@@ -199,9 +199,10 @@ source's native resolution), and **Original**:
   otherwise it's the highest quality rung the server can produce.
 - The menu never offers a resolution higher than the source actually is — you won't
   see "1080p" offered for a title that was only ever 480p.
-- The quality menu is currently available in the **web player** only. The mobile,
-  Samsung Tizen, Windows, and Roku apps automatically pick the best sustainable quality
-  ("Auto" behavior) but don't yet expose a manual quality picker.
+- The quality menu is not web-only: the mobile, Samsung Tizen, Windows, and Roku
+  apps and the console client all expose a manual quality picker too. On Roku,
+  press **Up** during playback to open it. Auto (adaptive) is the default
+  everywhere; choosing a rung pins it just like it does here.
 
 ### Music playback
 

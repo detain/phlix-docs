@@ -14,7 +14,7 @@ pages; this page orients you first.
 
 | Feature | What you get | Documented in |
 | --- | --- | --- |
-| Quality selection | **Auto** (ABR) or a pinned rung — 480p, 720p, 1080p, 4K, **Original** | [Player Quality & Audio](player-quality-audio) |
+| Quality selection | **Auto** (ABR) or a pinned rung — 240p, 360p, 480p, 720p, 1080p, 1440p, 4K, **Original** (the ladder is clamped to the source, so a title never shows rungs above its own resolution) | [Player Quality & Audio](player-quality-audio) |
 | Audio tracks | Switch between tracks on multi-audio sources (per-track language, channel layout) | [Player Quality & Audio](player-quality-audio) |
 | Subtitles | Embedded and sidecar subtitle tracks; selection modes and burn-in behavior | [Player Quality & Audio](player-quality-audio) |
 | Picture-in-Picture | Detach playback into a floating window (browser support varies) | [Player Quality & Audio](player-quality-audio) |

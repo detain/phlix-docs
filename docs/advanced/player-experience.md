@@ -52,17 +52,21 @@ Clients receive the boundaries and control when to show the UI and what to do on
 
 ### Configuration
 
-Edit `config/marker_detection.php`:
+Edit the detection knobs in `config/marker_detection.php`:
 
 ```php
-return [
-    'intro_start_seconds' => 0,
-    'intro_max_duration' => 180,        // Max intro length (seconds)
-    'outro_max_duration' => 120,        // Max outro length (seconds)
-    'min_episode_count' => 3,           // Minimum episodes needed for detection
-    'jaccard_threshold' => 0.85,        // Similarity threshold (0.0–1.0)
-];
+'intro_start_seconds' => 0,             // Where the intro search window starts
+'intro_max_duration' => 180,            // Max intro length (seconds)
+'outro_max_duration' => 180,            // Max outro length (seconds)
+'min_episodes_for_detection' => 3,      // Minimum episodes needed for detection
+'similarity_threshold' => 0.85,         // Jaccard similarity threshold (0.0–1.0)
 ```
+
+These are the five detection keys as they ship. The same file also carries
+`job_queue_dir` and `worker_interval` (the queue location and the worker poll
+interval), so edit keys in place — do not replace the file with the block above.
+A key that does not exist in the shipped file changes nothing: `min_episode_count`
+and `jaccard_threshold` are not read by Phlix.
 
 To force a re-scan (there is no per-show marker-only CLI command — marker
 detection re-runs as part of the library scan):
@@ -81,20 +85,31 @@ Or enqueue the same from the admin UI (Library → Rescan,
 
 ### Overview
 
-The sleep timer stops playback after a configurable duration, useful for falling asleep to music or videos. It is available in the web player and mobile clients.
+The sleep timer stops playback after a chosen duration, useful for falling asleep to music or videos. It ships in the web player, the mobile and Roku apps, the Tizen and Windows clients, and the console client.
 
 ### Using the Sleep Timer
 
 1. During playback, open the player controls
 2. Tap the sleep timer icon (moon or clock)
-3. Select a duration: **15 min**, **30 min**, **45 min**, **1 hour**, **Custom**
+3. Select a duration from the preset list — there is no free-form **Custom** entry
 4. Playback fades out and stops when the timer expires
+
+The preset list is a fixed set of six durations, and it differs slightly by client:
+
+| Client | Presets (minutes) |
+|--------|-------------------|
+| Web player, Tizen, Windows | 5, 15, 30, 45, 60, 90 |
+| Mobile, Roku, console | 15, 30, 45, 60, 90, 120 |
 
 The timer can be cancelled at any time by opening the controls and tapping the active timer icon.
 
 ### Technical Details
 
-The sleep timer is implemented client-side in the web and mobile players. The server provides a `/api/v1/playback/sleep-timer` endpoint that accepts a duration and returns a timer ID, which the client uses to cancel the timer if needed.
+The sleep timer is implemented **entirely client-side**. There is no server-side
+sleep timer: no `/api/v1/playback/sleep-timer` endpoint exists, the server never
+learns that a timer is running, and nothing about it is persisted. A timer
+therefore does not survive a reload of the player and does not follow you to
+another device — start one on each device you want it on.
 
 ---
 
@@ -106,13 +121,12 @@ Picture-in-Picture lets you minimize the player into a floating window so you ca
 
 ### Browser Support
 
-| Browser | PiP Support |
-|---------|-------------|
-| Safari (macOS / iOS) | Yes — Native API |
-| Chrome (desktop) | Yes — Native API |
-| Edge (desktop) | Yes — Native API |
-| Firefox | Limited — extension required |
-| WebView (Android) | Yes — with Chrome 74+ |
+PiP is the standard browser Picture-in-Picture API and needs no extension and no
+Phlix-side configuration in any supported browser — including Firefox, where the
+earlier claim that an extension was required was simply wrong. The one
+authoritative support matrix lives in
+[Player Quality & Audio](/player/player-quality-audio); this page deliberately
+keeps no second copy of it, because the two tables had drifted apart.
 
 ### Using PiP
 

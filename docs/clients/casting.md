@@ -23,14 +23,16 @@ A cast session is recorded in the server's database rather than in one worker's 
 
 <div class="table-scroll" role="region" aria-label="Cast device family comparison" tabindex="0">
 
-| Family | What shows up | How Phlix finds it | Control after take-over |
-|--------|---------------|--------------------|-------------------------|
-| **Chromecast** | Chromecast and Chromecast-built-in TVs and speakers | mDNS `_googlecast._tcp.local.`; device API on TCP `8009` | Take over, send back, play/pause, seek |
-| **AirPlay** | Apple TVs, HomePods, AirPlay 2 speakers and receivers | mDNS `_airplay._tcp.local.` and `_raop._tcp.local.`; RAOP control on TCP `7000` | Take over, send back, pause |
-| **Roku** | Roku streaming players and Roku TVs | mDNS `_roku-ecnp._tcp.local.`; ECP control on TCP `8060` | Take over only — there is no send-back leg |
-| **DLNA** | DLNA/UPnP MediaRenderers: smart TVs, game consoles, AV receivers | SSDP `M-SEARCH` to `239.255.255.250:1900` | Take over, send back, play/pause, seek |
+| Family | What shows up | How Phlix finds it | Transport verbs the server exposes |
+|--------|---------------|--------------------|-------------------------------------|
+| **Chromecast** | Chromecast and Chromecast-built-in TVs and speakers | mDNS `_googlecast._tcp.local.`; device API on TCP `8009` | play/pause, seek |
+| **AirPlay** | Apple TVs, HomePods, AirPlay 2 speakers and receivers | mDNS `_airplay._tcp.local.` and `_raop._tcp.local.`; RAOP control on TCP `7000` | pause/resume — no seek, the receiver owns the clock |
+| **Roku** | Roku streaming players and Roku TVs | mDNS `_roku-ecnp._tcp.local.`; ECP control on TCP `8060` | none — the member surface is send/launch/key only |
+| **DLNA** | DLNA/UPnP MediaRenderers: smart TVs, game consoles, AV receivers | SSDP `M-SEARCH` to `239.255.255.250:1900` | pause, seek — no resume; `play` is the launch verb |
 
 </div>
+
+The last column lists what the server exposes to the mobile and console clients. The web cast menu itself offers only **Take over** and **Send back**, for every family.
 
 ### Chromecast
 
@@ -60,7 +62,7 @@ The cast button lives in the player's control bar. Opening it queries all four f
 
 - **Take over** sends the item you are watching to that device. The button then flips to **Send back**, which stops playback on the device and returns the item to the player you cast from (Roku excepted, per above).
 - Only one action runs at a time — the rows lock while a request is in flight.
-- **No devices found** and **could not list devices** are different messages on purpose. A family that answers nothing is honest and its rows simply do not appear; a malformed answer is reported as a failure rather than pretending the room is empty. Reopening the menu retries discovery.
+- **No devices found** and **could not list devices** are different messages on purpose. A family that answers nothing is honest and its rows simply do not appear; a malformed answer is reported as a failure rather than pretending the room is empty. Reopening the menu retries discovery only when the whole listing failed — a listing that succeeded once is kept for the rest of the session, so a device that joined the network in between appears after a page reload, not after a reopen.
 - The menu closes on **Esc** or a click outside it, and focus returns to the button.
 - Volume, quality negotiation and live per-device status polling are not part of this control: use the device's own remote or app for volume, and the quality you cast at is the quality the player had resolved.
 
@@ -79,7 +81,7 @@ The cast button lives in the player's control bar. Opening it queries all four f
 
 1. **Same network, same subnet.** The server's shout never crosses a router, and the server refuses to control a non-private address. A device on a guest network, a separate VLAN, or a Wi-Fi band with **client/AP isolation** enabled will not appear. This is by far the most common cause.
 2. **Multicast has to be allowed.** Discovery rides UDP `5353` (mDNS: Chromecast, AirPlay, Roku) and UDP `1900` (SSDP: DLNA renderers). Routers and managed switches with IGMP snooping, "multicast enhancement" off, or multicast filtering between ports can swallow it. If you only ever need one family, checking that family's port is the quick test.
-3. **Discovery is live, and slow.** Each open of the menu queries the network rather than reading a cache, and an AirPlay lookup queries two service types, so a few seconds of "searching" is normal, not a hang.
+3. **Discovery is live, and slow.** The first open of the menu queries the network rather than reading a cache (a listing that succeeded is then kept for the session), and an AirPlay lookup queries two service types, so a few seconds of "searching" is normal, not a hang.
 4. **The family may be switched off.** Chromecast, Roku and AirPlay each have an admin setting — see [Turning a family off](#turning-a-family-off).
 5. **The device may simply not be advertising.** Smart-TV firmware that ships its Chromecast or AirPlay support disabled, or a Roku whose network discovery is turned off, answers nothing and is reported as absent.
 
@@ -101,7 +103,7 @@ Casting is on by default. An admin can disable any one of the three switchable f
 | `casting.roku.enabled` | the Roku routes | immediately, no restart |
 | `casting.airplay.enabled` | the AirPlay routes | immediately, no restart |
 
-With a family off, its device list answers nothing and its rows disappear from the menu; the other families keep working. The switches are read per request precisely because a discovery query is expensive, so an admin who wants discovery to stop pays one menu-open, not a restart. The DLNA renderer surface is not behind these switches — it belongs to the DLNA module, documented in [DLNA Server](../advanced/dlna.md). Full key list: [Server Settings](../admin/server-settings.md).
+With a family off, its endpoints answer 404 — deliberately made to look absent — so in a menu that still lists other devices its rows simply do not appear and the other families keep working. If the switched-off family is the only one your box answers, though, every query fails and the menu reports **could not list devices** rather than **No devices found**. The switches are read per request precisely because a discovery query is expensive, so an admin who wants discovery to stop pays one menu-open, not a restart. The DLNA renderer surface is not behind these switches — it belongs to the DLNA module, documented in [DLNA Server](../advanced/dlna.md). Full key list: [Server Settings](../admin/server-settings.md).
 
 ## Security notes
 

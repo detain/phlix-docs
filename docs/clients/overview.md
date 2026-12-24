@@ -22,7 +22,7 @@ Phlix is available on a wide range of platforms — from living-room TVs to phon
 
 ## Casting
 
-Every app that plays video can hand the current item to a device on your network — Chromecast, AirPlay, Roku or DLNA. See [Casting to Your TV](./casting.md) for which families each app offers and why a device you can see may still refuse to play.
+Every app with a cast button can hand the current item to a device on your network — Chromecast, AirPlay, Roku or DLNA. That is every Phlix app except the Roku channel, which plays video but has no cast button: a Roku box is a cast *target*, not a sender. See [Casting to Your TV](./casting.md) for which families each app offers and why a device you can see may still refuse to play.
 
 ## Skip Button
 

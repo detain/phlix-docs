@@ -140,6 +140,49 @@ const NOINDEX_URL_PATHS: ReadonlySet<string> = (() => {
   return paths
 })()
 
+/**
+ * phlix-docs-065 (round-1 cure): is the table at `idx` authored inside a
+ * static `.table-scroll` region div?
+ *
+ * VitePress hard-codes `table_open` to emit `<table tabindex="0">`
+ * (node_modules/vitepress/dist/node/chunk-D3CUZ4fa.js:35735). For a table
+ * wrapped in a region div that already carries tabindex="0" statically in the
+ * markdown, that makes the region two consecutive tab stops scrolling the same
+ * content. The theme's mount pass cannot be the cure: the content subtree is
+ * re-created after the mixin's mounted hook has run, so the strip lands on a
+ * node that is then thrown away and the SSR attribute survives on the node in
+ * the final DOM (measured in the built pages, r1 verdict). The attribute has
+ * to be absent from the built markup, so it is never emitted in the first
+ * place — this hook is VitePress's documented escape hatch and runs after the
+ * built-in plugins have installed their rules.
+ *
+ * The scan is a div-depth stack over the raw html_block tokens preceding the
+ * table: markdown-it treats the authored `<div class="table-scroll" …>` lines
+ * as opaque blocks, so "still inside an unclosed region div at the table" is
+ * the exact authored nesting, including a region that holds several tables or
+ * a nested div inside it.
+ */
+function insideStaticTableScroll(
+  tokens: { type: string; content: string }[],
+  idx: number
+): boolean {
+  const stack: boolean[] = []
+  for (let i = 0; i < idx; i++) {
+    const token = tokens[i]
+    if (token.type !== 'html_block') {
+      continue
+    }
+    for (const match of token.content.matchAll(/<\/?div\b[^>]*>/gi)) {
+      if (match[0].startsWith('</')) {
+        stack.pop()
+      } else {
+        stack.push(/\btable-scroll\b/.test(match[0]))
+      }
+    }
+  }
+  return stack.includes(true)
+}
+
 export default defineConfig({
   title: 'Phlix',
   // Site-level fallback ONLY. Every docs page must carry its own unique
@@ -586,6 +629,22 @@ export default defineConfig({
     theme: {
       light: 'github-light',
       dark: 'github-dark'
+    },
+    // phlix-docs-065 (round-1 cure): VitePress's own `table_open` rule
+    // (chunk-D3CUZ4fa.js:35735) hard-codes `<table tabindex="0">` on every
+    // rendered table. Inside a static `.table-scroll` region div — which
+    // already carries role="region" + aria-label + tabindex="0" from the
+    // markdown source — that is a second tab stop scrolling the same content,
+    // and the runtime strip in theme/index.ts cannot catch it (the content
+    // subtree is re-created after the mount pass runs, so the SSR attribute
+    // survives on the node in the final DOM). Drop the attribute at render
+    // time for those tables only; `md.config` runs after the built-in plugins
+    // have installed their rules, so this replaces theirs.
+    config: (md) => {
+      md.renderer.rules.table_open = (tokens, idx, opts, env, self) =>
+        insideStaticTableScroll(tokens as { type: string; content: string }[], idx)
+          ? '<table>\n'
+          : '<table tabindex="0">\n'
     },
     // Shiki doesn't bundle grammars for these fence languages; alias each to
     // the closest bundled grammar so highlighting works and the

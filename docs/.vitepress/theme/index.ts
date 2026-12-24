@@ -87,9 +87,14 @@ function announceCurrentPageLinks(): void {
  * example after a window resize to a wider viewport) lose the tabindex.
  * phlix-docs-065: a table wrapped in a static .table-scroll region is not the
  * scroll box — its wrapper is, and the wrapper already carries
- * role="region" + aria-label + tabindex="0" from the markdown source. The
- * inner table is stripped of tabindex (VitePress emits tabindex="0" on the
- * rendered table itself) so the region is exactly one tab stop, not two.
+ * role="region" + aria-label + tabindex="0" from the markdown source, so this
+ * pass must neither add a second stop nor leave a stale one. The authoritative
+ * fix is at render time (the table_open rule in docs/.vitepress/config.ts
+ * never emits tabindex on a wrapped table); a runtime strip alone was proven
+ * inert, because the content subtree is re-created after the mounted hook has
+ * run, so the attribute survives on the node in the final DOM. The branch
+ * below stays as the backstop that both clears any such attribute and — via
+ * `continue` — keeps the overflow heuristic from re-adding one.
  */
 function makeScrollableTablesFocusable(): void {
   for (const table of document.querySelectorAll('.vp-doc table')) {

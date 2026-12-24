@@ -15,6 +15,7 @@ const __filename = fileURLToPath(import.meta.url)
 const __dirname = dirname(__filename)
 const themePath = join(__dirname, '../docs/.vitepress/theme/index.ts')
 const stylePath = join(__dirname, '../docs/.vitepress/theme/style.css')
+const configPath = join(__dirname, '../docs/.vitepress/config.ts')
 const indexPath = join(__dirname, '../docs/index.md')
 const wsPlanPath = join(__dirname, '../docs/dev/relay/ws-multiplexer-plan.md')
 const librariesPath = join(__dirname, '../docs/libraries.md')
@@ -167,21 +168,52 @@ describe('Accessibility low cluster (phlix-docs-065)', () => {
     expect(content).toContain('--vp-c-text-3: #8e8e95')
   })
 
-  it('the mount pass leaves statically wrapped tables to their region div', () => {
-    const content = readFileSync(themePath, 'utf-8')
-    // phlix-docs-065: .table-scroll wrappers carry role/aria-label/tabindex
-    // in the source, so the inner table must not also be focusable — the
-    // region is one tab stop. VitePress renders tabindex="0" on the table
-    // itself, so the pass strips it rather than merely skipping.
-    expect(content).toContain("table.closest('.table-scroll')")
-    expect(content).toMatch(/closest\('\.table-scroll'\)\)\s*\{[\s\S]*?table\.removeAttribute\('tabindex'\)/)
+  it('the statically wrapped tables get exactly one tab stop from the built markup', () => {
+    // phlix-docs-065: a .table-scroll region div already carries tabindex="0"
+    // from the markdown source, so VitePress's hard-coded
+    // `<table tabindex="0">` would make the region two consecutive stops. The
+    // authoritative cure is the render-time table_open override in
+    // docs/.vitepress/config.ts — a runtime strip alone was proven inert
+    // (round-1 finding: the content subtree is re-created after the mount
+    // hook runs, so the SSR attribute survives). tests/markdown-table-region.test.ts
+    // renders real markdown through the configured renderer and is the
+    // behaviour test; these greps only pin that both halves stay in place.
+    const config = readFileSync(configPath, 'utf-8')
+    expect(config).toContain('md.renderer.rules.table_open')
+    expect(config).toContain('insideStaticTableScroll')
+    expect(config).toContain("'<table>\\n'")
+    expect(config).toContain("'<table tabindex=\"0\">\\n'")
+    const theme = readFileSync(themePath, 'utf-8')
+    // Backstop: the mount pass still clears any wrapped table's tabindex and
+    // skips the overflow heuristic for it, so it cannot be re-added.
+    expect(theme).toContain("table.closest('.table-scroll')")
+    expect(theme).toMatch(/closest\('\.table-scroll'\)\)\s*\{[\s\S]*?table\.removeAttribute\('tabindex'\)/)
   })
 
-  it('the style sheet defines the static table-scroll region', () => {
+  it('the style sheet defines the static table-scroll region without forcing a scroll', () => {
     const content = readFileSync(stylePath, 'utf-8')
     expect(content).toContain('.vp-doc .table-scroll {')
     expect(content).toContain('overflow-x: auto;')
     expect(content).toContain('.vp-doc .table-scroll:focus-visible')
+    // Round-1 finding: `width: max-content` sized the wrapped tables to their
+    // unwrapped content and forced music.md and device-sessions.md into a
+    // permanent horizontal scroll at every viewport. The inner table must
+    // wrap with the column (width: auto) and only overflow when it truly must.
+    const tableRule = content.match(/\.vp-doc \.table-scroll > table\s*\{([\s\S]*?)\}/)
+    expect(tableRule).toBeTruthy()
+    // Check declarations only — the rule's comment narrates the old value.
+    const declarations = tableRule![1].replace(/\/\*[\s\S]*?\*\//g, '')
+    expect(declarations).toContain('width: auto;')
+    expect(declarations).not.toContain('max-content')
+  })
+
+  it('the widest table in photos.md is a static scroll region too', () => {
+    // Round-1 finding: the photos endpoint list carries the 50-character
+    // unbreakable token `/photo/photos/{id}/thumbnail?w=300&h=300&fit=cover`
+    // and was the widest cited table, yet shipped without static region
+    // semantics.
+    const content = readFileSync(photosPath, 'utf-8')
+    expect(content).toContain('<div class="table-scroll" role="region" aria-label="Photo endpoint list" tabindex="0">')
   })
 
   it('status emoji columns carry text labels, never bare glyphs', () => {

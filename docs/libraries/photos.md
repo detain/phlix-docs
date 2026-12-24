@@ -95,12 +95,16 @@ the short forms below omit that prefix.
 
 ### Photos
 
+<div class="table-scroll" role="region" aria-label="Photo endpoint list" tabindex="0">
+
 | Method | Endpoint | Description |
 |--------|----------|-------------|
 | GET | `/photo/photos` | List photos |
 | GET | `/photo/photos/{id}` | Get one photo. The `exif` block is `ExifProvider::getPhotoMetadata()` reading `metadata_json` back out of the row — with nothing extracted at scan time it contains only the scanner's filename fields. |
 | GET | `/photo/photos/{id}/thumbnail?w=300&h=300&fit=cover` | Resized thumbnail |
 | GET | `/photo/photos/{id}/full` | Full-resolution photo |
+
+</div>
 
 ### Slideshow
 

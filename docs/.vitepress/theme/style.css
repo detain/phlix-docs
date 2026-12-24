@@ -98,17 +98,24 @@
    sources are wrapped in a .table-scroll div that carries role="region",
    aria-label and tabindex="0" statically in the markdown, so the region is
    announced and keyboard-reachable before any script mounts. The wrapper is
-   the scroll box: the inner table grows to its content width instead of
-   scrolling itself, and the theme's mount pass leaves those tables alone. */
+   the scroll box: the inner table no longer scrolls itself, and the theme's
+   mount pass leaves those tables alone. */
 .vp-doc .table-scroll {
   overflow-x: auto;
 }
 
 .vp-doc .table-scroll > table {
+  /* `width: auto` (the default) on purpose: the table sizes to the content
+     column and its prose cells wrap, so a comparison table that fits never
+     overflows. The first cut of this rule said `width: max-content`, which
+     sizes to the UNWRAPPED content and forced the music.md and
+     device-sessions.md tables into a permanent horizontal scroll at every
+     viewport, desktop included (round-1 finding). `overflow: visible` keeps
+     the wrapper as the only scroll box. The table_open rule in
+     docs/.vitepress/config.ts drops VitePress's SSR tabindex inside a region,
+     so the wrapper is exactly one tab stop from the built markup. */
   overflow: visible;
-  width: max-content;
-  min-width: 100%;
-  max-width: none;
+  width: auto;
 }
 
 .vp-doc .table-scroll:focus-visible {

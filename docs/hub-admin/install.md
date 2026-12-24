@@ -65,10 +65,11 @@ curl -fsSL https://raw.githubusercontent.com/detain/phlix-hub/master/scripts/ins
   | sudo bash -s -- --update -y
 ```
 
-Pin to a specific branch or tag with `--branch`:
+Pin to a specific branch with `--branch` — on `--update` it takes a branch, not a
+tag (tags are fresh-install only):
 
 ```bash
-sudo bash /opt/phlix-hub/scripts/install.sh --update --branch v0.2.0 -y
+sudo bash /opt/phlix-hub/scripts/install.sh --update --branch master -y
 ```
 
 `--update` steps, in order:
@@ -147,7 +148,7 @@ remove them yourself with `apt remove` / `ufw delete` if you no longer need them
 | `--jwt-secret SECRET` | HMAC secret used to sign JWTs (random 32-byte hex if omitted) |
 | `--service-user USER` | System user to run as (default `phlix-hub` — dedicated, created if missing) |
 | `--workers N` | HTTP worker processes (default 4) |
-| `--branch NAME` | Git branch or tag to install |
+| `--branch NAME` | Git branch (or tag, fresh install only) to install (default `master`; `--update` takes a branch, not a tag) |
 | `--tls`/`--no-tls`/`--no-proxy` | Force TLS / plain HTTP / skip the managed HAProxy entirely |
 | `--update` | Pull new code + run migrations on an existing install (preserves env + secrets) |
 | `--uninstall` | Remove the install — interactive prompts before each destructive step |

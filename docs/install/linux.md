@@ -534,10 +534,11 @@ latest code, refreshing Composer deps, running pending migrations, and restartin
 sudo bash /var/www/phlix/scripts/install.sh --update -y
 ```
 
-Pin to a specific tag or branch with `--branch`:
+Pin to a specific branch with `--branch` — on `--update` it takes a branch, not a
+tag (tags are fresh-install only, e.g. `install.sh --branch v1.2.3`):
 
 ```bash
-sudo bash /var/www/phlix/scripts/install.sh --update --branch v0.2.0 -y
+sudo bash /var/www/phlix/scripts/install.sh --update --branch master -y
 ```
 
 The `--update` flow:
@@ -622,7 +623,7 @@ left alone — `sudo apt remove …` / `sudo ufw delete …` to remove them.
 | `--tmdb-api-key KEY` | Optional TMDB API key |
 | `--hub-url URL` | Optional `PHLIX_HUB_URL` for hub relay pairing |
 | `--service-user USER` | System user to run as (default `phlix` — dedicated, created if missing) |
-| `--branch NAME` | Git branch or tag to install |
+| `--branch NAME` | Git branch (or tag, fresh install only) to install (default `master`; `--update` takes a branch, not a tag) |
 | `--tls`/`--no-tls`/`--no-proxy` | Force TLS / plain HTTP / skip managed HAProxy |
 | `--update` | Pull new code + run migrations on an existing install (preserves env + secrets) |
 | `--uninstall` | Remove the install — interactive prompts before each destructive step |

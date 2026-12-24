@@ -104,10 +104,11 @@ describe('per-page metadata (phlix-docs-021)', () => {
   })
 
   it('censuses the expected number of docs pages', () => {
-    // 169 tracked pages as of the fix; the census is a walk, so growing the
+    // 169 tracked pages as of the fix; S-docs-001 retired the phantom
+    // live-relay.md page (168). The census is a walk, so growing the
     // site legitimately moves this number — a collapse (walk skipping real
     // directories) would show as a sudden drop.
-    expect(pages.length).toBeGreaterThanOrEqual(169)
+    expect(pages.length).toBeGreaterThanOrEqual(168)
     expect(pages.some((p) => p.rel === 'index.md')).toBe(true)
   })
 

@@ -14,7 +14,7 @@ The Phlix web portal runs in any modern browser — no software to install. Navi
 ## Install / Store Links
 
 - **No installation required** — open the URL in your browser and start using it
-- **Supported browsers:** Chrome 110+, Firefox 115+, Safari 16+, Edge 110+
+- **Supported browsers:** recent evergreen versions of Chrome, Firefox, Safari, and Edge — no specific version floor is tested, so if your browser updates itself automatically you're fine
 - **Mobile browsers:** Fully functional but optimized for desktop
 
 Bookmark your server's web portal URL (the root redirects to the `/app` Vue SPA):
@@ -137,7 +137,7 @@ stay hidden (rather than flashing in and then disappearing), and **Search** is a
 
 ::: info
 These media-type pages, plus the **Security** (passkeys/WebAuthn) tab on **Settings**
-(`/app/settings/security`), are served by the Vue SPA at `/app`. The Vue SPA is now the **only** web portal —
+(`/app/settings?tab=security`), are served by the Vue SPA at `/app`. The Vue SPA is now the **only** web portal —
 the older server-rendered (Smarty) page equivalents have been removed, and any legacy page URL
 (e.g. `/login`, `/library`, `/player/{id}`, `/music`, `/books`, `/audiobooks`, `/photo`) now redirects to
 its `/app` counterpart.
@@ -243,7 +243,7 @@ Using the Hub is the recommended way to access your server remotely, because the
 
 ### Browser not supported
 
-**Symptom:** The page looks broken or displays a banner "Browser not supported."
+**Symptom:** The page looks broken or fails to load. The portal shows no "browser not supported" warning — an outdated browser simply can't run it, so a garbled or blank page is the tell.
 
 **Fix:** Your browser is outdated. Update to the latest version of Chrome, Firefox, Safari, or Edge. Internet Explorer is not supported — use Edge or another modern browser instead.
 

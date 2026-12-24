@@ -67,7 +67,7 @@ An optional `playback_constraints` block is echoed **only** when `forceTranscode
 (width/height). The ladder is built per device profile; the profile comes from `?profile=` or, when
 absent, is mapped from the `X-Phlix-Device-Type` header (unknown or empty falls back to `web`).
 Rung sizes and bitrates are computed from the source — see
-[Stream Quality / ABR](/developers/stream-quality-abr#the-ladder-d1–d4-abrladder) for the ladder rules.
+[Stream Quality / ABR](/developers/stream-quality-abr#the-ladder-abrladder) for the ladder rules.
 
 ### Device profiles and direct play
 

@@ -17,11 +17,28 @@ for r in phlix-server phlix-hub phlix-shared phlix-ui phlix-contracts \
   git clone https://github.com/detain/$r.git
 done
 
-# Server dev setup
+# Before the server or hub will boot, you need three things the commands
+# below assume:
+#   1. PHP 8.3+ with Composer.
+#   2. A running MySQL/MariaDB. The migrations create the tables, but a
+#      database server is a prerequisite, not something setup starts for you.
+#      Defaults target the `phlix` user and `phlix` database on 127.0.0.1;
+#      the Hub uses the `phlix_hub` user and database.
+#   3. Exported environment — there is no .env loader. Boot refuses to run
+#      without a JWT secret (`JWT_SECRET` for the server, `HUB_JWT_SECRET`
+#      for the Hub) and the database password (`DB_PASSWORD` /
+#      `HUB_DB_PASSWORD`). Full census: docs/reference/env-vars.md.
+export JWT_SECRET="$(openssl rand -hex 32)"
+export DB_PASSWORD="the password you gave the phlix MySQL user"
+
+# Server dev setup (needs the MySQL + env above)
 cd phlix-server && composer install && php scripts/run-migrations.php && php start.php start
 
-# Hub dev setup
+# Hub dev setup (needs its own database and the HUB_* vars, same pattern)
 cd phlix-hub && composer install && php start.php start
+
+# UI library (design system shipped into the server/hub SPAs and two clients)
+cd phlix-ui && npm install && npm run dev
 
 # Mobile/Windows clients
 cd phlix-mobile-client && npm install
@@ -104,6 +121,50 @@ The Hub holds server claim codes, runs heartbeat loops, multiplexes relay tunnel
 Both `php start.php start` commands listen on `0.0.0.0` by default, and on a fresh database the first account registered becomes admin (see [first boot](/hub-admin/first-boot)). On an untrusted network, bind to loopback instead: `PHLIX_HTTP_HOST=127.0.0.1` for the server, `HUB_HOST=127.0.0.1` for the Hub.
 :::
 
+### phlix-ui (shared design system)
+
+`phlix-ui` ships the `/app` portal embedded by the server and the hub, and its
+built bundle is vendored into the Tizen and Windows clients. It is distributed
+as a **git-tagged dependency** (never published to npm), so a change to it ends
+in a tag plus a re-vendor across every consumer — the cascade the estate
+practices most.
+
+Dev loop:
+
+```bash
+cd phlix-ui
+npm install
+npm run dev          # Vite dev server — primitive Gallery at http://localhost:5173/src/dev/gallery.html
+npm run build        # vue-tsc typecheck + vite lib build + .d.ts emit + fonts
+npm run typecheck    # vue-tsc --noEmit
+npm run lint         # eslint
+npm run test:run     # vitest (the CI form; npm run test is the watch form)
+npm run dist:check   # fails if the committed dist/ drifted from src/
+```
+
+`dist/` is committed in the repo, so any source change runs `npm run build`
+and lands the rebuilt `dist/` in the same commit; `dist:check` is the CI
+diff gate.
+
+Tag ritual: bump the `package.json` version, commit, tag `vX.Y.Z`, push the
+tag. Breaking changes ship only in a new major, and every consumer pins an
+exact tag. After cutting a tag, rotate the README's status stamp,
+install-example pin, and bundle-size figures to it — the repo's release
+checklist names all three.
+
+Consumer re-vendor: a release is not shipped until every consumer re-pins the
+new tag. They always track the same major:
+
+| Consumer | Pin form | Re-vendor action |
+| --- | --- | --- |
+| `phlix-server/web-ui` | tag-archive URL in its `package.json` | bump the pin, `npm ci && npm run build` — vite writes the SPA bundle into the server's committed `public/assets/app/**`; commit the rebuilt bundle in `phlix-server` |
+| `phlix-hub/web-ui` | same | same, into the hub's `public/assets/app/**` |
+| `phlix-tizen-client` | `github:detain/phlix-ui#vX.Y.Z` | bump the pin and re-vendor the built bundle into the widget package |
+| `phlix-windows-client` | same | bump the pin and re-vendor into the Electron `package/` |
+
+The full contract — export surface, engine matrix, source-map posture — is in
+the `phlix-ui` README.
+
 ### Mobile client (phlix-mobile-client)
 
 ```bash
@@ -124,11 +185,16 @@ npm run dev        # starts Electron with hot reload
 
 ### Tizen client (phlix-tizen-client)
 
-Tizen builds require the Tizen Studio toolchain. Build commands are defined in the `.tizen` project file; refer to the repo's `README.md` for the full build instructions.
+Tizen builds require the Tizen Studio toolchain. The full build walkthrough —
+toolchain setup, packaging, deployment — is on this site at
+[`docs/dev/client-tizen.md`](client-tizen.md); the repo's `README.md` is the
+quick reference. Do not duplicate the steps here.
 
 ### Roku client (phlix-roku-client)
 
-Roku builds require the Roku SDK. Refer to the repo's `README.md` for the full build instructions.
+Roku builds require the Roku SDK. The full build walkthrough is at
+[`docs/dev/client-roku.md`](client-roku.md); the repo's `README.md` is the
+quick reference. Do not duplicate the steps here.
 
 ---
 
@@ -321,46 +387,21 @@ hard-to-debug behavior drift between repos.
 
 ## Code coverage / Codecov
 
-All repos upload coverage to Codecov. Each repo's `phpunit.yml`
-workflow reads `CODECOV_TOKEN` from secrets — guarded by an
-`if: env.CODECOV_TOKEN != ''` step-level condition, **not**
-`secrets.CODECOV_TOKEN != ''`, because the `secrets` context is
-unavailable inside `step.if` expressions (GitHub Actions limitation).
-Use `env.CODECOV_TOKEN` after exporting the secret into the step's
-`env:` block.
+All repos upload coverage to Codecov from CI. What a contributor needs to
+know:
 
-The token is provisioned by the idempotent helper script
-`set-codecov-token.sh` (kept in the local `phlix` parent directory,
-not committed to any repo). It seeds the token as:
-
-- An **organization secret** on the `interserver`, `myadmin-plugins`,
-  `provirted`, `lamtard`, and `sugarcraft` orgs.
-- A **per-repo secret** on 85 personal `detain/*` repos plus 24
-  private `interserver/*` repos that cannot inherit the org secret.
-
-The script is safe to re-run; it diffs existing secrets and only
-writes when the token differs. New repos can be picked up by adding
-them to the script's repo list and re-running.
-
-### Codecov upload is non-blocking
-
-The Codecov step uses `fail_ci_if_error: false`. The token being valid
-is **not** enough — each repo must also be `activated: true` in the
-Codecov account at <https://app.codecov.io>, which requires the account
-owner to click "Sync" / "Setup repo" in the UI. Until that happens, the
-upload step returns `"Repository not found"` with exit 1 on every push,
-and we deliberately let CI ignore it rather than block unrelated PRs on
-a one-shot UI action.
-
-There is **no programmatic activation path**. The Codecov v2 REST API
-returns 404 or 405 for `PATCH`, `PUT`, and `POST` against
-`/api/v2/{service}/{owner}/repos/{repo}/` — there is no `/activate`
-endpoint and no `activated` field on the repo PATCH body. Do not spend
-time trying to script this; just sign in to Codecov once per account
-sync.
-
-When you activate a repo, no workflow change is required: the same
-upload step starts succeeding on the next run.
+- Generate coverage locally — the *Code coverage* section under Code
+  standards above has the command.
+- The upload step reads `CODECOV_TOKEN` from repo secrets, which
+  maintainers provision; a contributor never sets it up. The step is
+  guarded by `if: env.CODECOV_TOKEN != ''` after exporting the secret
+  into the step's `env:` block — the `secrets` context is unavailable
+  inside `step.if` expressions (GitHub Actions limitation). A fork PR
+  has no token, so the upload simply skips.
+- Uploads are non-blocking (`fail_ci_if_error: false`): a red or skipped
+  Codecov step never fails your PR. Repo activation on Codecov is a
+  maintainer action, and when it lands no workflow change is required —
+  the same upload step starts succeeding on the next run.
 
 ### Coverage threshold parses Clover, not Cobertura
 

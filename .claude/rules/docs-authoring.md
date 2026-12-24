@@ -172,7 +172,10 @@ exception: `admin-plugins.yaml`, whose prose home is
 The site carries one canonical form per recurring structural vocabulary so the
 tree reads single-authored. The S-docs-039 sweep settled these forms across the
 whole site; each vocabulary's census command is kept here — run it after any
-style-touching edit, all five must return nothing but the noted exceptions.
+style-touching edit, all five must return nothing but the noted exceptions
+(the closing-heading check is a pair of lines: a case-insensitive substring
+scan for the convicted labels, plus a case-sensitive one for the lowercase
+"See also" variant the canonical `## See Also` must not trip).
 
 | vocabulary | canonical | banned forms |
 |---|---|---|
@@ -194,7 +197,7 @@ substitutes never does, so it takes angle brackets.
 The Hub-casing rule does not override the three-register law in
 `docs/dev/contributing.md` ("Documentation writing style"); it closes the
 unregistered form the law's own census left open. The glossary registers the
-short form as **the Hub** (capitalized), so lowercase survived only in three
+short form as **the Hub** (capitalized), so lowercase survived only in four
 slots, which the sweep left alone: path and artifact literals (`phlix-hub`,
 `docs/hub-admin/`, `/hub/`, `hub.example.com`, config keys — the adjectival
 compound in prose and link labels is `Hub-admin`, the form HEAD already used);
@@ -202,8 +205,12 @@ the qualified generic "the Phlix hub" / "a Phlix hub" (the law's running-instanc
 register); prefix-internal compounds (`cross-hub`, `multi-hub`, `server↔hub`)
 and sha provenance tags — `(hub \`1d1def4c\`)`, `in hub <sha>`, `at hub <sha>`,
 and bare `(hub)` / `(server)` component parentheticals — which mirror the
-site-wide `in server <sha>` tag form. Prose flow labels and agents take the
-capital even beside a lowercase `server` ("Both Hub and server", "→ Hub").
+site-wide `in server <sha>` tag form; and code font — fenced comments, verbatim
+sample program output and wire dumps (`Pairing complete. Server is now
+connected to the hub.` mirrors the string the code really emits) — where the
+lowercase is the artifact's own byte, not prose. Prose flow labels and agents
+take the capital even beside a lowercase `server` ("Both Hub and server",
+"→ Hub").
 Mass-normalizing across registers remains a rejected edit — this rule sweeps
 bare unregistered forms into the registered short form, nothing more.
 
@@ -212,16 +219,18 @@ says `cancelled` (British) and stays `cancelled` — the prose around it says
 "canceled" or names the value in code font.
 
 ```bash
-# the five spot-greps (outside docs/old/, which is srcExclude'd)
-grep -rnE '^#{1,6} [0-9.]* ?(Next Steps|Related Pages|Further Reading|Where to next|[Ss]ee also)\b' docs --include='*.md'
-grep -rn 'TL;DR:' docs --include='*.md'
-grep -rnE 'Bearer \{[a-z_]+\}' docs --include='*.md'   # token values never take braces
-grep -rniE '\b(colour|behaviour|labelled|cancelled|grey|catalogue|recognis[a-z]*|summaris[a-z]*|serialis[a-z]*|specialis[a-z]*|centred)\b' docs --include='*.md'
+# the five spot-greps (outside docs/old/, which is srcExclude'd — each line
+# excludes it explicitly so the command matches its stated scope)
+grep -rniE '^#{1,6} .*(next steps|related pages|further reading|where to next)' docs --include='*.md' | grep -v 'docs/old/'
+grep -rnE '^#{1,6} .*[Ss]ee also' docs --include='*.md' | grep -v 'docs/old/'   # case-sensitive: the canonical "See Also" must not trip it
+grep -rn 'TL;DR:' docs --include='*.md' | grep -v 'docs/old/'
+grep -rnE 'Bearer \{[a-z_]+\}' docs --include='*.md' | grep -v 'docs/old/'   # token values never take braces
+grep -rniE '(colour|behaviour|labelled|cancelled|grey|catalogue|recognis[a-z]*|summaris[a-z]*|serialis[a-z]*|specialis[a-z]*|materialis[a-z]*|sanitis[a-z]*|tokenis[a-z]*|centralis[a-z]*|memois[a-z]*|parameteris[a-z]*|finalis[a-z]*|daemonis[a-z]*|canonicalis[a-z]*|centred)\b' docs --include='*.md' | grep -v 'docs/old/'
 # Hub casing: survivors must all sit in a protected slot named above
 grep -rnE "(^|[ (])hub(s?)[ ,.)]" docs --include='*.md' | grep -v 'docs/old/'
 ```
 
-The first three must return nothing. The fourth's only permitted hits are
-wire-value code font (the `cancelled` status enum). The fifth
+The first four must return nothing. The fifth's only permitted hits are
+wire-value code font (the `cancelled` status enum). The sixth
 is a spot-check, not a proof: `{x}` correctness is per-string (is the brace
 literal?), so read each hit's context rather than trusting any regex.

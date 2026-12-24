@@ -310,7 +310,7 @@ unique `uk_shared_libraries (server_id, library_id, grantee_user_id)`;
 Audit + dashboard rows for the WebSocket relay tunnel the Hub
 maintains with each server. One row per connection lifetime; byte
 counters tick during the session, `closed_at` + `close_reason`
-finalise it on disconnect.
+finalize it on disconnect.
 
 - `id` `CHAR(36)` — UUID.
 - `server_id` `CHAR(36)` — FK → `servers.id` (CASCADE).

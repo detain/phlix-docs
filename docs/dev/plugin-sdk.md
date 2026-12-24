@@ -148,7 +148,7 @@ plugins that want to enumerate or introspect other plugins:
 ### Enable
 
 ```text
-1. PATCH /api/v1/admin/plugins/<name>/enable
+1. PATCH /api/v1/admin/plugins/{name}/enable
 2. PluginLoader calls Plugin::onEnable($container)
 3. Loader subscribes every phlix.* listener returned by
    Plugin::subscribedEvents() to the PSR-14 ListenerRegistry
@@ -159,7 +159,7 @@ plugins that want to enumerate or introspect other plugins:
 ### Disable
 
 ```text
-1. POST /api/v1/admin/plugins/<name>/disable
+1. POST /api/v1/admin/plugins/{name}/disable
 2. PluginLoader calls Plugin::onDisable($container)
 3. Loader unsubscribes all the plugin's listeners from the registry
 4. Plugin state set to disabled (config / settings_json preserved)
@@ -168,7 +168,7 @@ plugins that want to enumerate or introspect other plugins:
 ### Uninstall
 
 ```text
-1. DELETE /api/v1/admin/plugins/<name>
+1. DELETE /api/v1/admin/plugins/{name}
 2. Loader calls Plugin::onDisable() (cleanup before removal)
 3. Plugin's vendor dir removed (data/plugins/<name>/vendor/)
 4. Plugin row deleted from plugins table

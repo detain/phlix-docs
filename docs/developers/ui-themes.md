@@ -110,7 +110,7 @@ enable — there is no partial registration.
 | `name`    | string        | yes      | Human label, max 64 characters. |
 | `dark`    | bool          | yes      | Drives `color-scheme` in the SPA. |
 | `extends` | string\|null  | yes      | Id of a base theme whose tokens this one layers over; `null` for a standalone theme. |
-| `tokens`  | array<string,string> | yes | CSS custom property → sanitised value. |
+| `tokens`  | array<string,string> | yes | CSS custom property → sanitized value. |
 
 Anything else is a typo or an unhandled field and rejects the payload.
 

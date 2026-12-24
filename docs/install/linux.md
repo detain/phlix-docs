@@ -481,7 +481,7 @@ sudo systemctl enable --now phlix-server
 sudo systemctl status phlix-server
 ```
 
-Note the `start` argument on `ExecStart` — phlix-server is a Workerman app and won't daemonise
+Note the `start` argument on `ExecStart` — phlix-server is a Workerman app and won't daemonize
 without it.
 
 ---

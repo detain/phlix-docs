@@ -677,7 +677,7 @@ link attempts resolve to exactly one row (a genuine server error is surfaced as 
   [Callback URLs and `PHLIX_DOMAIN`](#callback-urls-and-phlix-domain) (with the
   presented `Host`, the configured domain and the remedy) and `state` /
   browser-binding mismatches. Client-supplied values in those log fields are
-  sanitised and length-capped.
+  sanitized and length-capped.
 
 ## Admin API reference
 

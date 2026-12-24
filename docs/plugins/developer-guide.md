@@ -472,7 +472,7 @@ schema object:
 
 ### Persistence
 
-When `PluginLoader::install()` finishes, it materialises the default
+When `PluginLoader::install()` finishes, it materializes the default
 values from the manifest (`$schema['default']` for every key that
 declares one) and persists them as JSON in `plugins.settings_json`
 through `PluginRepository::insert()`. At runtime, the

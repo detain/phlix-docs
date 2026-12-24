@@ -155,7 +155,7 @@ accepts surplus arguments) or a `TypeError` (a declared type on parameter #1
 rejects the `Request`, or one on parameter #2 rejects the `array`). Acceptance is
 decided by asking each declared type whether it accepts the actual value the
 router passes, so union, intersection, nullable, `mixed`, `object`, untyped,
-`static` and inherited all fall out of one question, and an unrecognised type
+`static` and inherited all fall out of one question, and an unrecognized type
 counts as accepting — unknown must **widen** the enumeration, never narrow it.
 
 ::: danger Do not copy this helper into a pin
@@ -198,7 +198,7 @@ The trait states what it does **not** close. Read this before trusting it:
   direction is fail-safe — and pinned by *calling* it, so the gap is measured
   rather than described.
 - **Comment stripping removes the comment class and only that class.** The
-  secondary call-site counts and the per-method source slices run over tokenised
+  secondary call-site counts and the per-method source slices run over tokenized
   source with `T_COMMENT` / `T_DOC_COMMENT` removed, so a docblock quoting the
   counted literal can no longer inflate a count or stand in for the real call. A
   single-quoted string, heredoc or nowdoc holding the same text still counts;

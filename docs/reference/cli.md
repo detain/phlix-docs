@@ -50,7 +50,7 @@ commands are available.
 | `plugin:list` | — | List installed plugins and their enabled state. |
 | `plugin:enable` | `<name>` | Enable an installed plugin by name. |
 | `plugin:disable` | `<name>` | Disable an enabled plugin by name. |
-| `plugin:install` | `{source}` | Install a plugin from a source URL. |
+| `plugin:install` | `<source>` | Install a plugin from a source URL. |
 | `plugin:uninstall` | `<name>` | Uninstall a plugin by name. |
 | `backup:create` | `[--label=]` | Create a new server backup archive. |
 | `backup:list` | — | List stored server backups. |

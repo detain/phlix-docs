@@ -31,7 +31,7 @@ The **transport is the `library_scan_jobs` table** introduced in step 1.1a.
 There is **no Redis and no queue library** anywhere in the Phlix stack — the
 table doubles as the queue, the progress store, and the history log. The worker
 never touches the database directly: all access goes through
-`Phlix\Media\Library\ScanJobRepository` (parameterised
+`Phlix\Media\Library\ScanJobRepository` (parameterized
 `Workerman\MySQL\Connection` queries) and `LibraryManager`.
 
 The repository's `claimNext()` is the heart of the design. It is an **atomic

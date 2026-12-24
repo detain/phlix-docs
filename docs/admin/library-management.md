@@ -883,13 +883,13 @@ return [
 
 This list is the **security boundary** for the endpoint — keep it conservative.
 There is intentionally **no environment-variable override**, so the boundary
-stays explicit and auditable in code. Each root is canonicalised with
+stays explicit and auditable in code. Each root is canonicalized with
 `realpath()` at startup; a configured root that does not resolve on the host is
 silently dropped (it can never be browsed).
 
 ### The traversal jail {#the-traversal-jail}
 
-Every candidate `path` is canonicalised with `realpath()` before any check.
+Every candidate `path` is canonicalized with `realpath()` before any check.
 Because `realpath()` collapses `..` segments **and** resolves symlinks to their
 real targets, a single prefix test against each root is enough to keep the
 listing inside the jail:
@@ -902,7 +902,7 @@ The trailing-slash form is deliberate (a plain prefix check, **never**
 `str_contains`): it ensures a sibling such as `/home-backup` cannot match the
 `/home` root, while `/home/alice` does. The consequences:
 
-- A `../` path escaping a root canonicalises to its real location and fails the
+- A `../` path escaping a root canonicalizes to its real location and fails the
   prefix test → `403`.
 - A symlink pointing outside the jail resolves to its real target via
   `realpath()` and fails the prefix test → `403`.

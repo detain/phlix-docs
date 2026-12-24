@@ -119,7 +119,7 @@ that:
   survives a page reload. It returns **503** (with a "run `npm run build`"
   message) when the bundle is absent, and path-traversal-guards the read
   (`realpath` + `str_starts_with` under the public root) as defense in depth.
-- `gateRedirect(?int)` centralises the gate→response mapping: a `null` gate
+- `gateRedirect(?int)` centralizes the gate→response mapping: a `null` gate
   result means "allowed" (render the shell); a non-null result (**401**
   unauthenticated or **403** non-admin) maps to a **302 redirect to
   `/login`**, since a browser navigation can't render a JSON error envelope.
@@ -286,7 +286,7 @@ const { push: pushToast } = useToast();
 const loadLibraries = useCallback(async () => { /* …pushToast(…)… */ }, [api, pushToast]);
 ```
 
-Mirror this pattern in any page that calls `pushToast` from inside a memoised callback
+Mirror this pattern in any page that calls `pushToast` from inside a memoized callback
 or effect.
 
 ### Test setup — real envelopes, no fabricated mocks
@@ -577,7 +577,7 @@ stable across renders; depending on the whole `toast` object would cause
 
 `AdminHubController` (`src/Server/Http/Controllers/Admin/AdminHubController.php`)
 exposes all 16 endpoints. Each method is gated by `AdminMiddleware` and
-uses the existing DB abstraction layer with parameterised queries. The
+uses the existing DB abstraction layer with parameterized queries. The
 controller is bound in `Application.php` via `loadRemoteAccessRoutes()` which
 registers the four sub-resource groups (`hub`, `subdomain`, `relay`,
 `portforward`) under the shared `/api/v1/admin/remote` prefix.

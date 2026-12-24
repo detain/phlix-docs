@@ -566,7 +566,7 @@ own spelling — they are code, not prose. `e.g.` and `i.e.` take no comma after
 the period; the comma-less form is the house rule and the corpus majority.
 
 **Shared section headings.** Boilerplate sections that recur across pages
-("See Also", "Next Steps", "What Can Go Wrong", "How It Works") follow one
+("See Also", "What Can Go Wrong", "How It Works") follow one
 casing family per heading, majority-dominant, with ties resolved to title
 case. Capitalization does not change a heading's anchor slug, so unifying
 casing never breaks in-page links.

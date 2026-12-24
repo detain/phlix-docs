@@ -124,25 +124,6 @@ its listener map — 8800 dashboard/API plus the 8802/8803 relay surfaces — is
 Hub-to-hub federation tunnel (8805) are covered in
 [Federation policy](hub-admin/federation-policy.md).
 
-## Good next steps
-
-- **Harden before you expose** — work through the [Hardening Checklist](security/hardening.md)
-  and, if the server will be reachable from outside the LAN, the
-  [Reverse Proxy guide](advanced/reverse-proxy.md). Every remote-access option below assumes
-  this step is done.
-- **Add the rest of the household** — profiles vs. real accounts:
-  [Adding People to Your Household](adding-people.md).
-- **Cast to your TV** — DLNA is shipped **off**; flip it on in `config/dlna.php`
-  and restart the server (the Admin → DLNA toggle alone won't bring discovery up),
-  and compatible TVs will find the server on the LAN.
-- **Watch from outside the house** — claim the server on a Hub:
-  [Claim your server](hub/claim-server.md). (A *relay* handles the hard part —
-  no router settings to touch.)
-- **Watch together with friends** — [Watch Together (SyncPlay)](advanced/syncplay.md).
-  Heads-up: it needs your server's port **8097** reachable by your guests, which home
-  networks usually don't offer by default.
-- **Keep your data safe** — [Backup & restore](advanced/backup-restore.md).
-
 ## Mail this server sends
 
 A fresh install sends **no** email: both mail surfaces ship switched off or
@@ -203,8 +184,23 @@ Run these from the Phlix server's own install directory. See
 
 ## See Also
 
+- **Harden before you expose** — work through the [Hardening Checklist](security/hardening.md)
+  and, if the server will be reachable from outside the LAN, the
+  [Reverse Proxy guide](advanced/reverse-proxy.md). Every remote-access option here assumes
+  this step is done.
+- **Add the rest of the household** — profiles vs. real accounts:
+  [Adding People to Your Household](adding-people.md).
+- **Cast to your TV** — DLNA is shipped **off**; flip it on in `config/dlna.php`
+  and restart the server (the Admin → DLNA toggle alone won't bring discovery up),
+  and compatible TVs will find the server on the LAN.
+- **Watch from outside the house** — claim the server on a Hub:
+  [Claim your server](hub/claim-server.md). (A *relay* handles the hard part —
+  no router settings to touch.)
+- **Watch together with friends** — [Watch Together (SyncPlay)](advanced/syncplay.md).
+  Heads-up: it needs your server's port **8097** reachable by your guests, which home
+  networks usually don't offer by default.
+- **Keep your data safe** — [Backup & restore](advanced/backup-restore.md).
 - [Libraries overview](libraries/overview.md)
-- [Adding people](adding-people.md)
 - [Glossary](glossary.md)
 - [Troubleshooting](troubleshooting.md)
 - [Plugins](plugins/install-from-catalog.md)

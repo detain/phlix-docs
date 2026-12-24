@@ -13,11 +13,12 @@ If you are writing a plugin (not extending the host), the document
 you want is [`docs/plugins/developer-guide.md`](../plugins/developer-guide.md).
 
 The contracts described here are stable enough to be relied on by
-plugin authors. Step B.1 hoists the most important ones
-(`LifecycleInterface`, `ManifestType`, the manifest value object) into
-a separate `phlix-shared` package so plugins can depend on the
-contracts without dragging in the whole server — see
-[§4](#_4-phlix-shared-migration).
+plugin authors. Step B.1 hoisted the most important ones
+(`LifecycleInterface`, `ManifestType`, the manifest value object, and
+`EventNameMap`) into the separate `detain/phlix-shared` package, where
+they ship today, so plugins can depend on the contracts without
+dragging in the whole server. The old `Phlix\Plugins\…` FQCNs remain on
+the server as deprecated aliases — see [§4](#_4-phlix-shared-migration).
 
 ---
 
@@ -208,7 +209,7 @@ sequenceDiagram
 The eleven-value enum in `Phlix\Shared\Plugin\ManifestType` (shipped
 in the `detain/phlix-shared` Composer package) is the master list of
 plugin categories. The legacy `Phlix\Plugins\ManifestType` FQCN remains
-available as a deprecated alias through 0.11.x. Each value also appears in:
+available today as a deprecated alias. Each value also appears in:
 
 - `schemas/manifest.schema.json` in `detain/phlix-shared` (the `type` enum block).
 - `docs/plugins/manifest.md` (the field reference table).
@@ -437,33 +438,40 @@ rather than vendoring the entire phlix-server tree.
   classes under `src/Common/Events/`
   → `Phlix\Shared\Events\…`. The manifest aliases stay stable.
 
-All legacy FQCNs remain available as deprecated `class_alias` /
-interface-bridge entries through 0.11.x; they are removed in 0.12.0.
+All legacy FQCNs remain available today as deprecated `class_alias` /
+interface-bridge entries. The removal once announced for `0.12.0` never
+shipped — the server version line went from 0.11 straight to 1.0 — so
+no removal release is currently committed; new code should use the
+`Phlix\Shared\…` FQCNs directly.
 See `src/Plugins/AliasCompatShim.php` for the alias registrations and
 `src/Plugins/Contract/LifecycleInterface.php` for the interface bridge.
 
 ### What stays in `phlix/phlix` (host-only)
 
 - The loader itself (`PluginLoader`, `HttpInstaller`,
-  `ComposerRunner`, `SignatureVerifier`, `PluginRepository`,
-  `EventNameMap`).
+  `ComposerRunner`, `SignatureVerifier`, `PluginRepository`).
+  (`EventNameMap` moved to `detain/phlix-shared` with the rest of the
+  plugin DTOs; `Phlix\Plugins\EventNameMap` is served today by the
+  deprecated alias.)
 - The container providers under `src/Common/Container/Providers/`.
 - The admin UI and JSON API controllers.
 
 ### Backwards compatibility
 
-For one minor release after B.1, the old FQCNs under
-`Phlix\Plugins\Contract\…` and `Phlix\Common\Events\…` will continue
-to work as **`class_alias()`-style aliases** to the new
-`Phlix\Shared\…` classes. Plugin authors get a full release cycle to
-update their imports; CI will flag the old FQCNs with a deprecation
-notice but builds will not break.
+The B.1 migration has shipped: the contracts live in
+`detain/phlix-shared`, and the old FQCNs under
+`Phlix\Plugins\Contract\…` and `Phlix\Common\Events\…` continue to
+work today as **`class_alias()`-style aliases** to the new
+`Phlix\Shared\…` classes, registered on Composer autoload by the
+server. The aliases are marked `@deprecated`; builds do not break on
+them, but new code should import the `Phlix\Shared\…` FQCNs directly.
 
 Plugin authors should:
 
-- Read the B.1 release notes when they land.
-- Run the upgrade rewriter (we'll ship a sed script as part of B.1)
-  to update imports in one pass.
+- Use the `Phlix\Shared\…` FQCNs in new code.
+- Update imports in existing plugins at your convenience — no upgrade
+  rewriter script ever shipped, so it is a manual (or scripted-by-you)
+  pass.
 - Bump `phlix_min_server_version` in their manifest to the release
   that introduced `phlix-shared`.
 
@@ -506,31 +514,10 @@ here and in `docs/reference/env-vars.md`.
 
 ## Plugin Manifest Reference
 
-Every field in `plugin.json`:
-
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `name` | `string` | yes | Unique plugin ID, kebab-case (e.g. `my-awesome-plugin`) |
-| `version` | `string` | yes | Semver string (e.g. `1.0.0`) |
-| `phlix_min_server_version` | `string` | yes | Minimum server version (e.g. `0.10.0`) |
-| `type` | `enum` | yes | One of: `metadata-provider`, `auth-provider`, `notifier`, `scrobbler`, `tuner`, `transcoder-hook`, `ui-theme`, `arr-integration`, `analytics-sink` |
-| `entry` | `string` | yes | FQCN of the plugin's `Plugin` entry class |
-| `events` | `string[]` | no | List of `phlix.*` event aliases to subscribe on enable |
-| `settings` | `object` | no | Declarative form schema (see below) |
-| `signature` | `string` | no | `sha256:<hex>` — required when `PHLIX_PLUGINS_REQUIRE_SIGNATURE=1` |
-
-**Settings sub-schema** — each entry under `settings` accepts:
-
-| Key | Type | Description |
-|-----|------|-------------|
-| `type` | `string\|number\|boolean\|array\|object` | Field type |
-| `required` | `boolean` | Whether the field is mandatory |
-| `secret` | `boolean` | Mask the value in the admin UI |
-| `default` | `mixed` | Default value if not supplied |
-| `label` | `string` | Human-readable label for the settings form |
-| `options` | `array` | Enum-like options for dropdown fields |
-
-`type` is the canonical plugin category used for filtering in the plugin catalog UI, dispatch inside host subsystems (e.g. `MetadataManager` iterates all `metadata-provider` plugins), and the `ManifestType` enum in both `Phlix\Plugins\ManifestType` and `Phlix\Shared\Plugin\ManifestType`.
+The complete `plugin.json` field reference — every field, the
+`settings` sub-schema, and the canonical `type` enum values — lives in
+[`docs/plugins/manifest.md`](../plugins/manifest.md). That page is the
+single source of truth and is deliberately not duplicated here.
 
 ---
 

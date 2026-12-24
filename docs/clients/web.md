@@ -146,7 +146,7 @@ its `/app` counterpart.
 Notes:
 
 - The album and slideshow photo pages need a `library_id` query parameter; the links generated within the portal include it automatically.
-- Book covers and downloads are served from `/books/{id}/cover` and `/books/{id}/download`; photo thumbnails and full-size images from `/photo/photos/{id}/thumbnail` and `/photo/photos/{id}/full`.
+- Book covers and downloads are served from `/api/v1/books/{id}/cover` and `/api/v1/books/{id}/download`; photo thumbnails and full-size images from `/api/v1/photo/photos/{id}/thumbnail` and `/api/v1/photo/photos/{id}/full`. Every one of these byte routes is gated: the book and photo JSON endpoints they hang off require a signed-in session (`AuthMiddleware`), and the byte routes themselves accept that session or a short-lived signed URL minted by it (`SignedUrlMiddleware`). The old ungated `/books/{id}/cover`, `/books/{id}/download`, `/photo/photos/{id}/thumbnail` and `/photo/photos/{id}/full` byte paths have been removed from the server — requests to them now return 404.
 - The music section uses generated cover-art placeholders; embedded album art is not yet rendered.
 
 ## Playback

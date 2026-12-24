@@ -1,0 +1,15 @@
+# Phlix documentation crawler policy (phlix-docs-062 / S-docs-42).
+#
+# VitePress ships no robots.txt of its own. The site publishes sitemap.xml
+# (S-docs-20) and every redirect-stub tombstone already carries a page-level
+# `robots: noindex` head entry (.claude/rules/docs-authoring.md), so this
+# file's job is the explicit allow-all policy plus pointing crawlers at the
+# sitemap. The absolute sitemap url spells the SITE_HOSTNAME value by hand —
+# the same ratified posture as the base-joined head hrefs and the public/
+# redirect stubs: static files under docs/public ship verbatim, with no
+# build-time generation (S-docs-53).
+
+User-agent: *
+Allow: /
+
+Sitemap: https://detain.github.io/phlix-docs/sitemap.xml

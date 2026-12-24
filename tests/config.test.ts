@@ -502,4 +502,84 @@ describe('VitePress Configuration', () => {
     collect(join(__dirname, '../docs/public'))
     expect(stubsOnDisk.sort()).toEqual(Object.keys(roster).sort())
   })
+
+  // ── S-docs-42: SEO layer gaps (phlix-docs-062) ────────────────────────
+
+  it('ships a robots.txt with an allow-all policy and the sitemap pointer', async () => {
+    // VitePress emits no robots.txt, so the file is a hand-shipped public/
+    // asset. The site publishes sitemap.xml (S-docs-20) and marks its
+    // tombstones noindex per page (docs-authoring rule), so an explicit
+    // allow-all + sitemap declaration is what makes the policy readable to
+    // a crawler that never loads a page.
+    const robotsPath = join(__dirname, '../docs/public/robots.txt')
+    expect(existsSync(robotsPath), 'docs/public/robots.txt missing').toBe(true)
+    const robots = readFileSync(robotsPath, 'utf-8')
+    expect(robots).toMatch(/^User-agent: \*$/m)
+    expect(robots).toMatch(/^Allow: \/$/m)
+    // The sitemap line must name the SAME origin the build publishes under:
+    // public/ ships verbatim with no build-time generation (the S-docs-53
+    // posture), so the url is written by hand and pinned here against the
+    // resolved hostname — a site move that forgets robots.txt reddens.
+    const configModule = (await import('../docs/.vitepress/config.ts')) as any
+    const host: string = configModule.default.sitemap.hostname
+    expect(robots).toContain(`Sitemap: ${host}sitemap.xml`)
+  })
+
+  it('transformHead emits no canonical/JSON-LD kit on a noindex stub page', async () => {
+    // phlix-docs-062: the redirect stub's own <head> tells crawlers to skip
+    // it, so shipping a self-referential canonical + WebPage JSON-LD on top
+    // is the same contradiction the sitemap filter removes its <loc> for.
+    const configModule = (await import('../docs/.vitepress/config.ts')) as any
+    const stubHead = await configModule.default.transformHead({
+      pageData: {
+        relativePath: 'dlna.md',
+        title: 'DLNA / Digital Living Network Alliance',
+        description: 'This guide has moved.',
+      },
+    })
+    expect(stubHead).toEqual([])
+    // Anti-over-skip: the skip keys off the noindex scan, not the filename —
+    // the advanced/dlna canonical it points readers to is a real page and
+    // must keep the full layer.
+    const real = await configModule.default.transformHead({
+      pageData: { relativePath: 'advanced/dlna.md', title: 'DLNA Server', description: 'd' },
+    })
+    expect(real.some((e: any) => e[0] === 'link' && e[1].rel === 'canonical')).toBe(true)
+    expect(real.some((e: any) => e[0] === 'script' && e[1].type === 'application/ld+json')).toBe(true)
+  })
+
+  it('the noindex skip is generic: it reads the same scan the sitemap filter uses', () => {
+    // Both legs consume one NOINDEX_URL_PATHS walk, so a stub added tomorrow
+    // loses its <loc> AND its head kit with no config edit. Pin that the
+    // head skip is expressed as a lookup on that shared set rather than a
+    // hardcoded page list.
+    const configContent = readFileSync(configPath, 'utf-8')
+    // Anchor the head-hook body on its DECLARATION, not the bare word: the
+    // redirect-stub docblock above mentions transformPageData in prose, so a
+    // plain indexOf finds that and slices an empty region.
+    const headBody = configContent.slice(
+      configContent.indexOf('transformHead({ pageData })'),
+      configContent.indexOf('transformPageData(pageData)')
+    )
+    expect(headBody).toMatch(/NOINDEX_URL_PATHS\.has\(/)
+    expect(configContent).toMatch(/transformItems: \(items\) =>\s*\n\s*items\.filter\(\(item\) => !NOINDEX_URL_PATHS\.has\(item\.url\)\)/)
+  })
+
+  it('the homepage drops the titleTemplate so its title renders single-branded', async () => {
+    // phlix-docs-062: with no template VitePress appends ` | <site title>` to
+    // every page title, and docs/index.md's frontmatter title already carries
+    // the full keyword string — the home tab read "Phlix — … | Phlix".
+    const configModule = (await import('../docs/.vitepress/config.ts')) as any
+    expect(typeof configModule.default.transformPageData).toBe('function')
+    expect(configModule.default.transformPageData({ relativePath: 'index.md', title: 't' })).toEqual({
+      titleTemplate: false,
+    })
+    // Every other page keeps the branded suffix: that is what the site title
+    // is for, so the fix must be homepage-scoped, not a site-level false.
+    expect(configModule.default.transformPageData({ relativePath: 'faq.md', title: 't' })).toBeUndefined()
+    expect(configModule.default.transformPageData({ relativePath: 'dev/relay/index.md', title: 't' })).toBeUndefined()
+    // A site-level template must not be set either: `false` here only wins
+    // over the appended suffix because nothing else supplies a template.
+    expect(configModule.default.titleTemplate).toBeUndefined()
+  })
 })

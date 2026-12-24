@@ -653,6 +653,16 @@ export default defineConfig({
     const urlPath = pageData.relativePath
       .replace(/(^|\/)index\.md$/, '$1')
       .replace(/\.md$/, '.html')
+
+    // A noindex redirect stub must not advertise itself (phlix-docs-062 /
+    // S-docs-42): a canonical + JSON-LD kit on a tombstone page is the same
+    // self-contradicting posture the sitemap filter below removes its <loc>
+    // for — the page's own head tells crawlers to skip it while the head kit
+    // tells them it is the preferred url. NOINDEX_URL_PATHS is the single
+    // scan both legs share, so the skip is generic: the next noindex stub
+    // added under docs/ loses its head kit from its first build too.
+    if (NOINDEX_URL_PATHS.has(urlPath)) return []
+
     const pageUrl = SITE_HOSTNAME + urlPath
 
     const jsonLd = {
@@ -691,6 +701,22 @@ export default defineConfig({
       ],
     ]
   },
+  // Home title composition (phlix-docs-062 / S-docs-42). VitePress appends
+  // ` | <site title>` to every page title when no titleTemplate is set
+  // (createTitleTemplate, verified against the installed 1.6.4 chunk), and
+  // docs/index.md's frontmatter title already carries the full keyword
+  // string — so the homepage rendered "Phlix — self-hosted media server for
+  // movies, TV, music, photos & home videos | Phlix": the brand duplicated
+  // at both ends of one title tag. A site-level `titleTemplate: false` is
+  // not the fix: it strips the brand suffix from EVERY page, and the
+  // per-page suffix is the point of the site title. The hook drops the
+  // template on the homepage slot only — pageData.titleTemplate feeds
+  // createTitle through the same resolver (verified against the same
+  // source), so the built home <title> renders single-branded while every
+  // other page keeps its ` | Phlix` suffix.
+  transformPageData(pageData) {
+    if (pageData.relativePath === 'index.md') return { titleTemplate: false }
+  },
   cleanUrls: false,
   // `docs/old/` is a scratch archive of superseded planning notes. It is
   // gitignored (the `docs/old/` entry at .gitignore:16) and untracked, so
@@ -717,12 +743,16 @@ export default defineConfig({
   // clean build (169 content pages plus VitePress's generated `404.html`). If
   // a future figure and the floor disagree, the floor is right.
   //
-  // Scoped deliberately to `old/**` only. `archive/` sits at the repository
-  // root, outside VitePress's `docs` srcDir, so it is already unreachable by
-  // the build and needs no exclusion. No live page links into `old/**`
-  // (re-verified 2026-12-03 against both the markdown source and the emitted
-  // HTML), so excluding it creates no dead links for the anchor gate to trip
-  // over.
+  // Scoped deliberately to `old/**` only. This used to carry a second
+  // sentence explaining why `archive/` — a directory at the repository root,
+  // outside VitePress's `docs` srcDir — needed no entry here. That dir was
+  // deleted at bda9821 (2026-12-01, phlix-docs-058: internal coordinator
+  // transcripts publishing open-defect intel on a public repo), so the note
+  // described a path that no longer exists; it is gone rather than
+  // reworded. `docs/old/` is the only scratch tree the build can reach.
+  // No live page links into `old/**` (re-verified 2026-12-03 against both
+  // the markdown source and the emitted HTML), so excluding it creates no
+  // dead links for the anchor gate to trip over.
   srcExclude: ['old/**'],
   ignoreDeadLinks: false
 })

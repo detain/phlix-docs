@@ -56,12 +56,16 @@ Press the sign-up link and fill in:
   norm. This first account is your administrator, so choose a long, unique password: the
   [Hardening Checklist](security/hardening.md) §8 recommends at least 12 characters for it
   (an owner can raise the floor itself with the `auth.password.min_length` setting).
+- **Confirm password** — mandatory: repeat the password ("Repeat your password").
+  The form won't submit until the two entries match.
 
 Normally sign-ups on a Phlix server wait for admin approval (the default
 signup mode — see [Adding people](adding-people.md)). The **first account ever**
 is the bootstrap exception: it's created active *and* as an administrator, immediately,
 on any fresh server. No email verification is involved — the "email" is just a label and
-a login handle; Phlix doesn't send mail.
+a login handle, and nothing is mailed at sign-up. A fresh server sends no mail at all;
+what it *can* send once you configure it is in
+[Mail this server sends](#mail-this-server-sends).
 
 Sign in with those credentials. You land on **Browse**, which is, as expected, empty.
 
@@ -139,10 +143,54 @@ hub-to-hub federation tunnel (8805) are covered in
   networks usually don't offer by default.
 - **Keep your data safe** — [Backup & restore](advanced/backup-restore.md).
 
+## Mail this server sends
+
+A fresh install sends **no** email: both mail surfaces ship switched off or
+unconfigured, and nothing is ever mailed at sign-up. What the server *can* send,
+once you wire it up:
+
+**Admin-issued password resets.** An administrator presses **Reset password** on
+a user's row in **Admin → Users**. That mints a single-use token, stores only its
+hash with a **15-minute expiry**, and emails the reset instructions to the address
+on that account. The user redeems the token at `POST /api/v1/auth/reset-password`
+with their new password. Issuing the reset revokes the account's existing sessions
+and holds it until the password is actually changed. There is **no self-service
+"forgot password"** — a locked-out user can't trigger this mail themselves; only
+an admin can.
+
+**The weekly newsletter.** A per-user watch report queued on a schedule and
+drained in batches. Recipients are *active* users — anyone with a recorded login
+in the last `active_user_days` (default 30). There is no signup checkbox to opt
+in or out; the schedule itself is the opt-in, and the `enabled` switch below is
+the only off button.
+
+Both ride PHP's built-in `mail()`, so Phlix carries no SMTP username or password
+of its own — delivery goes through whatever transport the server's PHP/OS is
+configured with (`sendmail_path` in `php.ini`, or a local MTA that speaks SMTP to
+your provider). The Phlix-side knobs all live in `config/newsletter.php`:
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `enabled` | `false` | Switches the weekly newsletter timer on. Does **not** gate reset mail — a configured `from_email` alone makes resets sendable. |
+| `from_email` | *(unset)* | The sender address for **all** mail, resets included. While it stays blank, both send paths **refuse** — no placeholder sender is invented — and the reset endpoint tells you to use the CLI instead. |
+| `from_name` | `Phlix Media Server` | Display name on the `From:` header. |
+| `send_day` / `send_hour` | `0` / `9` | Weekly slot the campaign runs in (Sunday, 09:00 server time). |
+| `batch_size` | `50` | Emails drained per pass. |
+| `active_user_days` | `30` | Login-recency window that picks newsletter recipients. |
+| `subject_template` | `Your Phlix Weekly Watch Report` | Subject line; `{$week_start}` / `{$week_end}` expand to the report window. |
+| `base_url` | *(empty)* | Public URL the links inside the mail point at. Empty derives from `hub.public_url`; if that is empty too, the email ships with no links at all. |
+
+Reset mail additionally needs the target account to have an email address on
+file; a user without one gets the same refusal pointing at the CLI.
+
 ## If you get locked out
 
-There is no "forgot password" email flow — Phlix sends no mail. Recovery happens on the
-server itself, at a terminal:
+There is no self-service "forgot password" — you can't trigger a reset email on
+your own. If another admin can reach the server, they can issue a mailed
+one-time token for you (**Admin → Users → Reset password**, and it only sends
+once `newsletter.from_email` is configured — see
+[Mail this server sends](#mail-this-server-sends)). The universal route is on
+the server itself, at a terminal:
 
 ```bash
 php bin/phlix user:reset-password <username-or-email>

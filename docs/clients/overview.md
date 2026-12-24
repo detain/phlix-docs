@@ -9,16 +9,15 @@ Phlix is available on a wide range of platforms — from living-room TVs to phon
 
 ## Available Clients
 
-| Platform | App | Notes |
-|----------|-----|-------|
-| [Windows](./windows) | Native app | Full media experience |
-| [macOS](./web) | Web portal | No native macOS app — use the web portal in any browser (Safari, Chrome, Firefox, Edge). The Electron desktop source can be built for macOS, but no macOS artifacts ship and it is unsupported |
-| [Linux](./web) | Web portal | No native Linux app — use the web portal in any browser (Firefox, Chrome, Edge). The Electron desktop source can be built for Linux, but no Linux artifacts ship and it is unsupported |
-| [Mobile](./mobile) | iOS & Android | Stream on the go |
-| [Web](./web) | Browser-based | No install needed |
-| [Roku](./roku) | Channel app | For Roku devices |
-| [Samsung Tizen](./tizen) | Smart TV app | For Samsung Smart TVs |
-| [Console](./console) | Terminal TUI | Full-window terminal client |
+| Platform | What it is | Getting it today |
+|----------|------------|------------------|
+| [Windows](./windows) | Native desktop app — an Electron shell over the web portal, plus tray, media-key, and deep-link integration | Installer from GitHub releases; no Microsoft Store listing yet |
+| [macOS / Linux](./web) | Web portal in any current browser (Safari, Chrome, Firefox, Edge) | Nothing to install. The Electron desktop source can be built for either, but no macOS or Linux artifacts ship and that route is unsupported |
+| [Mobile](./mobile) | iOS & Android app (iOS 15+, Android 10+) | Android: sideload the APK from GitHub releases. iOS: build from source. No App Store or Google Play listing yet |
+| [Web](./web) | The portal your server itself serves | Nothing to install — open `http://<your-server>:8096/app` from any browser on your network |
+| [Roku](./roku) | Channel app for Roku streaming players and TVs | Developer sideload from GitHub releases; not in the Roku Channel Store yet |
+| [Samsung Tizen](./tizen) | Smart TV app for 2018-and-newer Samsung TVs | `.wgt` sideload from a USB drive; Galaxy Store listing pending |
+| [Console](./console) | Full-window terminal (TUI) client with poster-grid browsing and in-terminal playback | PHAR from GitHub releases; needs PHP 8.3 (gd, pcntl) and ffmpeg |
 
 ## Casting
 

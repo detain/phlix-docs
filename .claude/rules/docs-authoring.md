@@ -51,6 +51,30 @@ winning over `'/hub'` for pages inside `docs/hub-admin/`):
 '/reference': [{ text: 'Reference', link: '/reference' }],
 ```
 
+## Link labels are human words, never the URL path
+
+The label is what a reader sees and what a screen reader says aloud; the href is
+where the link goes. Never paste the site path as the label — it reads aloud as
+"slash advanced slash hardware hyphen transcoding" and looks like debug output
+in prose. Use the target page's title (or a short human description of it):
+
+```md
+See [/advanced/hardware-transcoding](/advanced/hardware-transcoding).   ✗
+See [Hardware Transcoding](/advanced/hardware-transcoding).             ✓
+```
+
+Exception: a link to a downloadable artifact — an OpenAPI `.yaml` — may carry
+the bare filename in code font as its label, since the file name *is* the
+artifact's name: `` [`hub-jwks.yaml`](/reference/api/hub-jwks.yaml) ``.
+
+Census the tree for offenders (outside `docs/old/`, which is srcExclude'd):
+
+```bash
+grep -rnE '\[\`?/[^]]+\]\(/' docs --include='*.md'
+```
+
+The remaining hits should be inline code, not links.
+
 ## The build is the link gate — but it is TWO gates, not one
 
 `npm run docs:build` fails on a bad internal **page path** *and* on a bad

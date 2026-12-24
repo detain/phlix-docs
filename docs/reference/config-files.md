@@ -9,7 +9,7 @@ description: What each key in the core config/*.php files of phlix-server contro
 
 Reference for the core `config/*.php` files in phlix-server and what each key controls. phlix-server ships several more specialized config files (arr, auth, casting, metrics, and similar) that this page does not enumerate — it covers the ones an operator is most likely to tune. All connection parameters in `database.php` are environment-variable-driven — see the [Database](#config-database-php) section for the full list.
 
-For environment variables that control runtime behavior, see [/reference/env-vars](/reference/env-vars).
+For environment variables that control runtime behavior, see [Environment Variables](/reference/env-vars).
 
 ---
 
@@ -96,7 +96,7 @@ Per-surface auth rate limits for the previously-unlimited surfaces (`register`, 
 'trusted_proxies' => \Phlix\Common\Http\TrustedProxyResolver::configuredProxies(),
 ```
 
-Register/refresh/WebAuthn are backed by the shared DB table `migrations/085_rate_limit_buckets.sql` (true-global across all HTTP workers); JWKS and WS-connect are worker-local in-memory. **Run migration 085 on deploy.** See [/reference/env-vars](/reference/env-vars#auth-rate-limiting-sv-4-15) and [/advanced/reverse-proxy](/advanced/reverse-proxy).
+Register/refresh/WebAuthn are backed by the shared DB table `migrations/085_rate_limit_buckets.sql` (true-global across all HTTP workers); JWKS and WS-connect are worker-local in-memory. **Run migration 085 on deploy.** See [Environment Variables](/reference/env-vars#auth-rate-limiting-sv-4-15) and [Reverse Proxy Configuration](/advanced/reverse-proxy).
 
 ### WebSocket (SyncPlay)
 
@@ -233,7 +233,7 @@ FFmpeg binary paths, transcoding limits, hardware acceleration, and codec profil
 ],
 ```
 
-See [/advanced/hardware-transcoding](/advanced/hardware-transcoding) for how to configure and verify hardware acceleration.
+See [Hardware Transcoding](/advanced/hardware-transcoding) for how to configure and verify hardware acceleration.
 
 ### Hardware acceleration profiles
 
@@ -312,7 +312,7 @@ installs paired before SH-019 keep their identity) first, then the default
 both are accepted by the JWKS reader (see
 [JWKS API](/reference/api/hub-jwks)).
 
-See [/hub/what-is-the-hub](/hub/what-is-the-hub) and [/hub/remote-access](/hub/remote-access).
+See [What Is the Hub?](/hub/what-is-the-hub) and [Remote Access via the Hub](/hub/remote-access).
 
 ---
 
@@ -358,7 +358,7 @@ Plugin catalog sources and auto-update behavior.
 'auto_update' => false,    // When true, periodically reinstalls plugins if a newer version is in any configured catalog
 ```
 
-See [/plugins/manifest](/plugins/manifest) and [/dev/plugin-sdk](/dev/plugin-sdk) for plugin development.
+See [Plugin manifest (plugin.json)](/plugins/manifest) and [Plugin SDK — internals reference](/dev/plugin-sdk) for plugin development.
 
 ---
 
@@ -397,4 +397,4 @@ The admin `GET /api/v1/admin/fs/browse` endpoint is jailed to these roots. Overr
 PHLIX_BROWSE_ROOTS=/home,/mnt/media,/srv/media php start.php start
 ```
 
-See [/reference/env-vars](/reference/env-vars) for the full variable.
+See [Environment Variables](/reference/env-vars) for the full variable.

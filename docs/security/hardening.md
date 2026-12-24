@@ -22,7 +22,7 @@ Every secret below has an insecure default that **must** be overridden before pr
 | `PHLIX_SIGNED_URL_SECRET` | _derived from `JWT_SECRET`_ | Set explicitly to rotate stream tokens independently of JWTs. |
 | `PHLIX_SECRET_KEY` | _unset_ | **Docker-only alias.** The container entrypoint copies it into `JWT_SECRET`; the PHP code never reads this name — on systemd/bare-metal set `JWT_SECRET` directly (see `install/linux.md` §7). |
 
-See [/reference/env-vars](/reference/env-vars) and [/reference/config-files](/reference/config-files) for where these are documented and consumed.
+See [Environment Variables](/reference/env-vars) and [Config Files Reference](/reference/config-files) for where these are documented and consumed.
 
 ### Secrets you created yourself
 
@@ -65,7 +65,7 @@ Hub handles **DNS/alias allocation** — it does **not** manage TLS for the
 hostname: automated ACME (Let's Encrypt) provisioning is not implemented, and
 a freshly claimed subdomain comes back without a certificate. The Hub expects
 you to place the cert and key out-of-band under its `tls_certs_dir` — see
-[/hub-admin/tls](/hub-admin/tls).
+[TLS Certificates for Server Subdomains](/hub-admin/tls).
 
 ```bash
 PHLIX_HUB_URL=https://hub.phlix.media
@@ -79,7 +79,7 @@ Ed25519 keypair plus a `config/hub-enrollment.json` record — there is no
 /api/v1/admin/remote/subdomain/claim` alongside `subdomain/status` and
 `subdomain/release`; hub pairing is offered on the same admin surface via
 `POST /api/v1/admin/remote/hub/pair` — see
-[/admin/remote-access](/admin/remote-access)).
+[Remote Access](/admin/remote-access)).
 `PHLIX_SUBDOMAIN_AUTO_CLAIM=0` only gates the claim **script** (it refuses to
 auto-claim when off); it is not a pairing-time setting.
 
@@ -95,11 +95,11 @@ To put TLS on the tunnel you must enable it on **both ends**:
 
 Why step 3 matters: the relay tunnel honors the `X-Phlix-Relay-User` identity header the Hub attaches, so anyone able to position themselves on a plaintext `ws://` tunnel could impersonate users to the server. The switch defaults **ON** (fail-closed; flipped from warn-only opt-in by R17-01): unset, empty, or junk values keep TLS required, and a plaintext dial is rejected and audited (`connect` error logged, reconnect scheduled) instead of silently carrying tokens in the clear. Only an explicit `PHLIX_RELAY_REQUIRE_TLS=0` opts out to the legacy warn-only posture, where the server logs a warning on a plaintext tunnel but still connects — the opt-out is announced in the startup log.
 
-See [/hub/remote-access](/hub/remote-access) and [/hub/self-host-the-hub](/hub/self-host-the-hub).
+See [Remote Access via the Hub](/hub/remote-access) and [Self-Host the Hub](/hub/self-host-the-hub).
 
 ### Option B — Reverse proxy with your own certificate
 
-Terminate TLS at a reverse proxy (Caddy, nginx, HAProxy). See [/advanced/reverse-proxy](/advanced/reverse-proxy) for a full guide.
+Terminate TLS at a reverse proxy (Caddy, nginx, HAProxy). See [Reverse Proxy Configuration](/advanced/reverse-proxy) for a full guide.
 
 Minimum TLS configuration (Caddy example):
 
@@ -178,7 +178,7 @@ sudo usermod -a -G phlix www-data   # If co-hosted on the same machine
 
 Password-based authentication is vulnerable to credential stuffing and phishing. Passkeys (WebAuthn) are resistant to these attacks and are supported as a primary or secondary auth method.
 
-See [/security/passkeys](/security/passkeys) for setup instructions.
+See [Passkeys User Guide](/security/passkeys) for setup instructions.
 
 ---
 
@@ -192,7 +192,7 @@ To rotate stream tokens independently of JWTs, set an explicit `PHLIX_SIGNED_URL
 PHLIX_SIGNED_URL_SECRET=$(openssl rand -hex 32)
 ```
 
-See [/security/signed-media-urls](/security/signed-media-urls) for full details.
+See [Signed media URLs](/security/signed-media-urls) for full details.
 
 ---
 
@@ -201,7 +201,7 @@ See [/security/signed-media-urls](/security/signed-media-urls) for full details.
 - **PHP** — subscribe to security advisories for your PHP version. Upgrade promptly when security patches are released.
 - **FFmpeg** — use a recent build (the jellyfin-ffmpeg or ffmpeg-rockchip feeds track security fixes).
 - **OS** — enable automatic security updates on Ubuntu/Debian (`unattended-upgrades`) or equivalent on your distro.
-- **Phlix** — watch the GitHub releases page and upgrade promptly for security-related releases. See [/install/upgrade](/install/upgrade) for the update procedure.
+- **Phlix** — watch the GitHub releases page and upgrade promptly for security-related releases. See [Upgrading Phlix](/install/upgrade) for the update procedure.
 
 ---
 
@@ -217,7 +217,7 @@ See [/security/signed-media-urls](/security/signed-media-urls) for full details.
 
 ## 9. Backups
 
-Configure regular encrypted backups. See [/advanced/backup-restore](/advanced/backup-restore) and the admin backup guide at [/admin/backup](/admin/backup).
+Configure regular encrypted backups. See [Backup & Restore](/advanced/backup-restore) and the admin backup guide at [Backup](/admin/backup).
 
 Ensure backups include `/etc/phlix/env` (contains all secrets) and the database. Test restores regularly.
 
@@ -241,8 +241,8 @@ Set up a log aggregation system or use `fail2ban` to auto-block IPs with repeate
 Phlix rate-limits its abuse-prone auth surfaces out of the box (SV-4.15) — this is defense-in-depth on top of any `fail2ban` you add in step 10. The `register`, `refresh`, WebAuthn login `start`/`finish`, public JWKS, and WS-connect (`:8097`) surfaces each have their own limiter (`login` keeps its long-standing DB-backed IP limiter).
 
 - **Over-limit HTTP responses:** `429 Too Many Requests` + a `Retry-After` header, body `{"error":"Too Many Requests","code":"rate_limited"}`. WS-connect rejects the handshake.
-- **Tune per surface** with `RATE_LIMIT_<SURFACE>_MAX` / `RATE_LIMIT_<SURFACE>_WINDOW` — see [/reference/env-vars](/reference/env-vars#auth-rate-limiting-sv-4-15).
-- **Behind a reverse proxy, set `TRUSTED_PROXIES`.** IP-keyed limits derive the client IP from `X-Forwarded-For`/`X-Real-IP`. If your non-loopback nginx/HAProxy hops are **not** listed in `TRUSTED_PROXIES`, every request buckets under the proxy address (so one abuser can lock out everyone, or spoof the header to dodge the limit). The stock loopback-fronted install needs no change; a custom proxy topology **must** list its hops. See [/advanced/reverse-proxy](/advanced/reverse-proxy).
+- **Tune per surface** with `RATE_LIMIT_<SURFACE>_MAX` / `RATE_LIMIT_<SURFACE>_WINDOW` — see [Environment Variables](/reference/env-vars#auth-rate-limiting-sv-4-15).
+- **Behind a reverse proxy, set `TRUSTED_PROXIES`.** IP-keyed limits derive the client IP from `X-Forwarded-For`/`X-Real-IP`. If your non-loopback nginx/HAProxy hops are **not** listed in `TRUSTED_PROXIES`, every request buckets under the proxy address (so one abuser can lock out everyone, or spoof the header to dodge the limit). The stock loopback-fronted install needs no change; a custom proxy topology **must** list its hops. See [Reverse Proxy Configuration](/advanced/reverse-proxy).
 - **Apply migration `085_rate_limit_buckets.sql`** on deploy — it backs the shared, cross-worker limiter for the credential-enumeration surfaces.
 
 The Hub runs the same per-surface framework; see [Hub relay tuning → Rate limiting](/hub-admin/relay-tuning#rate-limiting) for the shared design rationale.

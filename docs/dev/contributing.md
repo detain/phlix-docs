@@ -68,7 +68,7 @@ The table below names every component this site documents.
 | [`phlix-tizen-client`](https://github.com/detain/phlix-tizen-client) | JavaScript / Tizen | Samsung Tizen TV app |
 | [`phlix-roku-client`](https://github.com/detain/phlix-roku-client) | BrightScript | Roku channel |
 | [`phlix-windows-client`](https://github.com/detain/phlix-windows-client) | Electron | Windows desktop app |
-| [`phlix-console-client`](https://github.com/detain/phlix-console-client) | PHP 8.3+ (SugarCraft) | Terminal (TUI) client — see [`/dev/client-console`](client-console.md) |
+| [`phlix-console-client`](https://github.com/detain/phlix-console-client) | PHP 8.3+ (SugarCraft) | Terminal (TUI) client — see [Console client build guide](client-console.md) |
 | [`phlix-plugins`](https://github.com/detain/phlix-plugins) | JSON catalog | Default plugin catalog (`plugins.json`) the admin Plugins screen loads |
 | `phlix-plugin-{trakt,lastfm,anidb,anilist,myanimelist,musicbrainz,omdb,opensubtitles}` | PHP | Metadata / provider plugins, built on the plugin SDK ([`phlix-plugin-example`](https://github.com/detain/phlix-plugin-example) is the scaffold) |
 | `phlix-plugin-{arctic-jade,emerald-abyss,jade,mystic-jade,obsidian-flame,phantom-mint,phantom-violet,sample,spectral-dusk,void-bloom,volcanic-ember}-theme` | PHP + CSS | `ui-theme` plugin packages (gallery theme cards) |

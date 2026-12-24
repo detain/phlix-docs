@@ -11,7 +11,7 @@ All endpoints return JSON. Authentication requires a valid bearer token
 (except where noted).
 
 The machine-readable OpenAPI spec for these endpoints is served alongside this
-page at [/reference/api/auth-webauthn.yaml](/reference/api/auth-webauthn.yaml) —
+page at [`auth-webauthn.yaml`](/reference/api/auth-webauthn.yaml) —
 it lives in the repo under `docs/public/reference/api/` so the build ships it
 verbatim.
 

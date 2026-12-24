@@ -86,10 +86,11 @@ version number, because the components (`phlix-server`, `phlix-hub`, `phlix-ui`,
 bare `0.18.0` would not say which one the feature shipped in. These user-facing
 feature pages are written against a `phlix-ui` (web portal) release unless the
 stamp names another component. The rule is machine-enforced:
-`tests/page-meta.test.ts` fails the docs suite on any bare stamp. If a page's
-stamp predates a feature you're looking for in the project changelogs
+`tests/page-meta.test.ts` fails the docs suite on any bare stamp. Looking for a
+feature that may postdate a page's stamp? Check the project changelogs
 ([phlix-server](https://github.com/detain/phlix-server),
-[phlix-hub](https://github.com/detain/phlix-hub)), trust the changelog and
+[phlix-hub](https://github.com/detain/phlix-hub)) — if the feature shipped
+there but is missing from this page, trust the changelog and
 [nudge us](https://github.com/detain/phlix-docs/issues) — or read
 [Contributing](/dev/contributing) and fix it yourself.
 

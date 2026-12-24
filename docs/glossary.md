@@ -74,10 +74,12 @@ See [DLNA server](advanced/dlna.md).
 **DTS (Digital Theater Systems)** — a surround-sound audio codec common on movie discs.
 Many TVs and receivers can't decode it bit-faithfully, so Phlix often re-encodes DTS
 tracks for those clients.
+See [file formats Phlix plays directly](faq.md#which-file-formats-does-phlix-play-directly-and-which-need-transcoding).
 
 **EAC3 (Enhanced AC-3)** — a surround-sound audio format (the "E" version of Dolby
 Digital). You'll see it in client codec lists; a TV or speaker that can't decode it
 needs the server to transcode the audio.
+See [file formats Phlix plays directly](faq.md#which-file-formats-does-phlix-play-directly-and-which-need-transcoding).
 
 **Estate** — the whole family of Phlix projects taken together: the server, the Hub, the
 web portal, the client apps, and the shared packages they all build on. When these docs
@@ -87,10 +89,12 @@ See [What these docs cover](index.md#what-these-docs-cover).
 **Federation** — hubs talking to *other hubs*, with cryptographic handshakes, so a
 person on one hub's address book can reach servers shared from another. Advanced; a hub
 administrator can switch it off.
+See [Federation policy](hub-admin/federation-policy.md).
 
 **HEVC (H.265)** — the modern video codec that delivers roughly half the file size of
 H.264 at the same picture quality. Older devices often can't decode it, in which case the
 server transcodes on the fly.
+See [file formats Phlix plays directly](faq.md#which-file-formats-does-phlix-play-directly-and-which-need-transcoding).
 
 **HLS (HTTP Live Streaming)** — how Phlix actually delivers video to players: each title
 is cut into small segments served over ordinary HTTP, so the player keeps playing through
@@ -110,6 +114,7 @@ See [Invite links](hub/invite-links.md).
 **Mount** — attaching a folder or disk (a drive, a NAS share, a Docker volume) so the
 Phlix server can see the files inside it. A library scans a mount; if nobody mounted
 the drive, Phlix can't watch it.
+See [Docker volume mounts](install/docker.md#_4-volume-mounts).
 
 **NAT** — the address-translation your home router does so twenty devices can share one
 public IP. Its side effect: computers on the internet can't simply knock on your
@@ -138,6 +143,7 @@ See [Reverse proxy](advanced/reverse-proxy.md).
 **SSDP** — the local-network shout ("anyone here who serves video?") that lets DLNA
 devices and some apps discover your server without you typing an address. Home-LAN only;
 it's the first thing that stops working when you leave the house.
+See [DLNA server](advanced/dlna.md).
 
 **TMDB (The Movie Database)** — the community-run database of movie and TV metadata
 (titles, years, posters, plots, cast) that Phlix queries to match your scanned files to
@@ -162,6 +168,7 @@ See [Hardware transcoding](advanced/hardware-transcoding.md).
 **Tunnel** — inside a relay connection, each browsing session gets its own private pipe
 (a "tunnel" multiplexed over one socket) so your server's HTTP responses find their way
 back to the right remote device. You'll mostly meet the word in logs.
+See [Hub architecture](dev/architecture-hub.md).
 
 **VAAPI (Video Acceleration API)** — the Linux interface that lets Intel and AMD GPUs do
 the video encode/decode work. On a Linux machine with a supported GPU, this is the
@@ -179,6 +186,7 @@ See [Web Portal](clients/web.md).
 **WebSocket** — a phone-call connection (the internet kind): unlike ordinary web
 requests that ask-and-hang-up, a WebSocket stays open both ways, which is how Watch
 Together groups deliver "someone just paused" a quarter-second later instead of on page refresh.
+See [Watch Together (SyncPlay)](advanced/syncplay.md).
 
 ## Related Pages
 

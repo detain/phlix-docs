@@ -40,7 +40,7 @@ account.
 
 ::: warning Do this on a trusted network
 `8096` is the server's plaintext HTTP portal. Anyone on the same network can see the
-password you type in Step 2. Run the first ritual at home, over the LAN — not over
+password you type in Step 2. Run the first-time setup at home, over the LAN — not over
 public Wi-Fi — and complete the [Hardening Checklist](security/hardening.md) (TLS in
 front before anything reaches the internet) **before** following any of the remote-access
 guides, which build on this same account.

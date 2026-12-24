@@ -61,7 +61,7 @@ ffmpeg -hide_banner -encoders 2>&1 | grep qsv
 ffmpeg -hide_banner -encoders 2>&1 | grep vaapi
 ```
 
-No output for your expected encoder means hardware acceleration is not active. See [/advanced/hardware-transcoding](/advanced/hardware-transcoding) to enable it.
+No output for your expected encoder means hardware acceleration is not active. See [Hardware Transcoding](/advanced/hardware-transcoding) to enable it.
 
 ---
 

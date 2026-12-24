@@ -1,18 +1,21 @@
 ---
 title: "Hub-Admin: Monitoring & Alerting"
-description: The Hub liveness endpoint, the admin metrics API, and what to alert on when there is no Prometheus scrape endpoint
+description: The Hub health probe (computed ok/unhealthy verdict with a 503 arm), the admin metrics API, and what to alert on when there is no Prometheus scrape endpoint
 ---
 
 # Hub-Admin: Monitoring & Alerting
 
 ## TL;DR
 
-Phlix Hub exposes a liveness endpoint, `GET /health`, that returns a small static JSON payload (status, service, version, phlixShared, timestamp), and a **shipped admin metrics API** under `GET /api/v1/admin/metrics/*` that serves traffic, latency, live-connection, and per-route rollups as JSON. It does **not** ship a Prometheus `/metrics` scrape endpoint — there is nothing for a Prometheus server to scrape directly. Monitor the Hub by polling `/health` from an external uptime monitor, tailing the systemd journal (`journalctl -u phlix-hub`), reading request/latency/connection metrics from the admin metrics API, reading fleet/relay/request/user counts from the admin dashboard summary (`GET /api/v1/admin/dashboard/summary`), and querying the Hub's MySQL/MariaDB tables for what those APIs do not expose (audit-trail detail, server-registry state, relay observability counters). Ship structured logs to Loki or your ELK stack.
+Phlix Hub exposes a health probe, `GET /health`, whose `status` is a **computed verdict** rather than a constant: it answers `ok` over HTTP 200 while the dedicated maintenance worker keeps completing its sweeps, and `unhealthy` over HTTP **503** as soon as that worker stops completing them. The body has two arms — an anonymous caller sees `status`, `service`, `timestamp` and the `maintenance` sub-object, while a caller presenting an **admin bearer token** additionally gets `version`, `phlixShared`, `maintenance.consecutive_failures` and the `channel_broker` probe. Alongside it the Hub ships an **admin metrics API** under `GET /api/v1/admin/metrics/*` that serves traffic, latency, live-connection, and per-route rollups as JSON. It does **not** ship a Prometheus `/metrics` scrape endpoint — there is nothing for a Prometheus server to scrape directly. Monitor the Hub by polling `/health` from an external uptime monitor, tailing the systemd journal (`journalctl -u phlix-hub`), reading request/latency/connection metrics from the admin metrics API, reading fleet/relay/request/user counts from the admin dashboard summary (`GET /api/v1/admin/dashboard/summary`), and querying the Hub's MySQL/MariaDB tables for what those APIs do not expose (audit-trail detail, server-registry state, relay observability counters). Ship structured logs to Loki or your ELK stack.
 
 ```bash
-# Verify hub is healthy (static liveness JSON, no DB query)
+# Probe hub health — HTTP 200 "ok" while maintenance sweeps complete, HTTP 503 "unhealthy" when they stop
 curl https://hub.example.com/health
-# {"status":"ok","service":"phlix-hub","version":"x.y.z","phlixShared":"x.y.z","timestamp":1700000000}
+# {"status":"ok","service":"phlix-hub","timestamp":1700000000,"maintenance":{"status":"ok","reason":"sweeping","task":null,"pid":1841,"incarnations":1,"age_seconds":12,"last_error":null,"stale_after_seconds":180}}
+
+# The same probe with an admin JWT adds version, phlixShared, consecutive_failures and channel_broker
+curl -H "Authorization: Bearer $ADMIN_JWT" https://hub.example.com/health
 
 # Read current traffic/latency/connection metrics (requires an admin JWT)
 curl -H "Authorization: Bearer $ADMIN_JWT" \
@@ -29,9 +32,11 @@ curl -H "Authorization: Bearer $ADMIN_JWT" \
 
 The Hub does **not** expose a Prometheus `/metrics` endpoint and has no Prometheus instrumentation. There are five practical signals you can monitor today:
 
-### 1. `/health` liveness probe
+### 1. `/health` health probe
 
-`GET /health` returns a static JSON liveness payload and queries nothing — it is safe to hit while the rest of the stack is still starting up. Use it for load-balancer health checks and external uptime monitors (see [Uptime Monitoring](#uptime-monitoring)). It tells you the process is up and which versions are running; it does **not** report subsystem health.
+`GET /health` answers a **computed** verdict, not a fixed string: `ok` over HTTP 200 while the dedicated maintenance worker keeps completing its sweeps, and `unhealthy` over HTTP **503** when it stops. The verdict comes from reading one small JSON record that the maintenance fork writes for itself, so the probe is cheap, safe to hit while the rest of the stack is still starting up, and failure-proof by construction — an absent or malformed record answers `down`, never an exception. An anonymous probe touches no database at all (the admin gate defers its repository construction until a request actually carries a bearer token). Use it for load-balancer health checks and external uptime monitors (see [Uptime Monitoring](#uptime-monitoring)).
+
+What it reports is the HTTP workers plus the maintenance sweep cadence. It does **not** poll the database, relay capacity, or federation links, and it answers 200 for the commonest partial failure — a worker that is alive and ticking while its DB work fails (`maintenance.status: "degraded"`). See [Health Endpoint](#health-endpoint) for the payload and [What Can Go Wrong](#what-can-go-wrong) for what to layer on top.
 
 ### 2. systemd / journal logs
 
@@ -165,7 +170,8 @@ You can express these conditions in any scheduler/alerting tool by querying the 
 | Traffic anomaly | `metrics/snapshot` `requests_per_sec` / `bytes_out_per_sec` vs. your baseline | Order-of-magnitude swings |
 | Brute-force attempts | failed-login rows in `audit_logs` (`event='login' AND success=0`) grouped by `user_id`/`device_id` | > 10 failures per account/device in 5 min |
 | Disk space low | host `node_exporter` (filesystem free), not the Hub itself | < 20% free on `/` |
-| Hub process down | `/health` not returning HTTP 200 | Any failed probe (see [Uptime Monitoring](#uptime-monitoring)) |
+| Hub maintenance stalled | `/health` returning HTTP 503 (`status: "unhealthy"`) | Any failed probe (see [Uptime Monitoring](#uptime-monitoring)) |
+| Maintenance sweeps failing | `maintenance.status == "degraded"` in the `/health` body (admin arm) | Any `degraded` reading for 5 min — the probe stays 200, so watch the body |
 
 ### Disk space (host-level)
 
@@ -284,20 +290,57 @@ output.elasticsearch:
 
 ### Health Endpoint
 
-`GET /health` — returns the Hub's liveness JSON. It is a static payload built without touching the database, so it confirms the process is up and which versions are running, but it does **not** compute subsystem health:
+`GET /health` — returns the Hub's health JSON. `status` is a **computed verdict**, and the HTTP code follows it: `ok` answers **200**, `unhealthy` answers **503**. The verdict is `MaintenanceHeartbeat::isProbeFailure()` over the maintenance worker's own liveness record — `unhealthy` if and only if that record says `down` (no completed sweep inside the stale window). The endpoint is answered by the HTTP workers and reads one small file, so it never queries MySQL, never opens a socket on an anonymous request, and cannot throw: an absent or malformed record is reported as `down`, not as a 500.
 
 ```bash
+# Anonymous liveness arm — what HAProxy, an uptime monitor and the container HEALTHCHECK read
 curl https://hub.example.com/health
-# {"status":"ok","service":"phlix-hub","version":"1.2.3","phlixShared":"1.2.3","timestamp":1700000000}
+# {"status":"ok","service":"phlix-hub","timestamp":1700000000,
+#  "maintenance":{"status":"ok","reason":"sweeping","task":null,"pid":1841,
+#                 "incarnations":1,"age_seconds":12,"last_error":null,"stale_after_seconds":180}}
+
+# Admin detail arm — the same probe with a bearer token
+curl -H "Authorization: Bearer $ADMIN_JWT" https://hub.example.com/health
+# ... adds "version", "phlixShared", "channel_broker", and maintenance.consecutive_failures
 ```
 
-| Field | Description |
-|---|---|
-| `status` | Always the literal string `"ok"` — a liveness indicator, **not** a computed health verdict (there is no `degraded`/`error` logic) |
-| `service` | Service identity; always `"phlix-hub"` |
-| `version` | Running `phlix-hub` version |
-| `phlixShared` | Version of the bundled `Phlix\Shared` package |
-| `timestamp` | Unix timestamp (seconds) when the response was generated |
+**Top-level fields**
+
+| Field | Arm | Description |
+|---|---|---|
+| `status` | both | The probe verdict: `"ok"` (HTTP 200) or `"unhealthy"` (HTTP 503). Deliberately two-valued — HAProxy and the container `HEALTHCHECK` both consume it, and a third value would read as "not ok" to one and "not unhealthy" to the other. Everything finer-grained lives in `maintenance.status` |
+| `service` | both | Service identity; always `"phlix-hub"` |
+| `timestamp` | both | Unix timestamp (seconds) when the response was generated |
+| `maintenance` | both | The maintenance worker's liveness sub-object — see below |
+| `version` | admin only | Running `phlix-hub` version |
+| `phlixShared` | admin only | Version of the bundled `Phlix\Shared` package |
+| `channel_broker` | admin only | Cross-process channel broker probe — see below |
+
+**The `maintenance` sub-object**
+
+| Field | Arm | Description |
+|---|---|---|
+| `status` | both | `ok` — sweeps completing cleanly · `degraded` — the worker is alive and ticking but its work is failing (an unreachable DB, most often) · `down` — no sweep completed inside the stale window: the worker is looping, hung, dead, or was never armed · `disabled` — `config/process.php` has `maintenance.enabled = false`, so there is nothing to be alive |
+| `reason` | both | Machine tag behind the status: `sweeping`, `sweep_failing`, `starting_up`, `stale_sweep`, `no_sweep_completed`, `no_heartbeat_record`, `maintenance_worker_disabled`, `no_heartbeat_configured` |
+| `task` | both | Which sweep drove the verdict. The record is kept **per task** and the verdict is taken over the WORST of them (the freshness test uses the OLDEST `last_sweep_at`), so one permanently stuck sweep beside three healthy ones cannot read as healthy |
+| `pid` | both | Worker pid that last wrote the record |
+| `incarnations` | both | Distinct pids that have written the current lineage — diagnostic only, but this is the number that says "this worker has re-forked 9 times", which `docker inspect`'s `RestartCount=0` never would |
+| `age_seconds` | both | Seconds since the stalest completed sweep |
+| `consecutive_failures` | admin only | Worst task's failure run. Withheld from the anonymous arm (the key is **absent**, not zero — a withheld field must not look like a measured zero): the failure-count trajectory is crash-loop forensics, not liveness |
+| `last_error` | both | Exception class plus the stable token `error_message_withheld_see_hub_logs`. Raw DB driver text carries host/port/user, so the message is redacted at the boundary; the full line stays in the on-disk record and in the hub logs |
+| `stale_after_seconds` | both | The window in force (default 180 = three `maintenance.poll_seconds` ticks of 60; env `HUB_MAINTENANCE_STALE_SECONDS`) |
+
+**`channel_broker` (admin arm only)** — `"up"` or `"down"`, from a 0.25-second TCP connect to the broker on loopback. It is informational: it never flips `status`, same precedent as `degraded`. It runs only on the admin arm so an anonymous scrape cannot open one connect per request against the broker port.
+
+::: info Why a probe answered by the HTTP workers reports on another fork
+Until S312 this endpoint had no dependency at all, on purpose, so it stayed answerable while the stack was still starting up — and that property was also the defect. Measured under `docker run --network none`, the maintenance worker was killed and re-forked every 60 seconds while `/health` answered `ok` and `docker inspect` reported `healthy` with `RestartCount=0`: the probe was green because it is answered by a **different fork**, which genuinely was fine. The heartbeat record is what closes that gap. ⚠ It is deliberately NOT "is any worker alive" — every arm of the measured failure had six healthy workers. The assertion is specifically that the maintenance worker **completed a sweep** recently, which is why the record is stamped from inside the sweep rather than by a timer of its own (a timer would have renewed its own grace on every re-fork).
+:::
+
+::: tip `degraded` is not a probe failure — on purpose
+A worker whose timers are armed and whose DB work is failing will succeed on its own the moment the dependency returns. That is a different condition from "the worker is gone", and pulling a reachable hub out of an HAProxy pool because its database blipped is not this verdict's decision to make. The condition is published in the body (`maintenance.status: "degraded"`) for an operator or a dashboard to alert on — but the probe stays 200, so watch the body, not only the code.
+:::
+
+**The admin arm.** The split is on the PRESENCE of an admin credential: a valid, unexpired access token presented as a **bearer** credential, still inside a live session family, whose subject is an active admin — the same admission `AdminMiddleware` applies to `/admin` routes. There is deliberately **no cookie fallback**: an ambient browser session must never silently upgrade a scrape endpoint into version disclosure. The gate is fail-closed in every direction — no gate, a refusal, or a gate that throws all serve the liveness arm — so the disclosure decision can never break the endpoint it guards. A bare controller (no injected gate) serves the liveness arm to everyone.
 
 ### External Uptime Monitors
 
@@ -315,6 +358,7 @@ For public hubs, configure an external monitor from:
 # Expected response to contain: "status":"ok"
 # Interval: 1 minute
 # Alert on: connection failure, SSL expiry, status != 200, response mismatch
+# Note: a stalled maintenance worker answers 503, so the status check alone catches it.
 ```
 
 ### Gatus (self-hosted)
@@ -369,17 +413,17 @@ openssl s_client -connect hub.example.com:443 \
 
 **Symptom:** Prometheus scrape of the Hub fails; Grafana panels show "No data"; `curl .../metrics` returns 404.
 
-**Cause:** The Hub has no Prometheus instrumentation and no `/metrics` endpoint — only the static `/health` liveness route. The admin metrics API (`/api/v1/admin/metrics/*`) is an authenticated JSON read surface, not a scrape target.
+**Cause:** The Hub has no Prometheus instrumentation and no `/metrics` endpoint — `/health` is a health probe, not a metrics scrape target, and the admin metrics API (`/api/v1/admin/metrics/*`) is an authenticated JSON read surface. Neither is a format a Prometheus server can scrape.
 
 **Fix:** Don't scrape the Hub for metrics. Drive dashboards and alerts off the real signals instead: the admin metrics API (snapshot/history/connections/routes), the admin dashboard summary (`/api/v1/admin/dashboard/summary`), MySQL/MariaDB queries for what the APIs lack, structured logs, and host-level `node_exporter`. If you want the numbers inside Prometheus, poll the metrics API from a textfile/JSON exporter of your own. See [Admin metrics API](#_5-admin-metrics-api) and [Dashboards & Alerting](#dashboards-alerting).
 
-### Health Check Treated as a Health Verdict (false confidence)
+### Health Probe Treated as a Whole-System Verdict (partial coverage)
 
 **Symptom:** Monitors stay green while users hit failures, because the monitor only checks `/health`.
 
-**Cause:** `/health` is a liveness probe — it returns a static `"ok"` and never queries the database or relay subsystem, so it cannot detect a degraded DB connection or an exhausted relay capacity.
+**Cause:** `/health` does compute a verdict now — it is not a fixed `"ok"` — but that verdict asserts exactly one thing: that the maintenance worker completed its sweeps recently. It answers 200 for a depleted DB connection pool, an exhausted relay capacity, or a broken federation link, and it answers 200 even when the maintenance worker is alive but its DB work is failing (`maintenance.status: "degraded"`, which is deliberately not a probe failure — see [Health Endpoint](#health-endpoint)).
 
-**Fix:** Treat `/health` as "the process is up", nothing more. Layer on DB-level checks (query the Hub tables) and the admin summary endpoint (online server / relay-session counts) for real subsystem visibility, and alert on those.
+**Fix:** Keep `/health` as your outage signal — a 503 there is real, and it catches a crash-looping worker that `docker inspect` reports as `healthy`. Then add the coverage it does not claim: alert on `maintenance.status == "degraded"` in the body, layer on DB-level checks (query the Hub tables) and the admin summary endpoint (online server / relay-session counts), and alert on those.
 
 ### Admin Endpoint Poll Returns 401/403 (missing admin JWT)
 

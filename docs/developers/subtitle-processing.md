@@ -11,7 +11,7 @@ This document covers subtitle detection, extraction, soft-subtitling (external t
 
 ---
 
-## Overview
+## Overview — Subtitle Processing
 
 Phlix supports two subtitle rendering modes:
 
@@ -86,7 +86,7 @@ VAAPI uses `overlay_vaapi` for subtitle compositing:
 
 ---
 
-## Configuration
+## Configuration — Subtitle Processing
 
 ### config/subtitles.php
 

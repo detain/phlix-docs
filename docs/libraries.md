@@ -114,7 +114,7 @@ Phlix supports a **fallback chain** for metadata in multiple languages:
 3. **English** — Always available as final fallback
 4. **Original Title** — If no translation exists
 
-### Configuration
+### Configuration — Metadata Language Fallback
 
 ```json
 {

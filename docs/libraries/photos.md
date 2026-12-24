@@ -224,7 +224,7 @@ The following features are planned for future releases:
 - **Sharing**: Generate shareable links for photos/albums
 - **Backup integration**: Export photos to cloud storage
 
-## Configuration
+## Configuration — Photos Library
 
 No special configuration is required for the photos library. The following optional settings may be added in `config/server.php`:
 

@@ -104,7 +104,7 @@ You can register multiple passkeys on a single account. This is useful for:
 - Using different devices
 - Having backup authenticators
 
-## Troubleshooting
+## Troubleshooting — Passkeys
 
 ### "No passkeys found" during login
 

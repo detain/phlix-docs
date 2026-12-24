@@ -15,7 +15,7 @@ Phlix plays music with a dedicated library experience supporting gapless playbac
 
 ## 1. Music Library
 
-### Overview
+### Overview — Music Library Scanning
 
 The music library scans audio files and exposes them via a browsable web player and API. Supported formats include MP3, FLAC, M4A/AAC, Ogg Vorbis, Opus, and WMA.
 
@@ -37,7 +37,7 @@ Multi-disc albums are represented as a single album with tracks grouped by disc 
 
 ## 2. Gapless Playback
 
-### Overview
+### Overview — Gapless Playback
 
 Gapless playback eliminates the silence gap between consecutive tracks, essential for listening to live albums, concept albums, and classical works where track transitions are part of the experience.
 
@@ -72,7 +72,7 @@ Gapless requires:
 
 ## 3. Crossfade
 
-### Overview
+### Overview — Crossfade
 
 Crossfade blends the end of one track into the beginning of the next, so songs overlap rather than cutting abruptly. This is distinct from gapless — crossfade is an *intentional* artistic overlap, while gapless removes *unintended* gaps.
 
@@ -118,7 +118,7 @@ Hub relay alike. (Native clients still consume the server-provided `audio_config
 
 ## 4. High-Resolution Audio
 
-### Overview
+### Overview — High-Resolution Audio
 
 Phlix supports high-resolution audio formats up to **24-bit / 192kHz** (DXD, DSD64/128, FLAC 192kHz). High-resolution tracks are served without downsampling when the playback device supports the format.
 

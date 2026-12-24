@@ -9,7 +9,7 @@ description: Periodic Hub cleanup that closes stale server tunnels idle past the
 
 Periodic cleanup of stale server tunnels that have exceeded the idle threshold without receiving any frames.
 
-## Overview
+## Overview — IdleReaper
 
 The IdleReaper runs on a configurable interval (default 60 seconds) and checks each tunnel's `lastFrameAt` timestamp. Tunnels idle for longer than the stale threshold (default 90 seconds) are closed with reason `"timeout"` and removed from the `TunnelManager`.
 
@@ -38,7 +38,7 @@ $reaper = new IdleReaper(
 );
 ```
 
-### Configuration
+### Configuration — IdleReaper
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|

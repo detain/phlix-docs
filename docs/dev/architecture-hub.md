@@ -299,7 +299,7 @@ Authorization: Bearer {enrollment_jwt}
 
 ## Relay tunnel design
 
-### Overview
+### Overview — Relay Tunnel
 
 The relay allows remote clients to access a server behind NAT — without opening inbound ports on the server.
 

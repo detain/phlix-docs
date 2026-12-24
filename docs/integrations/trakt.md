@@ -12,7 +12,7 @@ description: Two-way watch-history sync and real-time scrobbling for movies and 
 Trakt.tv scrobbling and sync run as the **`phlix-plugin-trakt`** catalog plugin, maintained in its [own repository](https://github.com/detain/phlix-plugin-trakt). It is not bundled with the server: install it from the admin **Plugins** page or with `php bin/phlix plugin:install https://github.com/detain/phlix-plugin-trakt`. See the [Plugin Catalog](../plugins/plugin-catalog.md#phlix-plugin-trakt).
 :::
 
-## Overview
+## Overview — Trakt Scrobbling
 
 The Trakt.tv integration provides **two-way watch-history synchronization** and **real-time scrobbling** for movies and TV shows.
 
@@ -58,7 +58,7 @@ The OAuth flow uses PKCE (`S256` code challenge method). Tokens are stored per-u
 
 ---
 
-## Configuration
+## Configuration — Trakt Scrobbling
 
 ### Environment / Config File
 
@@ -111,7 +111,7 @@ The push direction (Phlix → Trakt) is triggered immediately on `PlaybackStoppe
 
 ---
 
-## Troubleshooting
+## Troubleshooting — Trakt Scrobbling
 
 ### "Scrobble failed (auth)" in logs
 

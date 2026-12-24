@@ -5,7 +5,7 @@ description: Building ui-theme plugins that restyle the web portal with validate
 
 # UI Theme Plugin Guide
 
-## Overview
+## Overview — UI Theme Plugins
 
 A `ui-theme` plugin restyles the Phlix web portal by contributing
 **token themes**: validated maps of semantic CSS custom properties.

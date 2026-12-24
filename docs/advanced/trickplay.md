@@ -108,7 +108,7 @@ Cache-Control: public, max-age=86400
 </ThumbList>
 ```
 
-## Configuration
+## Configuration — Trickplay
 
 ### TrickplayConfig
 
@@ -216,7 +216,7 @@ ffmpeg -y -hide_banner -loglevel error \
   bif_00.jpg
 ```
 
-## Troubleshooting
+## Troubleshooting — Trickplay
 
 ### Trickplay Endpoint Returns 404
 

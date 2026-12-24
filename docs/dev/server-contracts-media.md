@@ -5,7 +5,7 @@ description: Request and response contract for the media/user-facing API v1 endp
 
 # Media API Contract (API v1)
 
-## Overview
+## Overview — Media API Contract
 
 This document describes the server contract for the media API, covering authentication, response shapes, and the media-related endpoints. It is the user-facing contract: the admin console API (`/api/v1/admin/*`) is documented separately, and the canonical machine-readable source of truth is the server's `openapi.yaml` (mirrored by the `@phlix/contracts` package).
 

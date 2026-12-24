@@ -85,7 +85,7 @@ the allowlist/LAN check runs against the proxy's IP, not the real client's. See
 [Reverse proxy](./reverse-proxy) and
 [Server Settings → DLNA access control](../admin/server-settings#dlna-access-control).
 
-### Configuration
+### Configuration — Enabling DLNA
 
 | Setting | Default | Description |
 |---------|---------|-------------|
@@ -222,7 +222,7 @@ Renderer discovery happens via:
 - **SSD P multicast** for renderers on the local network
 - **Cached device registry** for previously seen devices
 
-## Troubleshooting
+## Troubleshooting — DLNA Server
 
 ### TV Cannot Find Phlix
 

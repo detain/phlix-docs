@@ -15,7 +15,7 @@ the consumer (phlix-server, the admin SPA) — `phlix-shared` itself stays
 for the full charter.
 :::
 
-## Overview
+## Overview — Shared Schemas
 
 `phlix-shared` (the `detain/phlix-shared` Composer package) bundles **six**
 machine-readable documents under its `schemas/` directory so that the server,

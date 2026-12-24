@@ -246,7 +246,7 @@ PUT /api/v1/admin/backup/schedule
 
 ---
 
-## Configuration
+## Configuration — Backup
 
 Backup settings are defined in `config/backup.php`:
 

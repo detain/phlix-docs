@@ -5,7 +5,7 @@ description: Ingesting IPTV streams from M3U playlists and optional XMLTV guide 
 
 # IPTV Tuner Driver
 
-## Overview
+## Overview — IPTV Tuner Driver
 
 The IPTV tuner driver enables ingestion of IPTV streams via M3U playlists and optional XMLTV guide data (EPG). It makes IPTV streams available alongside HDHomeRun/DVB-T tuners in the unified `LiveTvManager` pipeline.
 
@@ -71,7 +71,7 @@ XMLTV uses `YYYYMMDDHHMMSS` format with optional timezone offset:
 - `20240101120000 +0000` - UTC
 - `20240101120000 -0500` - EST
 
-## Configuration
+## Configuration — IPTV Tuner Driver
 
 Add IPTV sources to `config/livetv.php`:
 

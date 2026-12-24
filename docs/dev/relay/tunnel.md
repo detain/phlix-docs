@@ -9,7 +9,7 @@ description: High-level Hub relay management for bidirectional WebSocket tunnels
 
 High-level relay management for bidirectional WebSocket tunnels between the Hub and servers, and the client connections multiplexed through them.
 
-## Overview
+## Overview — Tunnel Manager
 
 ```text
 Server (WSS) ←→ [Tunnel] ←→ [TunnelManager] ←→ [ClientConnection] ←→ Client (WSS)

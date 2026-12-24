@@ -48,7 +48,7 @@ The TV must be able to reach your Phlix server — usually that means the same l
 The Tizen app connects directly to your server. Signing in to the Hub is **not** available on this platform yet, so there is no built-in way to reach a server that is not directly reachable from your TV's network. If you want TV-style access while away from home, the practical options today are a [VPN](../hub/remote-access.md) back to your home network, or a properly secured HTTPS reverse proxy in front of your server. (Watch-together also needs the separate SyncPlay port **8097** reachable — see [Watch together](../advanced/syncplay.md).)
 :::
 
-## Configuration
+## Configuration — Tizen App
 
 ### In-App Server URL
 

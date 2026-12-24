@@ -11,7 +11,7 @@ Schedules Direct (https://www.schedulesdirect.org) provides authoritative TV gui
 including program listings, series info, artwork, and ratings. This integration allows
 Phlix to sync EPG data from SD's JSON API.
 
-## Overview
+## Overview — Schedules Direct
 
 The SD EPG integration is implemented as an optional LiveTV subsystem that can sync
 program guide data after channel discovery. It requires a valid SD account subscription.
@@ -51,7 +51,7 @@ lock the file down to the account the server runs as (for example
 below.
 :::
 
-## Configuration
+## Configuration — Schedules Direct
 
 Add to `config/livetv.php`:
 
@@ -206,7 +206,7 @@ Tokens are cached at `token_cache_path` as JSON:
 The `expires_at` is set to 23 hours from fetch time. The factory
 will automatically re-fetch when the cached token expires.
 
-## Troubleshooting
+## Troubleshooting — Schedules Direct
 
 ### "No SD token available"
 

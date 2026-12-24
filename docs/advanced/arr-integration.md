@@ -11,7 +11,7 @@ User-facing guide to integrating Sonarr, Radarr, and Bazarr with Phlix for autom
 
 ---
 
-## Overview
+## Overview — ARR Integration
 
 *ARR applications* (Sonarr, Radarr, Prowlarr, Bazarr) monitor download clients and automatically add new content to your library. Phlix acts as a client for these applications, serving the media they manage.
 
@@ -119,7 +119,7 @@ the [per-item match](../admin/library-management#fixing-a-single-items-match); s
 
 ---
 
-## Troubleshooting
+## Troubleshooting — ARR Integration
 
 ### ARR shows "No items found" in Phlix
 

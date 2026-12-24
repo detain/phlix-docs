@@ -5,7 +5,7 @@ description: Building scrobbler plugins that submit playback data to services li
 
 # Scrobbler Plugin Guide
 
-## Overview
+## Overview — Scrobbler Plugins
 
 A scrobbler plugin integrates Phlix with external media tracking services (e.g. Last.fm, Trakt.tv) to submit playback data and synchronize watch history.
 

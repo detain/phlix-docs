@@ -8,7 +8,7 @@ description: Automatic commercial detection and chapter storage for completed Li
 **Feature:** Automatic commercial detection and chapter storage for Live TV recordings
 **Since:** phlix-ui 0.12.0
 
-## Overview
+## Overview — Live TV Comskip
 
 When a Live TV recording completes, Phlix can automatically run [Comskip](https://github.com/erikkaashoek/Comskip) to detect commercial breaks and store the detected segments as chapters. This gives users automatic commercial skip on their DVR recordings with zero additional configuration.
 
@@ -51,7 +51,7 @@ brew install comskip
 
 Download the binary from the Comskip website or build from source using MSYS2 or WSL.
 
-## Configuration
+## Configuration — Live TV Comskip
 
 Comskip settings are in `config/comskip.php`:
 
@@ -109,7 +109,7 @@ Example:
 360.0    420.0    0
 ```
 
-## Troubleshooting
+## Troubleshooting — Live TV Comskip
 
 ### Comskip not found
 

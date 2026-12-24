@@ -7,7 +7,7 @@ description: Named groups of media items — manually curated or derived from sm
 
 **Since:** phlix-ui 0.14.0 (per-user ownership added later via `migrations/112_collections_created_by.sql`)
 
-## Overview
+## Overview — Collections
 
 Collections are named groups of media items that curators can manually assemble (bulk-add from search) or that derive from saved smart playlist rules. Collections appear alongside libraries in the UI, support defined sort order, and can be nested.
 

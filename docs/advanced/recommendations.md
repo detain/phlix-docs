@@ -15,7 +15,7 @@ Phlix surfaces personalized content through three discovery surfaces: **Explore*
 
 ## 1. Explore
 
-### Overview
+### Overview — Explore
 
 Explore is a browsable discovery surface that organizes content into collections curated by category — genre, mood, activity, actor, decade, and more. Unlike search (which requires a query), Explore surfaces content proactively.
 
@@ -52,7 +52,7 @@ Administrators can manage collections in **Admin → Library → Discover Collec
 
 ## 2. Watch History
 
-### Overview
+### Overview — Watch History
 
 Watch History tracks every piece of content a user has started or finished, enabling features like "Continue Watching," "Up Next," and "Resume from position."
 
@@ -98,7 +98,7 @@ Specials.
 
 ## 3. Similar / Because You Watched (BYW)
 
-### Overview
+### Overview — Similar / BYW
 
 "Similar" and "Because You Watched" are personalized recommendation rows computed from a user's viewing history using item-similarity algorithms.
 

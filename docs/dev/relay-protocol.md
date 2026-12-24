@@ -17,7 +17,7 @@ length field, a `PING`/`PONG` pair, a `REGISTER` frame) that never shipped.
 
 ---
 
-## Overview
+## Overview — Relay Protocol
 
 The relay tunnel enables remote clients to reach a `phlix-server` instance that is behind a NAT or firewall without any port forwarding on the server side.
 

@@ -165,7 +165,7 @@ Listen 8097
 
 Set it to the host your clients actually use through the proxy. There is no separate proxy path-prefix setting: the portal derives its links from the request `Host` and the forwarded headers above.
 
-## Troubleshooting
+## Troubleshooting — Reverse Proxy
 
 **Problem: Redirects go to the internal port instead of the proxy**
 

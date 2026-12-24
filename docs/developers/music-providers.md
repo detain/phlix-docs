@@ -7,7 +7,7 @@ description: The music metadata provider architecture in Phlix — implementatio
 
 This document describes the music metadata provider architecture in Phlix, covering provider implementation, configuration, and extension.
 
-## Overview
+## Overview — Music Metadata Providers
 
 Phlix ships two in-core music metadata providers:
 
@@ -44,7 +44,7 @@ interface MetadataProviderInterface
 - `rateLimit(float $seconds)` — Enforces minimum time between requests
 - `mbHeaders(string $userAgent)` — Returns MusicBrainz-required headers
 
-## Configuration
+## Configuration — Music Metadata Providers
 
 Music providers are configured via `config/music_providers.php`:
 

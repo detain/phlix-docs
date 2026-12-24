@@ -17,6 +17,9 @@
  *   - every `**Since:**` stamp must name its product (docs-011) — a bare
  *     version number is a red test, since the estate components release on
  *     independent version lines (the law lives in docs/index.md)
+ *   - no generic heading label (Overview / Configuration / Troubleshooting /
+ *     Getting Started) may repeat BARE across the site (docs-045) — S-docs-036
+ *     qualified every such heading to its page or section subject
  *   - config.ts keeps its "fallback only" note next to the site description
  *   - every built page's <title> and meta description must be present and
  *     non-boilerplate — this leg is NOT opportunistic (S-docs-016 b): docs.yml
@@ -182,6 +185,42 @@ describe('per-page metadata (phlix-docs-021)', () => {
           if (/\*\*Since:\*\* +[0-9]/.test(line)) {
             offenders.push(`${rel}:${i + 1}: ${line.trim()}`)
           }
+        })
+    }
+    expect(offenders).toEqual([])
+  })
+
+  it('no generic heading label appears bare site-wide (docs-045)', () => {
+    // S-docs-036 swept the ~47 heading sites that reused one of these four
+    // labels with no reference to their subject, because a bare
+    // `## Configuration` renders the anchor `#configuration` on every page that
+    // carries it — a screen-reader outline built from these labels is ambiguous
+    // (WCAG 2.4.4) and a deep link like `#/configuration` cannot resolve
+    // site-wide. The sweep qualified each label to its page or section subject
+    // (`## Configuration — Trickplay`), which changes the generated anchor id
+    // and makes it unique. This is the permanent teeth.
+    //
+    // The law is stated ABSOLUTE (zero bare occurrences), not as "no
+    // duplicates": the sweep left the census at zero, so zero is the state this
+    // repo is entitled to hold, and a single bare label is the seed the next
+    // duplicate grows from — plus WCAG 2.4.4 asks the label itself to be
+    // descriptive, not merely to be unique among its twins. An absolute rule
+    // also has teeth: a duplicate-only rule passes vacuously on a clean tree,
+    // since planting the first bare label of a kind is then legal.
+    //
+    // A heading carrying an explicit `{#anchor}` is exempt: its id is authored
+    // rather than derived, so it cannot collide by accident. Same census the
+    // rest of this file walks (SKIP_DIRS).
+    const GENERIC = new Set(['Overview', 'Configuration', 'Troubleshooting', 'Getting Started'])
+    const offenders: string[] = []
+    for (const abs of walk(docsRoot, (n) => n.endsWith('.md'))) {
+      const rel = abs.slice(docsRoot.length + 1).split(sep).join('/')
+      readFileSync(abs, 'utf-8')
+        .split(/\r?\n/)
+        .forEach((line, i) => {
+          const m = line.match(/^#{1,6}[ \t]+(.+?)[ \t]*$/)
+          if (!m || /\{#[^}]+\}$/.test(m[1])) return
+          if (GENERIC.has(m[1].trim())) offenders.push(`${rel}:${i + 1}: ${m[1]}`)
         })
     }
     expect(offenders).toEqual([])

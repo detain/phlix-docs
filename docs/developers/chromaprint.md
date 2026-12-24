@@ -5,7 +5,7 @@ description: Audio fingerprinting via libchromaprint and AcoustID for episode gr
 
 # ChromaPrint Integration
 
-## Overview
+## Overview — ChromaPrint
 
 ChromaPrint (via libchromaprint/acoustid) provides audio fingerprinting capabilities for the Phlix media server. This enables episode grouping and skip-intro/outro detection, shipped in 0.12.0.
 
@@ -33,7 +33,7 @@ The factory (`ChromaPrintFactory`) automatically selects FFI when available, fal
 | `ChromaPrintFingerprintFailedException` | Thrown when fingerprinting fails |
 | `FingerprintRepository` | Persists fingerprints to `media_items.metadata_json` |
 
-## Configuration
+## Configuration — ChromaPrint
 
 Edit `config/chromaprint.php`:
 

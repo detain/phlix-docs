@@ -5,7 +5,7 @@ description: Ingesting terrestrial TV from Linux DVB-T USB dongles through /dev/
 
 # Linux DVB-T USB Tuner Driver
 
-## Overview
+## Overview — DVB-T Tuner Driver
 
 The DVB-T (Digital Video Broadcasting — Terrestrial) USB tuner driver enables ingestion of terrestrial TV streams from Linux DVB-T USB dongles. It interfaces with kernel DVB devices via `/dev/dvb/` and produces transport stream URLs for FFmpeg HLS packaging.
 
@@ -52,7 +52,7 @@ The `frontendN` device controls the tuner:
 - Reports signal strength, SNR, BER
 - Provides access to transport stream via `/dev/dvb/adapterX/dvrN`
 
-## Configuration
+## Configuration — DVB-T Tuner Driver
 
 Add DVB-T configuration to `config/livetv.php`:
 

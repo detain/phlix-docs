@@ -5,7 +5,7 @@ description: How the Electron-based Phlix Windows client consumes @phlix/ui and 
 
 # Windows Client Developer Documentation
 
-## Overview
+## Overview — Windows Client
 
 The Phlix Windows Client is an Electron-based desktop application that serves as a thin consumer of `@phlix/ui`, providing platform-specific integration for Windows.
 

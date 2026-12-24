@@ -7,7 +7,7 @@ description: Bucket-based navigation data for the adaptive library index rail, w
 
 **Since:** phlix-ui 0.14.0
 
-## Overview
+## Overview — Media Index API
 
 The Media Index API provides bucket-based navigation data for the adaptive index rail on library pages. Rather than returning a flat paginated list of media items, it returns one bucket per distinct sort value (letter, decade, rating, etc.) with cumulative row offsets — allowing the client to jump directly to any section of the library grid without scanning from offset zero.
 

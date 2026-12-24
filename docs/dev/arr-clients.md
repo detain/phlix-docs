@@ -16,7 +16,7 @@ the package's own root (see its section below). See
 for the full rationale.
 :::
 
-## Overview
+## Overview — Arr API Clients
 
 Phlix integrates with four *arr* applications via their REST APIs — Sonarr and Radarr
 at their **v3** surface, Prowlarr and Bazarr at their **v1** surface (each app's own
@@ -273,7 +273,7 @@ class ArrClientFactory
 
 ---
 
-## Configuration
+## Configuration — Arr API Clients
 
 ```php
 // config/arr.php  (read by ArrClientFactory)

@@ -29,7 +29,7 @@ Phlix Media Server supports two adaptive streaming protocols: **HLS** (HTTP Live
 > flipped. The CMAF sections below document the reserved one-encode design, not the
 > shipping path.
 
-## Overview
+## Overview — Streaming Protocols
 
 | Feature | HLS | DASH |
 |---------|-----|------|
@@ -233,7 +233,7 @@ $manifestUrl = $streamManager->getManifestUrl($jobId, $protocol);
 - Typical segment duration: 2-6 seconds for low-latency
 - Supports CMAF (Common Media Application Format) for ultra-low latency
 
-## Configuration
+## Configuration — Streaming Protocols
 
 ### FFmpeg (config/ffmpeg.php)
 
@@ -270,7 +270,7 @@ $manifestUrl = $streamManager->getManifestUrl($jobId, $protocol);
 
 Trickplay (also called "scrub preview" or "thumbnail seek") allows users to preview a video by hovering over the progress bar and seeing thumbnail images at regular intervals.
 
-### Overview
+### Overview — Trickplay
 
 | Feature | Description |
 |---------|-------------|

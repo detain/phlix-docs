@@ -15,7 +15,7 @@ Player experience features let viewers skip over intro and outro segments, set a
 
 ## 1. Skip Intro / Skip Outro
 
-### Overview
+### Overview — Skip Intro / Outro
 
 Phlix automatically detects and marks intro and outro segments for TV episodes using audio fingerprint clustering. When detected, clients display skip buttons that let viewers jump past familiar content and get straight to the show.
 
@@ -50,7 +50,7 @@ The server communicates skip boundaries to clients via the `markers` object in p
 
 Clients receive the boundaries and control when to show the UI and what to do on click (typically a seek to the `end` position). See [Skip Button Protocol](/reference/skip-button-protocol) for the full protocol specification.
 
-### Configuration
+### Configuration — Skip Intro / Outro
 
 Edit the detection knobs in `config/marker_detection.php`:
 
@@ -83,7 +83,7 @@ Or enqueue the same from the admin UI (Library → Rescan,
 
 ## 2. Sleep Timer
 
-### Overview
+### Overview — Sleep Timer
 
 The sleep timer stops playback after a chosen duration, useful for falling asleep to music or videos. It ships in the web player, the mobile and Roku apps, the Tizen and Windows clients, and the console client.
 
@@ -115,7 +115,7 @@ another device — start one on each device you want it on.
 
 ## 3. Picture-in-Picture (PiP)
 
-### Overview
+### Overview — Picture-in-Picture
 
 Picture-in-Picture lets you minimize the player into a floating window so you can browse the interface or use other apps while the video continues playing.
 

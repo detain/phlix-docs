@@ -7,7 +7,7 @@ description: The two network discovery protocols Phlix uses to find devices such
 
 **Since:** phlix-ui 0.12.0
 
-## Overview
+## Overview — SSDP + mDNS Discovery
 
 Phlix uses two network discovery protocols to detect devices on the local network:
 
@@ -133,7 +133,7 @@ $manager->discoverRokuDevices();       // mDNS Roku
 $manager->announcePhlixServer();       // Both SSDP + mDNS
 ```
 
-## Configuration
+## Configuration — SSDP + mDNS Discovery
 
 `config/discovery.php`:
 

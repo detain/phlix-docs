@@ -121,7 +121,7 @@ If you want Watch Together to work for remote guests, the port to plan for is **
 
 ---
 
-## Troubleshooting
+## Troubleshooting — SyncPlay
 
 ### "Playback is out of sync"
 

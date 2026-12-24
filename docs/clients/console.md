@@ -56,7 +56,7 @@ composer install
 bin/phlix run
 ```
 
-## Configuration
+## Configuration — Console Client
 
 On first run, the client prompts for your Phlix server URL. This is saved to `~/.config/phlix/config.json` (or `$XDG_CONFIG_HOME/phlix/config.json`).
 
@@ -145,7 +145,7 @@ phlix run --mode=sixel
 phlix poster /path/to/poster.jpg 40 --mode=halfblock
 ```
 
-## Troubleshooting
+## Troubleshooting — Console Client
 
 ### "PHP not found" or version error
 

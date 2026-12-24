@@ -11,7 +11,7 @@ description: The specification for establishing trust between a self-hosted phli
 
 ---
 
-## Overview
+## Overview — Pairing Protocol
 
 The pairing protocol establishes a trust relationship between a self-hosted
 `phlix-server` instance and a `phlix-hub` instance. Once paired, the Hub can:

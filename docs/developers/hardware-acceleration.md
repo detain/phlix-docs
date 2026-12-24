@@ -7,7 +7,7 @@ description: GPU-accelerated transcoding in Phlix — encoder detection across N
 
 **Since:** phlix-ui 0.11.0
 
-## Overview
+## Overview — Hardware Acceleration
 
 Phlix Media Server supports hardware-accelerated transcoding via GPU encoders. The hardware acceleration system automatically detects available encoders (NVENC, VAAPI, QSV, VideoToolbox, AMF, V4L2) and provides a unified interface for selecting the best encoder for a given codec.
 
@@ -239,7 +239,7 @@ $cmd = (new HwaccelCommandBuilder(new NvencProfile(), $capability, 'high'))
 | V4L2 | 1 | Limited hardware |
 | Software | 0 | CPU-bound |
 
-## Configuration
+## Configuration — Hardware Acceleration
 
 The hardware acceleration configuration uses a two-file architecture with `HwAccelConfig` as the single source of truth at runtime.
 

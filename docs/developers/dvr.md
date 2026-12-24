@@ -5,7 +5,7 @@ description: Architecture, configuration, and integration points of the schedule
 
 # DVR Developer Guide
 
-## Overview
+## Overview — DVR
 
 The Phlix DVR system provides scheduled and series-based recording capabilities
 built on top of the existing `Recorder.php` framework. This guide covers the
@@ -68,7 +68,7 @@ ALTER TABLE livetv_recordings ADD COLUMN (
 );
 ```
 
-## Configuration
+## Configuration — DVR
 
 ### config/livetv.php - DVR section
 

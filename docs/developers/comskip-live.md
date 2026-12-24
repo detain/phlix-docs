@@ -7,7 +7,7 @@ description: How completed Live TV recordings are processed through Comskip and 
 
 **Since:** phlix-ui 0.12.0
 
-## Overview
+## Overview — Comskip Commercial Skip
 
 Comskip is a third-party C application for detecting commercial breaks in video recordings. This integration automatically processes completed Live TV recordings through Comskip after they finish, storing detected commercial segments as chapter markers that clients can use for automatic commercial skipping.
 
@@ -54,7 +54,7 @@ EDL segments are converted to HLS chapter markers stored in `media_items.metadat
 }
 ```
 
-## Configuration
+## Configuration — Comskip Commercial Skip
 
 Add to `config/livetv.php`:
 
@@ -152,7 +152,7 @@ if ($comskipManager !== null) {
 - Sufficient disk space for EDL output directory
 - Adequate system resources for concurrent Comskip processing
 
-## Troubleshooting
+## Troubleshooting — Comskip Commercial Skip
 
 ### Comskip not running
 

@@ -7,7 +7,7 @@ description: Automatic playback of theme music and backdrop video when users bro
 
 **Since:** phlix-ui 0.14.0
 
-## Overview
+## Overview — Theme Media
 
 Theme media allows automatic playback of theme music (`theme.mp3`) and theme video (`backdrop.mp4`) when users browse a library in the WebPortal. Theme media files are placed alongside the library folder at the root level.
 

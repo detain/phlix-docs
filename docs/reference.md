@@ -20,7 +20,7 @@ guides instead, start at [First Run](/first-run) or the
 - [Media Requests API](/reference/api/hub-media-requests) — the Hub media
   request flow (Radarr / Sonarr integration).
 
-## Configuration
+## Configuration Reference
 
 - [Environment variables](/reference/env-vars) — every supported variable and
   its default.

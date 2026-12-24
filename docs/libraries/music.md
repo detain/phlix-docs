@@ -7,7 +7,7 @@ description: The Artist / Album / Track index, the music scanner, and the API be
 
 **Since:** phlix-ui 0.14.0
 
-## Overview
+## Overview — Music Library
 
 Phlix indexes music files into a normalized Artist → Album → Track hierarchy
 (the `music_artists` / `music_albums` / `music_tracks` tables) and serves it
@@ -418,7 +418,7 @@ entry point (`phlix-server/web-ui/src/main.ts:72-76`): `/app/music/artists`,
 `/app/music/player`. See the [web portal page](/clients/web) for the full route
 table.
 
-## Configuration
+## Configuration — Music Library
 
 There is no music-specific configuration file. Tag reading uses the bundled
 pure-PHP getID3 library with `ffprobe` as a fallback, and both work with no

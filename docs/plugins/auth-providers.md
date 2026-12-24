@@ -28,7 +28,7 @@ requirement, and what a misconfiguration looks like — use
 [Single Sign-On (OIDC, LDAP & GitHub)](../security/sso-oidc-ldap).
 :::
 
-## Overview
+## Overview — Auth Providers
 
 Auth provider plugins implement the `Phlix\Shared\Auth\ProviderInterface`
 contract. Each provider handles its own credential validation, token

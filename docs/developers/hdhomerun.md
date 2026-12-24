@@ -88,7 +88,7 @@ http://{device_ip}/watch?channel={channel_number}
 
 The response redirects to an HLS variant playlist (`.m3u8`) with segmented `.ts` files.
 
-## Configuration
+## Configuration — HDHomeRun
 
 `config/livetv.php` contains HDHomeRun-specific settings:
 

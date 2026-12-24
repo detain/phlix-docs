@@ -89,7 +89,7 @@ Access audiobooks at:
 - Detail view: `/audiobooks/{id}`
 - Player: `/audiobooks/{id}/read`
 
-## Configuration
+## Configuration — Audiobooks
 
 Audiobook library type is registered via `AudiobookLibraryType` which implements `LibraryTypeInterface`.
 

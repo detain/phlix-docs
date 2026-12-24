@@ -12,7 +12,7 @@ description: The catalog scrobbler plugin sending listening records and Now Play
 Last.fm scrobbling runs as the **`phlix-plugin-lastfm`** catalog plugin, maintained in its [own repository](https://github.com/detain/phlix-plugin-lastfm). It is not bundled with the server: install it from the admin **Plugins** page or with `php bin/phlix plugin:install https://github.com/detain/phlix-plugin-lastfm`. See the [Plugin Catalog](../plugins/plugin-catalog.md#phlix-plugin-lastfm).
 :::
 
-## Overview
+## Overview — Last.fm Scrobbling
 
 The Last.fm integration submits **scrobbles** (listening records) to your Last.fm profile when you finish watching a track or video in Phlix. It also optionally sends **Now Playing** notifications when playback starts.
 
@@ -70,7 +70,7 @@ You need a Last.fm API account:
 
 ---
 
-## Configuration
+## Configuration — Last.fm Scrobbling
 
 ### Environment Variables
 
@@ -138,7 +138,7 @@ When a scrobble is submitted, the plugin looks up the session key for the **curr
 
 ---
 
-## Troubleshooting
+## Troubleshooting — Last.fm Scrobbling
 
 ### Scrobbles not appearing on Last.fm
 

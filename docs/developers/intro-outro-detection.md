@@ -5,7 +5,7 @@ description: Automatic intro and outro marker detection by clustering audio fing
 
 # Intro/Outro Detection
 
-## Overview
+## Overview — Intro/Outro Detection
 
 The marker detection system automatically identifies intro and outro sequences for TV episodes by clustering audio fingerprints. Episodes that share similar fingerprints in the first N minutes are flagged as having a common intro; similarly for the last M minutes (outro).
 
@@ -35,7 +35,7 @@ Confidence is calculated based on:
 
 Final score: `min(100, (size_score) + (similarity_score))`
 
-## Configuration
+## Configuration — Intro/Outro Detection
 
 Edit `config/marker_detection.php`:
 

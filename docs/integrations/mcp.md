@@ -15,7 +15,7 @@ and reaches your media servers over the existing relay, so an MCP client only
 ever talks to the Hub.
 :::
 
-## Overview
+## Overview — MCP
 
 The Hub exposes a [Model Context Protocol](https://modelcontextprotocol.io)
 endpoint so an AI assistant — Claude Desktop, an SDK-based agent, or anything

@@ -7,7 +7,7 @@ description: Local Trailers folders, the -trailer.mkv naming convention, and TMD
 
 **Since:** phlix-ui 0.14.0
 
-## Overview
+## Overview — Trailers and Extras
 
 This document describes the trailers and extras support in Phlix, including local `Trailers/` folder support, `-trailer.mkv` naming conventions, and TMDB trailer URL integration.
 

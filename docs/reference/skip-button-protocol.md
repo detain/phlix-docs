@@ -5,7 +5,7 @@ description: How the server communicates intro and outro skip boundaries to clie
 
 # Skip Button Protocol
 
-## Overview
+## Overview — Skip Button Protocol
 
 The skip button protocol defines how the server communicates intro/outro skip boundaries to clients. The server provides start/end timestamps; the client decides when to show the button and what action to take when clicked (typically seek to `end` position).
 

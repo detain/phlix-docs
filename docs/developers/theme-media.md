@@ -5,7 +5,7 @@ description: Automatic playback of theme music and backdrop video when users bro
 
 # Theme Media (H.6)
 
-**Since:** 0.14.0
+**Since:** phlix-ui 0.14.0
 
 ## Overview
 

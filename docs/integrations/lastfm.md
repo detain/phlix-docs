@@ -5,7 +5,7 @@ description: The catalog scrobbler plugin sending listening records and Now Play
 
 # Last.fm Scrobbling
 
-**Since:** 0.15.0
+**Since:** phlix-ui 0.15.0
 **Plugin type:** `scrobbler`
 
 ::: info Note

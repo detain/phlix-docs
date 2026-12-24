@@ -5,7 +5,7 @@ description: The Phlix app for 2018-and-newer Samsung Smart TVs, sideloaded as a
 
 # Samsung Tizen App
 
-**Since:** 0.18.0
+**Since:** phlix-ui 0.18.0
 
 ::: tip
 The Phlix app for Samsung Smart TVs runs on 2018 and newer Samsung TVs powered by Tizen. Enable Developer Mode on your TV, sideload the `.wgt` package from a USB drive, then open the app and enter your server URL.

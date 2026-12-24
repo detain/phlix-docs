@@ -5,7 +5,7 @@ description: Sending the item you are watching from a Phlix app to a Chromecast,
 
 # Casting
 
-**Since:** 0.12.0 for the four server-side cast backends; the cast button in the player control bar shipped with `@phlix/ui` 1.1.0.
+**Since:** phlix-ui 0.12.0 for the four server-side cast backends; the cast button in the player control bar shipped with `@phlix/ui` 1.1.0.
 
 Phlix can hand the title you are watching over to a device on your network — a Chromecast, an AirPlay speaker or Apple TV, a Roku box, or any DLNA/UPnP renderer — and let you keep driving it from the app you pressed the button in.
 

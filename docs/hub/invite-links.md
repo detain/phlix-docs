@@ -5,7 +5,7 @@ description: Sharing a claimed server's libraries through links with permission 
 
 # Invite Links
 
-**Since:** 0.19.0
+**Since:** phlix-ui 0.19.0
 
 ## TL;DR
 

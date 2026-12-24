@@ -5,7 +5,7 @@ description: Browsing and installing curated plugins from the git-backed plugins
 
 # Install from Catalog
 
-**Since:** 0.18.0 (catalog browser reworked to git-repo `plugins.json` sources)
+**Since:** phlix-ui 0.18.0 (catalog browser reworked to git-repo `plugins.json` sources)
 
 ## TL;DR
 

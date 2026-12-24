@@ -6,7 +6,7 @@ description: Automatic commercial detection and chapter storage for completed Li
 # Comskip Integration for Live TV Recordings
 
 **Feature:** Automatic commercial detection and chapter storage for Live TV recordings
-**Since:** 0.12.0
+**Since:** phlix-ui 0.12.0
 
 ## Overview
 

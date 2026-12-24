@@ -5,7 +5,7 @@ description: Thumbnail seek previews generated during transcoding (BIF grids) so
 
 # Trickplay Thumbnails
 
-**Since:** 0.11.0
+**Since:** phlix-ui 0.11.0
 
 ## TL;DR
 

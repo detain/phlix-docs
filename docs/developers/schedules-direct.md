@@ -5,7 +5,7 @@ description: Syncing authoritative TV guide data — listings, series info, artw
 
 # Schedules Direct EPG Integration
 
-**Since:** 0.12.0
+**Since:** phlix-ui 0.12.0
 
 Schedules Direct (https://www.schedulesdirect.org) provides authoritative TV guide data
 including program listings, series info, artwork, and ratings. This integration allows

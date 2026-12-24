@@ -5,7 +5,7 @@ description: Reaching your Phlix Server from outside your network without the Hu
 
 # Remote Access Without the Hub
 
-**Since:** 0.18.0
+**Since:** phlix-ui 0.18.0
 
 ## TL;DR
 

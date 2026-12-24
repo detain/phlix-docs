@@ -5,7 +5,7 @@ description: The three kinds of guardrails every profile on your server can carr
 
 # Parental & Session Controls
 
-**Since:** 0.16.0
+**Since:** phlix-ui 0.16.0
 
 ## TL;DR
 

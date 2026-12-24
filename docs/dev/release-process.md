@@ -5,7 +5,7 @@ description: How Phlix releases are versioned, built, and published across the e
 
 # Release Process
 
-**Since:** 0.18.0
+**Since:** phlix-ui 0.18.0
 
 How Phlix releases are versioned, built, and published.
 

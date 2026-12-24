@@ -5,7 +5,7 @@ description: The Artist / Album / Track index, the music scanner, and the API be
 
 # Music Library
 
-**Since:** 0.14.0
+**Since:** phlix-ui 0.14.0
 
 ## Overview
 

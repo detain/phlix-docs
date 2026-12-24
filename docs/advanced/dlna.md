@@ -5,7 +5,7 @@ description: Phlix's built-in DLNA/UPnP MediaServer — SSDP broadcast, device d
 
 # DLNA Server
 
-**Since:** 0.12.0
+**Since:** phlix-ui 0.12.0
 
 ## TL;DR
 

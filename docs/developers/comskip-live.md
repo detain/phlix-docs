@@ -5,7 +5,7 @@ description: How completed Live TV recordings are processed through Comskip and 
 
 # Comskip Commercial Skip for Live TV Recordings
 
-**Since:** 0.12.0
+**Since:** phlix-ui 0.12.0
 
 ## Overview
 

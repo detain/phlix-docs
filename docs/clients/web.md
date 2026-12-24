@@ -5,7 +5,7 @@ description: The Phlix web portal — stream from any modern browser with nothin
 
 # Web Portal
 
-**Since:** 0.18.0
+**Since:** phlix-ui 0.18.0
 
 ::: tip
 The Phlix web portal runs in any modern browser — no software to install. Navigate to your server's (or your Hub's) web address, sign in, and start streaming immediately. Works on Chrome, Firefox, Safari, and Edge.

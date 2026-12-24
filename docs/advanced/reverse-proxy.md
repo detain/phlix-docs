@@ -5,7 +5,7 @@ description: Running Phlix behind nginx, Caddy, or Apache — TLS termination, s
 
 # Reverse Proxy Configuration
 
-**Since:** 0.18.0
+**Since:** phlix-ui 0.18.0
 
 ## TL;DR
 

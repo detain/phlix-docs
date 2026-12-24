@@ -85,7 +85,8 @@ version number, because the components (`phlix-server`, `phlix-hub`, `phlix-ui`,
 `phlix-shared`, `@phlix/contracts`) release on independent version lines and a
 bare `0.18.0` would not say which one the feature shipped in. These user-facing
 feature pages are written against a `phlix-ui` (web portal) release unless the
-stamp names another component. If a page's
+stamp names another component. The rule is machine-enforced:
+`tests/page-meta.test.ts` fails the docs suite on any bare stamp. If a page's
 stamp predates a feature you're looking for in the project changelogs
 ([phlix-server](https://github.com/detain/phlix-server),
 [phlix-hub](https://github.com/detain/phlix-hub)), trust the changelog and

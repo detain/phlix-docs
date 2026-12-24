@@ -5,7 +5,7 @@ description: GPU-accelerated transcoding in Phlix — encoder detection across N
 
 # Hardware Acceleration Guide
 
-**Since:** 0.11.0
+**Since:** phlix-ui 0.11.0
 
 ## Overview
 
@@ -324,7 +324,7 @@ exposed, for the `getInstance()` reason above.
 
 ## HDR Tone-Mapping
 
-**Since:** 0.11.0
+**Since:** phlix-ui 0.11.0
 
 When transcoding HDR (High Dynamic Range) content to SDR (Standard Dynamic Range), the system applies tone-mapping to preserve visual quality while converting the extended luminance range to displayable SDR levels.
 

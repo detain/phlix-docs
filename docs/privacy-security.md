@@ -5,7 +5,7 @@ description: What Phlix does and does not see — no telemetry by default, media
 
 # Privacy & Security
 
-**Since:** 0.18.0
+**Since:** phlix-ui 0.18.0
 
 ## TL;DR
 

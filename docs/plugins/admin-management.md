@@ -5,7 +5,7 @@ description: Installing, enabling, configuring, and removing plugins from the ad
 
 # Managing Plugins in the Admin UI
 
-**Since:** 0.29.0 (@phlix/ui)
+**Since:** phlix-ui 0.29.0
 
 ## TL;DR
 

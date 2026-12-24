@@ -5,7 +5,7 @@ description: The Phlix channel for Roku streaming players, installed by develope
 
 # Roku Channel
 
-**Since:** 0.18.0
+**Since:** phlix-ui 0.18.0
 
 ::: info
 **Device verification status:** The Roku channel was remediated in 2026 (phases R0–R9) but has **never been tested on physical hardware** due to no device being available. Static analysis (brighterscript `bsc`, `make verify-runtime`) is the only automated quality bar. Functional testing requires a physical Roku device or emulator.

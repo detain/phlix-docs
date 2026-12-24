@@ -5,7 +5,7 @@ description: What each key in the core config/*.php files of phlix-server contro
 
 # Config Files Reference
 
-**Since:** 0.18.0
+**Since:** phlix-ui 0.18.0
 
 Reference for the core `config/*.php` files in phlix-server and what each key controls. phlix-server ships several more specialized config files (arr, auth, casting, metrics, and similar) that this page does not enumerate — it covers the ones an operator is most likely to tune. All connection parameters in `database.php` are environment-variable-driven — see the [Database](#config-database-php) section for the full list.
 

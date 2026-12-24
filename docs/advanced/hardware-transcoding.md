@@ -5,7 +5,7 @@ description: GPU-accelerated video encoding for NVIDIA, Intel, AMD and Apple Sil
 
 # Hardware Transcoding
 
-**Since:** 0.18.0
+**Since:** phlix-ui 0.18.0
 
 ::: warning `PHLIX_HWACCEL` is not implemented — do not set it
 Earlier revisions of this page told you to export `PHLIX_HWACCEL=nvidia|vaapi|…`.

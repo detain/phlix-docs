@@ -14,6 +14,9 @@
  *     duplicates another page defeats the whole point
  *   - the homepage (docs/index.md) title must carry the product keywords that
  *     bare "Phlix" was missing
+ *   - every `**Since:**` stamp must name its product (docs-011) — a bare
+ *     version number is a red test, since the estate components release on
+ *     independent version lines (the law lives in docs/index.md)
  *   - config.ts keeps its "fallback only" note next to the site description
  *   - every built page's <title> and meta description must be present and
  *     non-boilerplate — this leg is NOT opportunistic (S-docs-016 b): docs.yml
@@ -159,6 +162,29 @@ describe('per-page metadata (phlix-docs-021)', () => {
     // regression where descriptions were pasted as bare titles again.
     const sameAsTitle = pages.filter((p) => p.title && p.description === p.title).map((p) => p.rel)
     expect(sameAsTitle).toEqual([])
+  })
+
+  it('every Since: stamp names its product (docs-011)', () => {
+    // The law lives in docs/index.md: a stamp reads `**Since:** phlix-ui 0.18.0`,
+    // never `**Since:** 0.18.0` — the estate components (`phlix-server`,
+    // `phlix-hub`, `phlix-ui`, `phlix-shared`, `@phlix/contracts`) release on
+    // independent version lines, so a bare number names nothing. S-docs-011
+    // swept the 59 existing occurrences; this is the permanent teeth: plant a
+    // bare stamp in any page and the suite reddens. The pattern mirrors the
+    // acceptance grep `\*\*Since:\*\* +[0-9]` over the same page census the rest
+    // of this file walks (SKIP_DIRS: old/, public/, .vitepress/, node_modules/).
+    const offenders: string[] = []
+    for (const abs of walk(docsRoot, (n) => n.endsWith('.md'))) {
+      const rel = abs.slice(docsRoot.length + 1).split(sep).join('/')
+      readFileSync(abs, 'utf-8')
+        .split(/\r?\n/)
+        .forEach((line, i) => {
+          if (/\*\*Since:\*\* +[0-9]/.test(line)) {
+            offenders.push(`${rel}:${i + 1}: ${line.trim()}`)
+          }
+        })
+    }
+    expect(offenders).toEqual([])
   })
 })
 

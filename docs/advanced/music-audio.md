@@ -5,7 +5,7 @@ description: Music playback in Phlix — gapless playback, crossfade options, hi
 
 # Music & Audio
 
-**Since:** 0.14.0
+**Since:** phlix-ui 0.14.0
 
 ## TL;DR
 

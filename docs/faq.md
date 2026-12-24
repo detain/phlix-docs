@@ -5,7 +5,7 @@ description: Common operator and end-user questions, from formats and matching t
 
 # FAQ
 
-**Since:** 0.18.0
+**Since:** phlix-ui 0.18.0
 
 Common questions from operators and end users. Each answer links to the relevant page for fuller context.
 

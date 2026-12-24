@@ -5,7 +5,7 @@ description: Skip intro and outro segments, set a sleep timer, and use Picture-i
 
 # Player Experience
 
-**Since:** 0.12.0
+**Since:** phlix-ui 0.12.0
 
 ## TL;DR
 

@@ -5,7 +5,7 @@ description: What Phlix needs backed up to survive a disaster — the database, 
 
 # Backup & Restore
 
-**Since:** 0.18.0
+**Since:** phlix-ui 0.18.0
 
 ## TL;DR
 

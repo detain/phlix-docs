@@ -5,7 +5,7 @@ description: A sequenced checklist for hardening a production Phlix deployment, 
 
 # Security Hardening Checklist
 
-**Since:** 0.18.0
+**Since:** phlix-ui 0.18.0
 
 Checklist for hardening a production Phlix deployment. Work through items in order — earlier steps address higher-severity risks.
 

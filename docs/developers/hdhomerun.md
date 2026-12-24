@@ -5,7 +5,7 @@ description: Network-attached HDHomeRun tuners — SSDP discovery, the HTTP tuni
 
 # HDHomeRun Tuner Driver
 
-**Since:** 0.12.0
+**Since:** phlix-ui 0.12.0
 
 HDHomeRun devices are network-attached TV tuners that communicate via:
 - **SSDP** (Simple Service Discovery Protocol) on UDP port 1900 for device discovery

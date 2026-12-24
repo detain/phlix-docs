@@ -5,7 +5,7 @@ description: Two-way watch-history sync and real-time scrobbling for movies and 
 
 # Trakt.tv Integration
 
-**Since:** 0.14.0
+**Since:** phlix-ui 0.14.0
 **Plugin type:** `scrobbler`
 
 ::: info Note

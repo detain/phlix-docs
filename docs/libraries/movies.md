@@ -5,7 +5,7 @@ description: Naming, matching, and artwork for movie libraries, from folder layo
 
 # Movies Library
 
-**Since:** 0.14.0
+**Since:** phlix-ui 0.14.0
 
 ## TL;DR
 

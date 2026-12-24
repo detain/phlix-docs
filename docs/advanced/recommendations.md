@@ -5,7 +5,7 @@ description: The three discovery surfaces in Phlix — Explore, Watch History, a
 
 # Recommendations & Discovery
 
-**Since:** 0.15.0
+**Since:** phlix-ui 0.15.0
 
 ## TL;DR
 

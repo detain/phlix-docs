@@ -5,7 +5,7 @@ description: Watching and recording broadcast, cable and IPTV through Phlix — 
 
 # Live TV & DVR
 
-**Since:** 0.18.0
+**Since:** phlix-ui 0.18.0
 
 ## TL;DR
 

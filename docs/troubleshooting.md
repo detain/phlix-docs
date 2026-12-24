@@ -5,7 +5,7 @@ description: Where the logs live and how to work through common server, playback
 
 # Troubleshooting & FAQ
 
-**Since:** 0.18.0
+**Since:** phlix-ui 0.18.0
 
 ## TL;DR
 

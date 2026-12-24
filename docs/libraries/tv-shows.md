@@ -5,7 +5,7 @@ description: Show, season, and episode naming conventions and the TVDB, Fanart.t
 
 # TV Shows Library Setup
 
-**Since:** 0.14.0
+**Since:** phlix-ui 0.14.0
 
 ## TL;DR
 

@@ -5,7 +5,7 @@ description: Chapter-aware audiobook playback with per-user progress tracking, a
 
 # Audiobooks Library
 
-**Since:** 0.18.0
+**Since:** phlix-ui 0.18.0
 
 Audiobook library support provides chapter-aware playback with per-user progress tracking, similar to Plex's audiobook agent.
 

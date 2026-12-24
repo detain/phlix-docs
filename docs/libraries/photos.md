@@ -5,7 +5,7 @@ description: Photo browsing, thumbnailing, and slideshows — and the fact that 
 
 # Photos Library Documentation
 
-**Since:** 0.16.0
+**Since:** phlix-ui 0.16.0
 
 The photos library provides photo browsing, thumbnailing and slideshow playback.
 

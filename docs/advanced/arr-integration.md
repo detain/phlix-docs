@@ -5,7 +5,7 @@ description: User-facing guide to wiring Sonarr, Radarr, and Bazarr into Phlix f
 
 # ARR Integration
 
-**Since:** 0.18.0
+**Since:** phlix-ui 0.18.0
 
 User-facing guide to integrating Sonarr, Radarr, and Bazarr with Phlix for automated media management.
 

@@ -5,7 +5,7 @@ description: Local Trailers folders, the -trailer.mkv naming convention, and TMD
 
 # Trailers and Extras
 
-**Since:** 0.14.0
+**Since:** phlix-ui 0.14.0
 
 ## Overview
 

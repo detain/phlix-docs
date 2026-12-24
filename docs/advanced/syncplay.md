@@ -5,7 +5,7 @@ description: Keep playback in lockstep across devices so a household or remote f
 
 # Watch Together (SyncPlay)
 
-**Since:** 0.17.0
+**Since:** phlix-ui 0.17.0
 
 ::: info
 **Words this app uses:** the everyday name for this feature is **Watch Together** — everyone pressing play together, staying in step. The session you start is a **group**; *SyncPlay* is the technical name you'll see in settings, URLs and error messages; "room" appears verbatim inside some screens' buttons and fields (the web dialog literally says "Create room" / "Join room"). They all refer to the same thing.

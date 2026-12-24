@@ -5,7 +5,7 @@ description: Bucket-based navigation data for the adaptive library index rail, w
 
 # Media Index API
 
-**Since:** 0.14.0
+**Since:** phlix-ui 0.14.0
 
 ## Overview
 

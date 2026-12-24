@@ -5,7 +5,7 @@ description: Common debugging scenarios and the commands that diagnose them, sta
 
 # Debug Recipes
 
-**Since:** 0.18.0
+**Since:** phlix-ui 0.18.0
 
 Common debugging scenarios and the commands to diagnose them. Start with `tail -f .logs/app.log` in most cases — it carries every log channel (the channel name prefixes each line); errors also aggregate into `.logs/error.log`.
 

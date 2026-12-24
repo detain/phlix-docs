@@ -5,7 +5,7 @@ description: How smart playlists derive membership from JSON DSL rules evaluated
 
 # Smart Playlists Developer Guide
 
-**Since:** 0.14.0
+**Since:** phlix-ui 0.14.0
 
 Smart playlists populate from JSON DSL rules evaluated against the media library. Unlike manual playlists, their membership is derived from the rules rather than curated by hand.
 

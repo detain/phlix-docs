@@ -5,7 +5,7 @@ description: The Phlix iOS and Android app — APK sideload builds today, store 
 
 # Mobile App
 
-**Since:** 0.18.0
+**Since:** phlix-ui 0.18.0
 
 ::: tip
 The Phlix mobile app runs on iOS 15+ and Android 10+. It is **not published in the App Store or Google Play yet** — for Android, download the APK from the GitHub releases page; for iOS, the app must currently be built from source.

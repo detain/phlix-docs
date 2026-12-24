@@ -5,7 +5,7 @@ description: Installing a public plugin from its plugin.json URL, including the 
 
 # Install from URL
 
-**Since:** 0.18.0
+**Since:** phlix-ui 0.18.0
 
 ## TL;DR
 

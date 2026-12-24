@@ -5,7 +5,7 @@ description: How to run and extend the phlix-server test suite
 
 # Test Harness
 
-**Since:** 0.18.0
+**Since:** phlix-ui 0.18.0
 
 How to run and extend the phlix-server test suite.
 

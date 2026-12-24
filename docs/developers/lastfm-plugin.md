@@ -5,7 +5,7 @@ description: The Last.fm API protocol, scrobble semantics, session key managemen
 
 # Last.fm Scrobble Plugin — Developer Guide
 
-**Since:** 0.15.0
+**Since:** phlix-ui 0.15.0
 **Plugin type:** `scrobbler`
 **Reference implementation:** `Phlix\Plugins\Lastfm\Plugin`
 

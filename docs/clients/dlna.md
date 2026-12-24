@@ -5,7 +5,7 @@ description: Streaming Phlix media to DLNA-certified TVs, consoles, and players 
 
 # DLNA / Play To
 
-**Since:** 0.18.0
+**Since:** phlix-ui 0.18.0
 
 ## Overview
 

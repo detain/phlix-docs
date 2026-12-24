@@ -5,7 +5,7 @@ description: Updating an existing Phlix installation to a newer version, and the
 
 # Upgrading Phlix
 
-**Since:** 0.18.0
+**Since:** phlix-ui 0.18.0
 
 Guide for updating an existing Phlix installation to a newer version. Read the [Known breaking-change patterns](#known-breaking-change-patterns) section before every upgrade.
 

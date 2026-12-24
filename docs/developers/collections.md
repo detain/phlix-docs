@@ -5,7 +5,7 @@ description: Named groups of media items — manually curated or derived from sm
 
 # Collections
 
-**Since:** 0.14.0 (per-user ownership added later via `migrations/112_collections_created_by.sql`)
+**Since:** phlix-ui 0.14.0 (per-user ownership added later via `migrations/112_collections_created_by.sql`)
 
 ## Overview
 

@@ -5,7 +5,7 @@ description: The claimed-server page — basic info, live relay session, and rec
 
 # Server Detail
 
-**Since:** 0.19.0
+**Since:** phlix-ui 0.19.0
 
 ## TL;DR
 

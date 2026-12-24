@@ -5,7 +5,7 @@ description: The two network discovery protocols Phlix uses to find devices such
 
 # SSDP + mDNS Discovery
 
-**Since:** 0.12.0
+**Since:** phlix-ui 0.12.0
 
 ## Overview
 

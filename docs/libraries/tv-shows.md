@@ -28,7 +28,7 @@ Supported formats: `.mkv`, `.mp4`, `.ts`, and most common video containers.
 ```
 
 - `Season 01/` — zero-padding is **optional**: the season-folder classifier accepts 1–3 digit season numbers, so `Season 1/` groups the same as `Season 01/`
-- Filename includes `S01E01` — zero-padded season and episode numbers
+- Filename includes `S01E01` — zero-padded season and episode numbers; the padding is **optional** here too: the episode-filename parser accepts 1–2 digit seasons and 1–3 digit episodes, so `S1E1` parses the same as `S01E01`
 - `.` or `-` separator between show name and episode code is accepted
 - Episode title after the code is parsed and displayed in the UI
 

@@ -49,10 +49,16 @@ the live systemd unit.
 The automated install script handles all of the above:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/detain/phlix-server/master/scripts/install.sh | sudo bash -s -- --update
+curl -fsSL https://raw.githubusercontent.com/detain/phlix-server/master/scripts/install.sh | sudo bash -s -- --update -y --i-have-taken-a-db-snapshot
 ```
 
 `--update` preserves `/etc/phlix/env` so your secrets (`DB_PASSWORD`, `JWT_SECRET`, `PHLIX_SECRET_KEY`) survive across upgrades. Always confirm the env file is preserved before running the update script.
+
+Pending migrations are **forward-only** (some DELETE/rewrite rows), so `--update`
+will not run silently: it stops for a snapshot acknowledgment — a typed `yes` at
+the prompt, or `--i-have-taken-a-db-snapshot` for scripted/piped runs like the
+one above (`-y` alone does not bypass it). Take the [database dump from §1](#_1-back-up-before-upgrading)
+first; that dump is the snapshot the flag acknowledges.
 
 ---
 
@@ -67,6 +73,11 @@ sudo -u phlix cp /etc/phlix/env /var/phlix/backups/env-$(date +%Y%m%d-%H%M%S)
 # Full DB dump (replace with your credentials)
 mysqldump -u root -p phlix > /var/phlix/backups/phlix-db-$(date +%Y%m%d-%H%M%S).sql
 ```
+
+This dump is the **snapshot** `install.sh --update` requires before running
+pending (forward-only) migrations — with it in hand, pass
+`--i-have-taken-a-db-snapshot` to skip the interactive checkpoint (see
+[Updating an existing install](/install/linux#updating-an-existing-install)).
 
 ---
 

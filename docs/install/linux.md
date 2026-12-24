@@ -528,17 +528,21 @@ Expected: HTTP 200 from the `/health` endpoint.
 
 If you used `scripts/install.sh` for the initial setup, the same script updates in place —
 preserving `/etc/phlix/env` (so `DB_PASSWORD` and `JWT_SECRET` survive), pulling the
-latest code, refreshing Composer deps, running pending migrations, and restarting the service:
+latest code, refreshing Composer deps, running pending migrations, and restarting the service.
+Those migrations are **forward-only** (some DELETE/rewrite rows), so `--update` refuses to
+proceed without a snapshot acknowledgment: take a current database backup first (see
+[Upgrading → Back up before upgrading](/install/upgrade#_1-back-up-before-upgrading)) and
+pass `--i-have-taken-a-db-snapshot`, or type `yes` at the interactive prompt:
 
 ```bash
-sudo bash /var/www/phlix/scripts/install.sh --update -y
+sudo bash /var/www/phlix/scripts/install.sh --update -y --i-have-taken-a-db-snapshot
 ```
 
 Pin to a specific branch with `--branch` — on `--update` it takes a branch, not a
 tag (tags are fresh-install only, e.g. `install.sh --branch v1.2.3`):
 
 ```bash
-sudo bash /var/www/phlix/scripts/install.sh --update --branch master -y
+sudo bash /var/www/phlix/scripts/install.sh --update --branch master -y --i-have-taken-a-db-snapshot
 ```
 
 The `--update` flow:
@@ -625,7 +629,9 @@ left alone — `sudo apt remove …` / `sudo ufw delete …` to remove them.
 | `--service-user USER` | System user to run as (default `phlix` — dedicated, created if missing) |
 | `--branch NAME` | Git branch (or tag, fresh install only) to install (default `master`; `--update` takes a branch, not a tag) |
 | `--tls`/`--no-tls`/`--no-proxy` | Force TLS / plain HTTP / skip managed HAProxy |
-| `--update` | Pull new code + run migrations on an existing install (preserves env + secrets) |
+| `--i-know-plaintext-internet-facing` | Acknowledge that `--no-proxy` leaves the HTTP port serving plaintext to every network ufw allows and skip the interactive confirmation. REQUIRED for non-interactive `--no-proxy` installs |
+| `--update` | Pull new code + run migrations on an existing install (preserves env + secrets). Requires a pre-migration snapshot acknowledgment — `--i-have-taken-a-db-snapshot` or a typed "yes"; `-y` alone does not bypass |
+| `--i-have-taken-a-db-snapshot` | Acknowledge a current database snapshot exists and skip the interactive checkpoint prompt on `--update` (pending migrations are forward-only and some DELETE/rewrite rows). REQUIRED for non-interactive `--update` runs |
 | `--uninstall` | Remove the install — interactive prompts before each destructive step |
 | `--purge` | With `--uninstall`, also drop the DB, delete the Let's Encrypt cert, wipe `/var/phlix`, and remove the dedicated system user |
 | `-y` / `--interactive` | Override interactivity detection |

@@ -124,6 +124,25 @@ Yes. `config/database.php` reads every connection parameter from environment var
 
 ---
 
+## Clients & Apps
+
+### Is Phlix on the App Store or Google Play?
+
+No — and not for any other store either. Phlix is self-hosted software, and its client apps are **distributed outside the app stores**: there is no Apple App Store or Google Play listing for any Phlix client today, and no store account is involved in using one. Each app is downloaded directly or sideloaded, then pointed at *your* server URL (or your Hub subdomain).
+
+- **Android:** not on Google Play. Sideload `app-release.apk` from the mobile client's GitHub releases page. See [/clients/mobile](/clients/mobile).
+- **iOS / iPadOS:** not on the App Store and not on TestFlight. Building the app from source with Xcode is the only route today. See [/clients/mobile](/clients/mobile) and the build guide at [/dev/client-mobile](/dev/client-mobile).
+- **Roku:** not in the Roku Channel Store. Install the channel by developer sideload. See [/clients/roku](/clients/roku).
+- **Samsung Tizen:** not in the Samsung Galaxy Store. Sideload the `.wgt` package from a USB drive. See [/clients/tizen](/clients/tizen).
+- **Windows:** no Microsoft Store listing — download the `Phlix.Setup.*.exe` installer from the GitHub releases page. See [/clients/windows](/clients/windows).
+- **macOS, Linux, smart TVs and anything else with a browser:** there is no native app to install; the web portal runs in any modern browser. See [/clients/web](/clients/web).
+
+::: info Store listings are a distribution decision, not a feature gate
+Nothing in the server waits on a store: every client above talks to your own instance over the same signed-URL media pipeline. Where a store listing does land later, the client pages are the place that will say so — check [/clients/overview](/clients/overview) for the current list.
+:::
+
+---
+
 ## Security
 
 ### How do I enable passkey/WebAuthn authentication?

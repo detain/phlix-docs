@@ -39,8 +39,8 @@ error is written to output). Commands never call `exit()`/`die()` internally.
 
 ## phlix-server commands
 
-Run from the phlix-server install directory (`phlix-server/`). Twenty commands
-are available.
+Run from the phlix-server install directory (`phlix-server/`). Twenty-one
+commands are available.
 
 | Command | Arguments / options | Description |
 | --- | --- | --- |
@@ -54,6 +54,7 @@ are available.
 | `plugin:uninstall` | `{name}` | Uninstall a plugin by name. |
 | `backup:create` | `[--label=]` | Create a new server backup archive. |
 | `backup:list` | — | List stored server backups. |
+| `backup:restore` | `{backup}` `--confirm=<backup>` | Restore the server from a stored backup (destructive; `--confirm` must echo the backup ID verbatim). |
 | `hwaccel:probe` | — | Probe for available hardware-acceleration encoders. |
 | `media:dedupe-paths` | `[--dry-run]` `[--apply]` `[--batch-size=500]` | Find and merge duplicate media items that share the same filesystem path (preview unless `--apply`). |
 | `user:create` | `{username}` `--email=` `--password=` or `--password-file=` `[--display-name=]` `[--json]` | Create a new user account (password hashed at rest). Prefer `--password-file=<path>` (or `--password-file=-` to read stdin) so the password never lands in argv, `ps` or shell history; a trailing newline is trimmed, and an explicit non-empty `--password=` wins over the file. |
@@ -283,6 +284,28 @@ time) as a table.
 php bin/phlix backup:list
 ```
 
+### `backup:restore`
+
+Restores the server from a stored backup. This is the destructive door of the
+backup trio — the CLI parity leg of the same `Phlix\Admin\BackupManager` the
+HTTP endpoint drives — so it refuses to run without a confirmation token: pass
+`--confirm=` with the backup ID echoed back verbatim. On a confirmed restore
+the manager snapshots the current database before importing and stages config
+changes as `.php.new` files rather than overwriting them in place. A missing
+or mismatched `--confirm` exits `1` with the manager's refusal, never a silent
+half-action.
+
+| Argument / option | Description |
+| --- | --- |
+| `backup` (required) | ID of the stored backup to restore. |
+| `--confirm=` (required) | Destructive-action guard: the backup ID passed back verbatim. |
+
+```bash
+php bin/phlix backup:restore 550e8400-e29b-41d4-a716-446655440000 --confirm=550e8400-e29b-41d4-a716-446655440000
+```
+
+Returns exit `1` on any refusal or failed restore arm, `0` on success.
+
 ### `hwaccel:probe`
 
 Probes for available hardware-acceleration encoders/decoders using the
@@ -325,7 +348,7 @@ Returns exit `1` if the user is not found.
 
 ## phlix-hub commands
 
-Run from the phlix-hub install directory (`phlix-hub/`). Nine commands are
+Run from the phlix-hub install directory (`phlix-hub/`). Ten commands are
 available.
 
 | Command | Arguments / options | Description |
@@ -339,6 +362,7 @@ available.
 | `oauth:client:register` | `{client-id}` `{name}` `--redirect-uri=` `--scope=` `[--confidential]` `[--secret=]` | Register (or re-provision) an OAuth 2.0 client in the Hub client registry. |
 | `oauth:client:list` | — | List every registered OAuth 2.0 client, including disabled and unusable rows. |
 | `oauth:client:disable` | `{client-id}` `[--revoke-tokens]` | Disable an OAuth 2.0 client so it can obtain no further grants (`--revoke-tokens` also kills live tokens). |
+| `requests:check-availability` | `[--json]` | Promote approved requests whose titles the configured Radarr/Sonarr backends report as imported. |
 
 ### Hub `migrate`
 
@@ -372,6 +396,29 @@ returns exit `1` on any mismatch.
 ```bash
 php bin/phlix smoke:jwt
 ```
+
+### `requests:check-availability`
+
+Sweeps every **approved** request, asks the configured Radarr/Sonarr backends
+whether each title is fully imported, and promotes the ones that are to
+`available` — the observation site of the approved → available transition.
+Intended for an operator cron: the Hub runs no internal scheduler for this.
+
+| Option | Description |
+| --- | --- |
+| `--json` | Emit machine-readable `{"ok":true,"data":{"transitioned":[…]}}` JSON. |
+
+An unconfigured or unreachable backend skips its media type with a warning
+rather than failing the run, so a completely unwired Hub promotes nothing and
+still exits `0` — honestly, not silently: the skipped sides are logged. The
+member-visible surface of a promotion is the request list status
+(`available`); the audit-log entry it stamps is only readable by admins.
+
+```bash
+php bin/phlix requests:check-availability
+```
+
+Returns exit `1` only when the sweep itself throws.
 
 ---
 

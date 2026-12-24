@@ -647,13 +647,14 @@ The loader accepts three URL flavours pointing at your release:
   manifest first, validates it, then either treats the URL as the
   install source directly or follows a `source` field inside the
   manifest to a tarball/zip if present. For a single-repo plugin
-  published on GitHub `main`, the canonical install URL is:
+  published on GitHub (`main` or `master`), the canonical install URL is:
 
   ```text
   https://raw.githubusercontent.com/<owner>/<repo>/<ref>/plugin.json
   ```
 
-  Replace `<ref>` with a tag (`v0.1.0`) to pin, or `main` for the
+  Replace `<ref>` with a tag (`v0.1.0`) to pin, or the repository's
+  default branch (`master` for every plugin Phlix publishes) for the
   rolling head.
 
 - **A `.tar.gz` or `.tgz` URL** — the loader fetches and extracts

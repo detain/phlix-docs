@@ -369,18 +369,10 @@ first-byte + inactivity, and direct-play's first byte is effectively instant (se
   acceptable for a personal-media relay's concurrency level, and bounded by the
   inactivity timer and tunnel-drop handling.
 
-**Status note:** The relay allowlist widening is merged and released (hub v0.2.0).
-The streaming pass-through above is fully implemented, review-clean across four rounds
-(`NO FINDINGS`), and its TestEngineer pass is complete — full local gate green
-(`phpstan` L9 no-baseline, `phpcs` PSR-12, `phpunit` 1151 tests/15125 assertions,
-17 pre-existing skips, line coverage 57.86% ≥ the 40% gate, `composer validate --strict`)
-with no new-code coverage regressions. `psalm` remains un-runnable on the dev box used
-for every review round (requires PHP ≥8.3.16; the box runs 8.3.6) — this is a version
-gate, not a code finding, and must be confirmed on CI / the live box (PHP 8.5.4) before
-this ships. It is the final hub relay architecture for streaming and is ready to merge to
-`master`, pending only that psalm confirmation and the coordinator's git cycle (a
-separate hub version bump follows once this relay work is sealed together). Treat the
-architecture above as current.
+**Status:** both halves are shipped. The relay allowlist widening went out in hub
+v0.2.0 (hub `fec04697` / `e1338c8d`, 2026-07-07) and the streaming pass-through
+described above in hub `829db4aa` (PR #159, 2026-07-08); each is an ancestor of current
+`phlix-hub` `master`. Treat the architecture above as current.
 
 ## Client Behavior
 

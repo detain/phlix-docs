@@ -45,7 +45,7 @@ depends on the client — and, on the web, on which screen you switch from:
 
 | Client | Asks for the PIN on profile switch? |
 |---|---|
-| **Web** | Yes, from the *Who's watching?* screen (the one the account menu's **Switch Profile** item calls back up): picking any profile other than the one you're already on opens a PIN prompt first. The profile list carries no "has a PIN" flag, so the prompt is not selective — it appears for every pick, and a profile with **no PIN set** is *not* switched into: the prompt hands you to the page where you set one instead. Nothing is asked on the **Manage Profiles** page — see the caveat below. |
+| **Web** | Yes, from the *Who's watching?* screen (the one the account menu's **Switch Profile** item calls back up): picking any profile other than the one you're already on opens a PIN prompt first. The profile list carries no "has a PIN" flag, so the prompt is not selective — it appears for every pick, and a profile with **no PIN set** is *not* switched into: the prompt hands you to that profile's controls page — the PIN itself is set under **Admin → Users → Profiles → Set PIN**. Nothing is asked on the **Manage Profiles** page — see the caveat below. |
 | **Mobile** | Yes — profiles shown as *PIN protected* open a PIN sheet that the server verifies before the switch runs. |
 | **Roku** | Yes — every switch to another profile is pre-gated by a server-verified PIN prompt; there, a profile with no PIN set is treated as nothing to verify and the switch goes ahead. |
 | **Tizen TV / Windows** | Yes — they run the same shared web UI, so the web law applies there too: the prompt on *Who's watching?*, and no prompt on **Manage Profiles**. |

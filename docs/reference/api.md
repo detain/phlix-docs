@@ -5,7 +5,7 @@ description: The REST API at /api/v1 returning JSON — JWT bearer authenticatio
 
 # Phlix Media Server API Reference
 
-**Since:** 0.18.0
+**Since:** phlix-ui 0.18.0
 
 ::: info Reference guide
 This page is a long reference meant to be searched or jumped into, not read top to bottom. Use the on-page outline or your browser's search to find the endpoint you need.
@@ -180,18 +180,24 @@ nav renders one Browse link per library — see below).
       "id": "550e8400-e29b-41d4-a716-446655440001",
       "name": "Movies",
       "type": "movie",
-      "path": "/mnt/media/movies",
+      "paths": ["/mnt/media/movies"],
       "item_count": 342
     }
   ]
 }
 ```
 
+> **`paths` is admin-only (L-4).** A library's absolute filesystem roots are
+> server topology, not browse data, so `LibraryController::index()`/`show()`
+> **drop the key entirely** for a non-admin caller. The same posture as the
+> media `path`/`files` redaction above: an admin response carries the real
+> paths; a member response has no `paths` key to read.
+
 ---
 
 ### POST /api/v1/libraries
 
-Create a new library.
+Create a new library. **Admin only** (`requireAdmin`).
 
 **Auth:** Required (Bearer token)
 
@@ -200,21 +206,30 @@ Create a new library.
 {
   "name": "TV Shows",
   "type": "series",
-  "path": "/mnt/media/tv"
+  "paths": ["/mnt/media/tv"]
 }
 ```
+- `paths` (string[], **required**, non-empty) — the library's filesystem roots.
+  Each entry is stat-checked synchronously before anything is written
+  (`LibraryController::validateLibraryPaths()`).
 
-**Response 201:**
+**Response 201:** the initial scan runs in the background (the library-scan
+worker picks the queued job up), so the create returns a job acknowledgement,
+not the library object:
 ```json
 {
-  "id": "550e8400-e29b-41d4-a716-446655440002",
-  "name": "TV Shows",
-  "type": "series",
-  "path": "/mnt/media/tv"
+  "library_id": "550e8400-e29b-41d4-a716-446655440002",
+  "job_id": 17,
+  "status": "scanning",
+  "message": "Library created; initial scan started in the background."
 }
 ```
+Poll [GET /api/v1/libraries/`{id}`/scan-status](#get-api-v1-libraries-id-scan-status)
+with `library_id` for progress.
 
-**Response 400:** Missing required fields or invalid type
+**Response 400:** `{"error": "Name, type and paths are required"}` (a missing or
+blank `name`/`type`, or a missing/empty `paths` array) or
+`{"error": "Invalid library type", "valid_types": ["movie","series","music","audiobook","photo","book","video"]}`.
 
 **Movie-library option — `autoCollections`:** movie libraries accept an optional
 `autoCollections` field (a bare boolean, or `{ "enabled": bool }`) at the body top
@@ -586,7 +601,7 @@ Get a single media item by ID.
   "id": "550e8400-e29b-41d4-a716-446655440003",
   "name": "S01E01 - Pilot",
   "type": "episode",
-  "path": "/mnt/media/tv/show/s01e01.mkv",
+  "path": "s01e01.mkv",
   "duration": 2520,
   "metadata": {
     "title": "Pilot",
@@ -601,6 +616,14 @@ Get a single media item by ID.
 }
 ```
 
+The top-level **`path`** is the FILENAME only (`basename()`), never the
+server's absolute filesystem path, on every list row and on the detail row for a
+non-admin (`MediaItemShaper::shape()` / `publicPath()`). An **admin** detail
+response restores the full stored path
+(`MediaItemShaper::shapeDetail()`'s admin arm), mirroring the admin-only
+`files` block. The key stays present and string-typed so clients that read it
+only for the file extension keep working.
+
 The **`user_data`** block is **add-only** and per-user (account-level, keyed on
 `user_id` — not per-profile). It is present only on this single-item detail
 response (and on the favorites list below); browse/list rows do not carry it.
@@ -609,7 +632,7 @@ response (and on the favorites list below); browse/list rows do not carry it.
 - `rating` (`int 1-10 | null`) — the current user's personal rating (`null` when unset).
 - `like_level` (`int -2..2`) — the current user's **thumbs** value on a signed
   axis: `-2` = strongly dislike, `-1` = dislike, `0` = not set, `1` = like,
-  `2` = love. **Since:** 0.57.0.
+  `2` = love. **Since:** phlix-ui 0.57.0.
 
 `user_data` is `null` when the request is unauthenticated; when authenticated
 with no stored row it defaults to `{ "favorite": false, "rating": null, "like_level": 0 }`.
@@ -668,9 +691,15 @@ are **account-level** (keyed on `user_id`, like user settings) — **not per-pro
 Each write returns a `{ "message": "..." }` envelope.
 
 > **Hub relay caveat:** when a server is browsed through the Hub's relay proxy,
-> all HTTP verbs are forwarded — `POST .../favorite`, `PUT .../rating`, and
-> `DELETE .../favorite` all reach the server normally. The relay proxy no longer
-> restrictively allowlists `GET`/`HEAD` only (phlix-hub `Application.php` lines 479–495).
+> the user-item-data writes are forwarded — `POST .../favorite`, `PUT .../rating`,
+> `PUT .../like`, `DELETE .../favorite` and `DELETE .../rating` all reach the
+> server normally. The relay proxy no longer restrictively allowlists `GET`/`HEAD`
+> only: the scope is `ServerProxyController::BROWSE_SCOPE_ALLOWLIST` (read
+> families) plus the anchored per-action `ServerProxyController::BROWSE_SCOPE_PATTERNS`
+> write entries in `phlix-hub/src/Http/Controllers/ServerProxyController.php`
+> (routes registered in `Phlix\Hub\Application`). Anything outside that set —
+> e.g. `PATCH`, or an unlisted sub-path under an allowlisted prefix — fails closed
+> with `403 proxy.scope_denied`.
 
 ### POST /api/v1/media/`{id}`/favorite
 
@@ -710,7 +739,7 @@ Clear the current user's personal rating.
 
 Set the current user's **thumbs** value for the item.
 
-**Since:** 0.57.0
+**Since:** phlix-ui 0.57.0
 
 **Auth:** Required
 
@@ -1040,6 +1069,84 @@ mirroring direct play, so a `<video>` / hls.js request works):
 
 ## Playback Endpoints
 
+### GET /api/v1/media/`{id}`/playback-info
+
+Returns the player's pre-flight bundle: skip-button markers, chapter list, audio
+and subtitle track menus, the ABR quality-ladder preview, and the user's
+crossfade preferences. The payload is **flat** — there is no `playback_info`
+wrapper and no `media_sources` array (that shape belongs to the legacy portal
+sibling below).
+
+**Auth:** Required (Bearer token)
+
+**Parameters:**
+- `id` (path) — Media item ID
+- `?profile=` (query, optional) — quality-profile override; otherwise the
+  `X-Phlix-Device-Type` header is mapped to a profile.
+- `?forceTranscode` / `?excludeHevc` (query, optional) — request-side playback
+  constraints. When supplied they filter the `quality_ladder` preview and are
+  echoed back add-only under `playback_constraints`; when neither is present the
+  `playback_constraints` key is omitted entirely.
+
+**Response 200:**
+```json
+{
+  "item_id": "550e8400-e29b-41d4-a716-446655440003",
+  "intro_marker": { "start_seconds": 10, "end_seconds": 90 },
+  "outro_marker": { "start_seconds": 2340, "end_seconds": 2520 },
+  "chapters": [
+    { "start_seconds": 0, "end_seconds": 90, "title": "Cold open" }
+  ],
+  "skip_button_spec": {
+    "skip_intro_start": 10,
+    "skip_intro_end": 90,
+    "skip_outro_start": 2340,
+    "skip_outro_end": 2520
+  },
+  "quality_ladder": [
+    { "id": "v1080", "label": "1080p", "width": 1920, "height": 1080,
+      "bitrate": 8000000, "codecs": "avc1.640032", "url": null,
+      "is_original": false, "is_copy": false, "video_bitrate": 7500000 }
+  ],
+  "audio_tracks": [
+    { "id": "550e8400-e29b-41d4-a716-446655440031", "index": 0, "stream_index": 1, "codec": "eac3",
+      "language": "eng", "channels": 6, "bitrate": 640000,
+      "title": null, "default": true }
+  ],
+  "subtitle_tracks": [],
+  "crossfade": { "enabled": false, "duration": 0, "fade_out": 0, "fade_in": 0 }
+}
+```
+
+**Fields:**
+- `intro_marker` / `outro_marker` — `{start_seconds, end_seconds}` (int seconds)
+  or `null` when no marker is detected.
+- `skip_button_spec` — the four skip boundaries flattened
+  (`SkipButtonSpec::toArray()`): `skip_intro_start`, `skip_intro_end`,
+  `skip_outro_start`, `skip_outro_end`, each `int|null`.
+- `quality_ladder` — the ABR rung preview (`null` for a pre-probe item with no
+  stored source metadata). Preview only: no job exists yet, so every rung's
+  `url` stays `null`.
+- `audio_tracks` / `subtitle_tracks` — the stored `media_streams` rows shaped by
+  `StreamTrackShaper`; this endpoint never forks `ffprobe` in the request.
+
+**Notes:**
+- Clients should show "Skip Intro" button when position is between `skip_intro_start` and `skip_intro_end`
+- Clients should show "Skip Outro" button when position is between `skip_outro_start` and `skip_outro_end`
+- Clicking a skip button should seek to the corresponding `_end` position
+- Marker fields are `null` when no marker is detected
+- Introduced in Step F.4 (v0.12.0)
+- **Legacy sibling:** the web portal's `GET /api/v1/media/{id}/playback`
+  (`WebPortalRouter::getPlaybackInfo()`) still answers the older wrapped shape —
+  `{ "playback_info": { id, name, type, media_sources: [ { id, container, path,
+  direct_play } ], markers: { …skip_button_spec keys… }, audio_tracks,
+  subtitle_tracks } }`. Its `media_sources[].path` is the **raw stored
+  filesystem path** — the one JSON surface on this page where an absolute path
+  still reaches a non-admin client — so do not treat it as the model for other
+  payloads.
+
+---
+
 ### POST /api/v1/sessions/`{id}`/progress
 
 Report playback progress for resume-from-position support.
@@ -1196,6 +1303,13 @@ Terminate a specific playback session (e.g. remote control of another device).
 **Response 404:** Session not found
 
 ## Hub Endpoints
+
+> **Scope:** the endpoints in this section are served by the **hub** (`phlix-hub`),
+> not the media server — they are the pairing and enrolment surface (server claims
+> plus the signed-in hub user's own `me/servers` list). Tokens here are
+> **hub-minted**; a server's own JWT does not authenticate against them. The
+> endpoints in every other section of this page belong to the media server, except
+> [Hub admin API](#hub-admin-api), which is also hub-served.
 
 ### POST /api/v1/server-claims/new
 
@@ -1599,37 +1713,6 @@ Recent audit events as the dashboard activity feed. `limit` caps the number of r
 
 The Hub also exposes an admin queue for member media requests at `/api/v1/admin/requests` (list) plus `/{id}/approve` and `/{id}/deny`. These are documented in full, with the member-facing `/api/v1/me/requests` surface, in [Hub media requests](./api/hub-media-requests.md).
 
-## Error Codes
-
-All endpoints may return these standard error codes:
-
-| Code | Meaning |
-| --- | --- |
-| `400` | Bad request — malformed JSON or missing required fields |
-| `401` | Unauthorized — missing or invalid Bearer token |
-| `403` | Forbidden — valid token but insufficient permissions |
-| `404` | Not found — resource does not exist |
-| `422` | Validation error — request body fails validation |
-| `500` | Internal server error |
-
-Error response body — the canonical envelope (server `Response::error()` and hub `Response::error()`) is **flat**: `error` carries the human-readable message and `code` is a top-level sibling machine token, never a nested object. `code` values come from the `@phlix/contracts` error-code registry (dotted names such as `auth.invalid_credentials`; a few legacy SCREAMING tokens remain registered). Additive keys (e.g. `field_errors`) ride at the top level as well.
-
-```json
-{
-  "error": "Invalid credentials",
-  "code": "auth.invalid_credentials"
-}
-```
-
-A `{"error": {"code": ..., "message": ...}}` nesting is **not** the wire shape anywhere on the REST surface — do not parse for it.
-
-> **Legacy half-envelope (`Response::errorPlain()` on the server; bare
-> `json(['error' => …])` chains on either host).** Surfaces that predate the
-> registry answer `{ "error": <message> }` with **no `code` key** — optionally
-> plus additive top-level keys. Examples appear throughout this reference: `{"error": "Media item ID is required"}` (400 on `POST /api/v1/sessions/{id}/complete`), `{"error": "Level must be an integer between -2 and 2"}` (400 on `PUT /api/v1/media/{id}/like`), and `{"error":"That email address is already in use","field_errors":{"email":"..."}}` (400, admin user create). Branch on the HTTP status first and treat `code` as present only when it is actually there.
-
----
-
 ## Marker Endpoints
 
 ### GET /api/v1/media/`{id}`/markers
@@ -1737,55 +1820,6 @@ Returns markers for all episodes of a show.
 
 ---
 
-## Playback Endpoints
-
-### GET /api/v1/media/`{id}`/playback-info
-
-Returns playback information including stream URL and skip button markers.
-
-**Parameters:**
-- `id` (path) — Media item ID
-
-**Response 200:**
-```json
-{
-  "playback_info": {
-    "id": "abc123",
-    "name": "S1E01 - The Beginning",
-    "type": "episode",
-    "media_sources": [
-      {
-        "id": "default",
-        "container": "mkv",
-        "path": "/mnt/media/shows/show1/s01e01.mkv",
-        "direct_play": true
-      }
-    ],
-    "markers": {
-      "skip_intro_start": 10,
-      "skip_intro_end": 90,
-      "skip_outro_start": 2340,
-      "skip_outro_end": 2520
-    }
-  }
-}
-```
-
-**Fields:**
-- `markers.skip_intro_start` (int|null) — Intro start in seconds, null if no intro
-- `markers.skip_intro_end` (int|null) — Intro end in seconds, null if no intro
-- `markers.skip_outro_start` (int|null) — Outro start in seconds, null if no outro
-- `markers.skip_outro_end` (int|null) — Outro end in seconds, null if no outro
-
-**Notes:**
-- Clients should show "Skip Intro" button when position is between `skip_intro_start` and `skip_intro_end`
-- Clients should show "Skip Outro" button when position is between `skip_outro_start` and `skip_outro_end`
-- Clicking a skip button should seek to the corresponding `_end` position
-- Marker fields are `null` when no marker is detected
-- Introduced in Step F.4 (v0.12.0)
-
----
-
 ## Marker Data Model
 
 ### IntroMarker / OutroMarker
@@ -1841,8 +1875,8 @@ Returns the root OPDS catalog feed.
   <title>Phlix Library</title>
   <updated>2024-01-15T10:30:00Z</updated>
   <id>urn:phlix:library:root</id>
-  <link rel="self" href="http://localhost:8080/opds/v1.2" type="application/atom+xml;profile=opds-catalog"/>
-  <link rel="alternate" href="http://localhost:8080/opds/v1.2/libraries" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+  <link rel="self" href="http://localhost:8096/opds/v1.2" type="application/atom+xml;profile=opds-catalog"/>
+  <link rel="alternate" href="http://localhost:8096/opds/v1.2/libraries" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
 </feed>
 ```
 
@@ -2266,9 +2300,15 @@ embedded inside an album):
 | `composer` | **Always `null`**, same reason as `genre`. |
 | `stream_url` | A freshly minted **signed** `/media/{id}/stream` URL. This is the only locator a client needs. |
 
-There is deliberately **no `path` key** — it used to expose the server's absolute
-filesystem layout, and this payload is reachable over the internet-facing hub relay.
-There is also no `bitrate` / `sample_rate` / `channels` / nested `metadata` object.
+The music track object deliberately carries **no `path` key** — it used to
+expose the server's absolute filesystem layout, and this payload is reachable
+over the internet-facing hub relay. (Elsewhere on this page the `path` key does
+appear, with a per-surface posture: media list/detail rows carry only the
+basename for non-admins and the full path for admins; the book, photo-detail
+and audiobook-list payloads return raw `media_items` rows and still carry the
+stored path; the audiobook detail whitelist drops it; the legacy `/playback`
+sibling still emits the raw path in `media_sources[].path`.) There is also no
+`bitrate` / `sample_rate` / `channels` / nested `metadata` object.
 
 ---
 
@@ -2766,3 +2806,35 @@ Get slideshow data for an album.
 **Notes:**
 - Returns photos in chronological order
 - Caption shows camera info and date taken
+
+---
+
+## Error Codes
+
+All endpoints may return these standard error codes:
+
+| Code | Meaning |
+| --- | --- |
+| `400` | Bad request — malformed JSON or missing required fields |
+| `401` | Unauthorized — missing or invalid Bearer token |
+| `403` | Forbidden — valid token but insufficient permissions |
+| `404` | Not found — resource does not exist |
+| `422` | Validation error — request body fails validation |
+| `429` | Too Many Requests — over the rate limit on a rate-limited surface (auth register/refresh, WebAuthn login, public JWKS). Carries a `Retry-After` header and body `{"error":"Too Many Requests","code":"rate_limited"}` — see [Auth Endpoints](#auth-endpoints) |
+| `500` | Internal server error |
+
+Error response body — the canonical envelope (server `Response::error()` and hub `Response::error()`) is **flat**: `error` carries the human-readable message and `code` is a top-level sibling machine token, never a nested object. `code` values come from the `@phlix/contracts` error-code registry (dotted names such as `auth.invalid_credentials`; a few legacy SCREAMING tokens remain registered). Additive keys (e.g. `field_errors`) ride at the top level as well.
+
+```json
+{
+  "error": "Invalid credentials",
+  "code": "auth.invalid_credentials"
+}
+```
+
+A `{"error": {"code": ..., "message": ...}}` nesting is **not** the wire shape anywhere on the REST surface — do not parse for it.
+
+> **Legacy half-envelope (`Response::errorPlain()` on the server; bare
+> `json(['error' => …])` chains on either host).** Surfaces that predate the
+> registry answer `{ "error": <message> }` with **no `code` key** — optionally
+> plus additive top-level keys. Examples appear throughout this reference: `{"error": "Media item ID is required"}` (400 on `POST /api/v1/sessions/{id}/complete`), `{"error": "Level must be an integer between -2 and 2"}` (400 on `PUT /api/v1/media/{id}/like`), and `{"error":"That email address is already in use","field_errors":{"email":"..."}}` (400, admin user create). Branch on the HTTP status first and treat `code` as present only when it is actually there.

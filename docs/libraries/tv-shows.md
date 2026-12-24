@@ -27,7 +27,7 @@ Supported formats: `.mkv`, `.mp4`, `.ts`, and most common video containers.
 /TV/Show Name/Season 02/Show Name S02E03.ext
 ```
 
-- `Season 01/` — **zero-padded two-digit** season number is required (not `Season 1/`)
+- `Season 01/` — zero-padding is **optional**: the season-folder classifier accepts 1–3 digit season numbers, so `Season 1/` groups the same as `Season 01/`
 - Filename includes `S01E01` — zero-padded season and episode numbers
 - `.` or `-` separator between show name and episode code is accepted
 - Episode title after the code is parsed and displayed in the UI
@@ -279,9 +279,9 @@ series. See
 
 **Symptom:** Episodes show under a separate show entry, or are not grouped at all.
 
-**Cause:** Using `Season 1/` instead of `Season 01/` — the scanner requires zero-padded two-digit season numbers.
+**Cause:** A season folder whose name carries no season marker the classifier recognises, or episode filenames that lack a shared show-name prefix. Note that zero-padding is **not** the issue: `Season 1/` and `Season 01/` are both recognised — the classifier accepts 1–3 digit season numbers.
 
-**Fix:** Rename all season folders to `Season 01`, `Season 02`, etc. (zero-padded two digits). Note: `Season 00` is correct for specials — not `Season 0` or `Specials/Season 00/`.
+**Fix:** Name season folders `Season <N>` (or `S<NN>`) with N between 1 and 999, and give each episode file an `SxxExx` code. Note: `Season 0`, `Season 00` and `S00` all map to the Specials container — as does `Specials/`.
 
 ---
 

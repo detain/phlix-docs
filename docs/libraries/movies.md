@@ -38,21 +38,21 @@ Avatar (2009).mkv
 The Matrix (1999).mp4
 ```
 
-- `Movie Name (Year).ext` — Phlix uses the year in parentheses as the primary identifier for metadata matching
-- Year range accepted by the scanner: 1900 through 5 years in the future
+- `Movie Name (Year).ext` — the title and year are read from the **filename**; Phlix uses the year in parentheses as the primary identifier for metadata matching
+- Year accepted by the scanner: a static four-digit `19xx` or `20xx` value (1900–2099) — the range does not move with the current date
 
 ### 2b. Folder-Based Naming
 
 ```text
 /Movies/
   The Matrix (1999)/
-    Matrix, The.mp4
+    The Matrix (1999).mp4
   Avatar (2009)/
-    Avatar.mkv
+    Avatar (2009).mkv
 ```
 
-- Folder name follows `Movie Name (Year)/` — the article ("The", "A", "An") sorts to the end of the folder name: `The Matrix` becomes `Matrix, The`
-- The video file inside can be named anything; the folder name is what matters
+- The title and year are read from the **video filename** — `{title} ({year}).{ext}` — never from the enclosing folder name. Give the file the same name the flat layout uses; the folder is organization only
+- There is no article-inversion rule: `The Matrix` stays `The Matrix` — nothing in the scanner moves a leading "The"/"A"/"An" to the end of a name
 
 ### 2c. Multi-Version Movies
 
@@ -119,7 +119,7 @@ Place `movie.nfo` alongside the video file:
 | 1 (highest) | Local NFO | `movie.nfo` in the same folder |
 | 2 | TMDB | Primary online metadata; free account at themoviedb.org |
 | 3 | TVDB | Fallback when TMDB has no match |
-| 4 | Filename parsing | Year and title extracted from file/folder name as last resort |
+| 4 | Filename parsing | Year and title extracted from the file name as last resort |
 
 To re-fetch an item's metadata, click **Match metadata** on it in the UI (admins
 only) and pick a result — see

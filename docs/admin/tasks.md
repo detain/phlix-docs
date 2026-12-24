@@ -42,7 +42,7 @@ a success, not an error — the task is idempotent and refuses to stack.
 | **Reapers** | *Reap stale scan jobs* (`reap-scan-jobs`, sync) and *reap stale transcode jobs* (`reap-transcode-jobs`, sync) — both sweep jobs left `running` by a crashed worker. |
 | **Plugins** | A note pointing at the Plugins page, which owns the per-plugin update list and catalogue pin. |
 | **Newsletter** | A note: the newsletter is sent on the server's weekly schedule; there is no send-now endpoint. |
-| **Server** | *Check for updates now* — refetches the update status the server also polls in the background. Restarting the server lives on the Settings page. |
+| **Server** | *Check for updates now* — dispatches a fresh update check (`POST /api/v1/admin/updates/check`) and renders the status the server persisted as of that response. Restarting the server lives on the Settings page. |
 
 ### Recent jobs
 
@@ -63,6 +63,9 @@ Two tasks are badged **destructive** and the UI treats them as armed only on pur
 
 ## Endpoints
 
+The maintenance routes plus the two siblings this page posts outside the maintenance
+namespace:
+
 | Endpoint | Description |
 |----------|-------------|
 | `GET /api/v1/admin/maintenance/tasks` | The task catalogue (name, mode, label, description, destructive flag) |
@@ -72,6 +75,8 @@ Two tasks are badged **destructive** and the UI treats them as armed only on pur
 | `POST /api/v1/admin/maintenance/reap-transcode-jobs` | Reap stale transcode jobs |
 | `POST /api/v1/admin/maintenance/cleanup-orphaned-stats` | Delete orphaned stats rows (sync) |
 | `POST /api/v1/admin/maintenance/dedupe-paths` | Merge duplicate media paths; body `{ apply: true }` to actually change rows |
+| `POST /api/v1/admin/backup/create` | *Create backup now* — runs an immediate backup outside the schedule |
+| `POST /api/v1/admin/updates/check` | *Check for updates now* — dispatches a fresh server-side update check |
 
 ## See Also
 

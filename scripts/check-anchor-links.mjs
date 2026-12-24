@@ -41,6 +41,11 @@
 // a reader can rely on it to catch here — a typo'd sidebar entry used to ship
 // green. Same build output, same page map, no new information sources.
 //
+// Since S-docs-016 (docs-016 c) the walk covers media too: `<img src>` and
+// `<source src>` ship to the reader exactly like `<a href>` does, but carried
+// no fragment and no `<a>`, so a dead image reference passed every existing
+// check (plant-proven). They join the path-target resolution below.
+//
 // FAILING LOUD
 // ------------
 // A checker that finds nothing because it scanned nothing is worse than no
@@ -95,6 +100,10 @@ const DEFAULT_MIN_PAGES = 150;
  *  as a live anchor target. */
 const ID_IN_TAG = /<[a-zA-Z][^>]*?\sid="([^"]+)"/g;
 const A_HREF = /<a\b[^>]*?\shref="([^"]*)"/g;
+// S-docs-016 (c): media sources. Same escaped-sample logic as A_HREF — a
+// `&lt;img src=…&gt;` shown in a code sample is not a live reference.
+const IMG_SRC = /<img\b[^>]*?\ssrc="([^"]*)"/g;
+const SOURCE_SRC = /<source\b[^>]*?\ssrc="([^"]*)"/g;
 
 /** Schemes and protocol-relative URLs we do not own. */
 const OFF_SITE = /^(?:[a-zA-Z][a-zA-Z0-9+.-]*:|\/\/)/;
@@ -255,6 +264,7 @@ async function main() {
   let offSite = 0;
   let noFragment = 0;
   let bareHash = 0;
+  let mediaSrc = 0;
 
   for (const file of htmlFiles) {
     const html = readFileSync(file, 'utf8');
@@ -275,6 +285,17 @@ async function main() {
         continue;
       }
       candidates.set(JSON.stringify([file, href]), { file, href, fragment: href.slice(hash + 1) });
+    }
+    // S-docs-016 (c): media srcs carry no fragment, so they are path targets
+    // resolved with the same asset escape hatch — docs/public rasters live in
+    // dist but are not HTML pages. Off-site schemes (http(s):, //, data:) are
+    // not ours to check, same rule as for <a href>.
+    for (const re of [IMG_SRC, SOURCE_SRC]) {
+      for (const m of html.matchAll(re)) {
+        if (OFF_SITE.test(m[1])) { offSite++; continue; }
+        mediaSrc++;
+        pathCandidates.set(JSON.stringify([file, m[1]]), { file, href: m[1] });
+      }
     }
   }
 
@@ -327,6 +348,7 @@ async function main() {
     `[anchor-gate] ${htmlFiles.length} page(s) (--min-pages=${minPages} floor met), ` +
       `${candidates.size} unique #fragment link(s) ` +
       `checked (${offSite} off-site, ${noFragment} without a fragment checked as path targets, ` +
+      `${mediaSrc} img/source src(s) checked as path targets, ` +
       `${bareHash} bare "#" skipped).`
   );
 

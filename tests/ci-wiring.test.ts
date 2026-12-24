@@ -15,8 +15,13 @@
  *     documents `npm run typecheck`; before that fix no CI job ever ran it)
  *
  * The build job is asserted as an exact ordered list of run commands, so any
- * addition, removal or tampering reddens this file in `npm test` — which both
- * CI jobs run before `docs:build`.
+ * addition, removal or tampering reddens this file in `npm test`.
+ *
+ * The order in the pinned list is load-bearing, not incidental (S-docs-016 b):
+ * `docs:build` runs BEFORE the suite, because the built-HTML leg of
+ * tests/page-meta.test.ts fails loud when docs/.vitepress/dist is absent, and
+ * `test:coverage` (which enforces the coverage floors `npm test` alone never
+ * executed) runs last, after the suite it measures.
  *
  * The YAML is read with a purpose-built job slicer rather than a parser: the
  * repo carries no YAML dependency and this lane must not add one. The slicer
@@ -101,9 +106,10 @@ describe('docs.yml — build job runs the full gate', () => {
     // one, or renaming it (e.g. to docs:build:only) all redden this assertion.
     expect(runLinesOf(build as string)).toEqual([
       'npm ci',
-      'npm test',
       'npm run typecheck',
       'npm run docs:build',
+      'npm test',
+      'npm run test:coverage',
     ])
   })
 

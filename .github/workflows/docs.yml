@@ -16,6 +16,11 @@ jobs:
   # script package.json documents but that no job used to execute), so a broken
   # docs build or a type drift goes red BEFORE merge instead of after it.
   #
+  # Step order is load-bearing (S-docs-016 b): `docs:build` runs BEFORE the
+  # suite. The built-HTML leg of tests/page-meta.test.ts now fails loud when
+  # docs/.vitepress/dist is absent instead of self-passing, and `test:coverage`
+  # (S-docs-016 a) executes the coverage floors that `npm test` alone never ran.
+  #
   # Deliberately has NO `if:` condition. A job that is skipped reports the
   # `skipped` conclusion, which GitHub counts as SUCCESS for a required status
   # check — so a gate guarded by an `if:` can pass by not running. Making this
@@ -44,14 +49,17 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
-      - run: npm test
       - run: npm run typecheck
       - run: npm run docs:build
+      - run: npm test
+      - run: npm run test:coverage
 
-  # Publishing path. Steps are unchanged; the Pages permissions and the
-  # `pages` concurrency group moved from the workflow level into this job so
-  # they cannot leak to the pull_request build, and the branch guard is now
-  # explicit rather than implied by the `push` filter alone.
+  # Publishing path. The branch guard is now explicit rather than implied by
+  # the `push` filter alone, and — same reason as the build job above — the
+  # suite runs AFTER `docs:build` so the built-HTML guards see real output
+  # (S-docs-016 b). Steps are otherwise unchanged; the Pages permissions and
+  # the `pages` concurrency group moved from the workflow level into this job
+  # so they cannot leak to the pull_request build.
   deploy:
     name: Deploy Docs
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
@@ -77,8 +85,8 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
-      - run: npm test
       - run: npm run docs:build
+      - run: npm test
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: docs/.vitepress/dist

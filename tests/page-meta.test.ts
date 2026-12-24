@@ -15,10 +15,10 @@
  *   - the homepage (docs/index.md) title must carry the product keywords that
  *     bare "Phlix" was missing
  *   - config.ts keeps its "fallback only" note next to the site description
- *   - when a built site exists (docs/.vitepress/dist — `npm test` runs BEFORE
- *     `docs:build` in CI, so this leg is opportunistic there; it fires for
- *     local `docs:build` runs) every built page's <title> and meta description
- *     must be present and non-boilerplate
+ *   - every built page's <title> and meta description must be present and
+ *     non-boilerplate — this leg is NOT opportunistic (S-docs-016 b): docs.yml
+ *     runs `docs:build` before the suite, so a missing dist is a wiring
+ *     failure and the guard fails loud instead of self-passing
  *
  * @copyright 2026 Joe Huss <detain@interserver.net>
  */
@@ -162,22 +162,23 @@ describe('per-page metadata (phlix-docs-021)', () => {
   })
 })
 
-describe('built HTML (opportunistic — fires when docs/.vitepress/dist exists)', () => {
+describe('built HTML (docs/.vitepress/dist must exist — CI builds before testing)', () => {
+  // S-docs-016 (b): these legs used to short-circuit to `expect(true).toBe(true)`
+  // when dist was absent, and CI ordered `npm test` before `docs:build` — so the
+  // built-site checks ran vacuously on every push. docs.yml now builds first; a
+  // missing dist is a gate-wiring failure and the tests below report it as one.
+  it('the build output exists — docs:build must run before the suite', () => {
+    expect(existsSync(distRoot), `no build output at ${distRoot}; run \`npm run docs:build\` first (CI orders it before the suite)`).toBe(true)
+  })
+
   const htmls = existsSync(distRoot) ? walk(distRoot, (n) => n.endsWith('.html')) : []
 
   it('every built page carries a concrete <title> and meta description', () => {
-    if (!existsSync(distRoot)) {
-      // Pre-build in CI: the source-side guards above are the law. Once the
-      // site has been built, this leg re-checks the same properties on real
-      // emitted markup — never vacuous.
-      expect(true).toBe(true)
-      return
-    }
     expect(htmls.length).toBeGreaterThanOrEqual(pages.length)
     const offenders: string[] = []
     for (const abs of htmls) {
       const rel = abs.slice(distRoot.length + 1).split(sep).join('/')
-      if (rel === '404.html' || rel === '404.html.gz') continue
+      if (rel === '404.html') continue
       const html = readFileSync(abs, 'utf-8')
       const title = html.match(/<title>([^<]*)<\/title>/)?.[1]?.trim()
       const desc = html.match(/<meta name="description" content="([^"]*)"/)?.[1]?.trim()
@@ -189,10 +190,6 @@ describe('built HTML (opportunistic — fires when docs/.vitepress/dist exists)'
   })
 
   it('the built homepage title contains the product keywords', () => {
-    if (!existsSync(distRoot)) {
-      expect(true).toBe(true)
-      return
-    }
     const indexHtml = join(distRoot, 'index.html')
     expect(existsSync(indexHtml)).toBe(true)
     const title = readFileSync(indexHtml, 'utf-8').match(/<title>([^<]*)<\/title>/)?.[1]?.toLowerCase() ?? ''

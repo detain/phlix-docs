@@ -1,6 +1,6 @@
 ---
 title: Phlix Media Server API Reference
-description: The REST API at /api/v1 returning JSON — JWT bearer authentication, endpoint auth notes, and full operation coverage
+description: The REST API at /api/v1 returning JSON — JWT bearer authentication, endpoint auth notes, and narrative coverage of the core operations; full machine-readable coverage lives in the OpenAPI specs
 ---
 
 # Phlix Media Server API Reference
@@ -17,7 +17,8 @@ Phlix exposes a REST API at `/api/v1/` returning JSON. Authentication uses JWT B
 
 Machine-readable **OpenAPI specs exist and are kept current**:
 
-- `phlix-server/openapi.yaml` — the server API (418 operations), machine-checked
+- `phlix-server/openapi.yaml` — the server API (436 operations per spec
+  version 1.2.3), machine-checked
   against the live router by `OpenapiSpecCurrencyTest` in CI, so it cannot
   silently drift.
 - `phlix-hub/openapi.yaml` — the Hub API, linted with Redocly in hub CI.

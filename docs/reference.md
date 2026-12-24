@@ -11,8 +11,8 @@ guides instead, start at [First Run](/first-run) or the
 
 ## API
 
-- [Server API Reference](/reference/api) — the full REST API: endpoints,
-  WebSocket events, authentication, and plugin hooks.
+- [Server API Reference](/reference/api) — REST endpoints with per-operation
+  auth notes, error codes, and SyncPlay WebSocket authentication.
 - [WebAuthn / Passkey API](/reference/api/auth-webauthn) — registration and
   authentication ceremonies for passkey login.
 - [JWKS API](/reference/api/hub-jwks) — the Hub's JSON Web Key Set endpoint,

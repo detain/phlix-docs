@@ -10,9 +10,30 @@ sentence; linked pages tell the full story.
 
 ## Product names
 
-Each part of the estate has one canonical name, and these docs use it everywhere.
-The short form is fine after a page's first mention. The server is **Phlix Media
-Server** — not "Phlix Server" and not "the media server".
+Each part of the estate has one **canonical name**: the brand form to reach for in
+page titles, front-matter `description`s, nav labels and headings. The table below
+is that registry; it fixes which brand name belongs to which product rather than
+banning the other registers.
+
+Those registers are ratified in
+[Contributing → Documentation writing style](dev/contributing.md#documentation-writing-style):
+the capitalized brand name in title and label positions, a lowercase generic in
+running prose ("restart the Phlix server"), and the code-font repo slug when
+writing about artifacts (`phlix-server`). All three are correct in their slot, so
+a page may say "the Phlix server" in mid-sentence while its title names the same
+product in the brand form — that is the law working, not a page contradicting the
+registry. Mass-normalizing one form over another is a rejected edit.
+
+The server's canonical entry is the full brand **Phlix Media Server**, the string
+the product uses in its own output: the DLNA `friendlyName`, the systemd unit
+`Description`, the config `name` shown in the portal header. Quote it verbatim
+when writing about those. **Phlix Server** is the same brand register with the
+word *Media* dropped — equally correct in a title or label, and the same product.
+
+The **Page** column links the page that covers each product. A page title renders
+that name in title case and sometimes adds a qualifier — "Samsung Tizen App",
+"Phlix Console Client" — which is the same product in the same register, not a
+further name for it.
 
 | Product | Canonical name | Short form | Page |
 |---------|----------------|------------|------|

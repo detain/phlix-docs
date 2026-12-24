@@ -1,4 +1,18 @@
 name: Docs
+# External-link rot tolerance — recorded decision (S-docs-043, phlix-docs-064).
+# The docs finding asked for either a scheduled external-link liveness job or
+# an explicit rot-tolerance decision. This repo records the decision: NO
+# scheduled liveness job ships. Reasons: (1) every third-party url here points
+# at someone else's availability — a 404 from tizen.org or image.tmdb.org is
+# not a docs defect and cannot be fixed in this repo, so a red scheduled check
+# has no actionable owner; (2) this repo has no branch protection (see
+# .claude/rules/docs-authoring.md), so a schedule that only files noise gates
+# nothing; (3) the link integrity that IS a docs defect — internal page paths
+# and heading anchors — is fully gated: VitePress dead-link check +
+# scripts/check-anchor-links.mjs on every docs:build, plus the nav census and
+# landing-parity tests in npm test (tests/nav-census.test.ts,
+# tests/landing-parity.test.ts). External links are therefore accepted as
+# rot-tolerant: reviewed when a reader reports one, never polled by CI.
 on:
   push:
     branches: [master]

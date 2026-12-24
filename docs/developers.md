@@ -16,7 +16,6 @@ specifics, see the [Reference](/reference).
 - [IPTV Tuner Driver](/developers/iptv)
 - [Linux DVB-T USB Tuner Driver](/developers/dvbt)
 - [Schedules Direct EPG Integration](/developers/schedules-direct)
-- [HLS Live TV Relay](/developers/live-relay)
 - [Comskip Commercial Skip for Live TV Recordings](/developers/comskip-live)
 
 ## Streaming & playback

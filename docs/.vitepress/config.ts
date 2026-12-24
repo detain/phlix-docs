@@ -25,7 +25,6 @@ const streamingProvidersGroup = {
     { text: 'DVB-T', link: '/developers/dvbt' },
     { text: 'DVR', link: '/developers/dvr' },
     { text: 'Schedules Direct', link: '/developers/schedules-direct' },
-    { text: 'Live Relay', link: '/developers/live-relay' },
     { text: 'Media Index API', link: '/developers/media-index-api' },
     { text: 'Comskip / Live', link: '/developers/comskip-live' },
     { text: 'Chromaprint', link: '/developers/chromaprint' },

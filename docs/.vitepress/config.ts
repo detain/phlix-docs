@@ -4,6 +4,9 @@
  * @copyright 2026 Joe Huss <detain@interserver.net>
  */
 
+import { readdirSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitepress'
 
 // The Streaming & Providers pages live under /developers/*, but the sidebar
@@ -94,6 +97,48 @@ export const MOVED_SLUG_REDIRECTS: Record<string, string> = {
   'hub/relay/ws-multiplexer-plan': 'dev/relay/ws-multiplexer-plan',
   'server-contracts-media': 'dev/server-contracts-media',
 }
+
+/**
+ * Url paths of pages whose frontmatter carries the ratified redirect-stub
+ * noindex head entry (.claude/rules/docs-authoring.md: a tombstone page must
+ * tell crawlers to skip it). VitePress's sitemap generator lists every
+ * RENDERED content page, so a markdown stub like /dlna would ride into
+ * sitemap.xml while its own <head> says noindex — the self-contradicting SEO
+ * posture phlix-docs-044 convicted (S-docs-53's seven public/ stubs sidestep
+ * it structurally: they are never content pages). This set closes that loop
+ * for content-page stubs and `sitemap.transformItems` drops them.
+ *
+ * The scan mirrors the generator's own url derivation (index.md collapses to
+ * its directory; .md becomes .html because cleanUrls is false) so a key here
+ * is byte-identical to the emitted <loc> path, and it skips the same
+ * directories the page census in tests/ skips (old/, public/, .vitepress/).
+ * Generic on purpose: the next noindex stub added under docs/ is out of the
+ * sitemap from its first build, with no config edit.
+ */
+const NOINDEX_URL_PATHS: ReadonlySet<string> = (() => {
+  const docsRoot = join(fileURLToPath(import.meta.url), '..', '..')
+  const skipDirs = new Set(['old', 'public', '.vitepress'])
+  const paths = new Set<string>()
+  const walk = (dir: string, prefix: string) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      if (entry.isDirectory()) {
+        if (!skipDirs.has(entry.name)) walk(join(dir, entry.name), `${prefix}${entry.name}/`)
+      } else if (entry.name.endsWith('.md')) {
+        const fm = readFileSync(join(dir, entry.name), 'utf-8').match(/^---\r?\n([\s\S]*?)\r?\n---/)
+        // The exact flow-mapping shape the authoring rule ratifies for stubs.
+        if (fm && /name:\s*robots\s*,\s*content:\s*['"]?noindex/.test(fm[1])) {
+          paths.add(
+            `${prefix}${entry.name}`
+              .replace(/(^|\/)index\.md$/, '$1')
+              .replace(/\.md$/, '.html')
+          )
+        }
+      }
+    }
+  }
+  walk(docsRoot, '')
+  return paths
+})()
 
 export default defineConfig({
   title: 'Phlix',
@@ -559,6 +604,13 @@ export default defineConfig({
   // <lastmod> tags come free from `lastUpdated: true` above.
   sitemap: {
     hostname: SITE_HOSTNAME,
+    // Noindex stubs (docs/dlna.md today) must never be submitted: a <loc> for
+    // a url whose own head says robots noindex is a crawler instruction and a
+    // sitemap entry disagreeing (phlix-docs-044 / S-docs-35). Item urls here
+    // are the same srcDir-relative paths the generator feeds SitemapStream —
+    // the hostname is joined later — so NOINDEX_URL_PATHS matches them exactly.
+    transformItems: (items) =>
+      items.filter((item) => !NOINDEX_URL_PATHS.has(item.url)),
   },
   // Per-page social/SEO head layer (S-docs-20). VitePress ships only
   // <meta name="description"> — og:/twitter:/canonical and JSON-LD were never

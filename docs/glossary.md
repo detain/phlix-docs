@@ -8,6 +8,23 @@ description: Plain-English meanings of the technical words Phlix docs use
 Everyday meanings for the jargon this documentation uses. Each entry is one plain
 sentence; linked pages tell the full story.
 
+## Product names
+
+Each part of the estate has one canonical name, and these docs use it everywhere.
+The short form is fine after a page's first mention. The server is **Phlix Media
+Server** — not "Phlix Server" and not "the media server".
+
+| Product | Canonical name | Short form | Page |
+|---------|----------------|------------|------|
+| The software you install at home | **Phlix Media Server** | the server | [What Phlix is](index.md) |
+| Optional address book and remote door | **Phlix Hub** | the Hub | [What is the Hub?](hub/what-is-the-hub.md) |
+| The interface in a browser | **Web portal** | the portal | [Web Portal](clients/web.md) |
+| Native Windows desktop client | **Windows app** | the Windows app | [Windows App](clients/windows.md) |
+| Full-window terminal (TUI) client | **Console client** | the console client | [Phlix Console Client](clients/console.md) |
+| iOS and Android client | **Mobile app** | the mobile app | [Mobile App](clients/mobile.md) |
+| Samsung TV client | **Tizen app** | the Tizen app | [Samsung Tizen App](clients/tizen.md) |
+| Roku TV client | **Roku channel** | the Roku channel | [Roku Channel](clients/roku.md) |
+
 **ABR (adaptive bitrate)** — the player automatically stepping video quality up or down
 to match your connection, so a stream keeps playing instead of buffering when the line
 gets busy.

@@ -19,7 +19,7 @@ The Phlix app for Windows is a native desktop client: an Electron shell hosting 
 ## Requirements
 
 - **Windows 10 or 11, 64-bit** — the desktop installer is x64-only
-- **Phlix Media Server 1.1.0 or later** — the app checks the server's reported version on every launch and blocks older servers (see [What Can Go Wrong](#phlix-server-too-old)). Any current server release works.
+- **Phlix Media Server** — the app checks the server's reported version on every launch and blocks servers older than the minimum it requires (see [What Can Go Wrong](#phlix-server-too-old)). Any current server release works.
 
 ## Features
 
@@ -80,7 +80,7 @@ The app inherits schema-driven settings from the server. Local preferences (wind
 
 **Symptom:** The app shows a persistent "Phlix server too old" screen naming the reported and required versions, with a **Try again** button.
 
-**Fix:** Your server explicitly reports a version below 1.1.0. Update the server, then press **Try again** — the check re-runs in place. A server that does not report a version at all (a very old build) is let through, so if you do not see this screen your server is fine or unversioned.
+**Fix:** Your server explicitly reports a version older than the app's minimum (the screen names both versions). Update the server, then press **Try again** — the check re-runs in place. A server that does not report a version at all (a very old build) is let through, so if you do not see this screen your server is fine or unversioned.
 
 ### Server not reachable
 

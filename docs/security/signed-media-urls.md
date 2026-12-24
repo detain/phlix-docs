@@ -55,16 +55,31 @@ Anything else gets `401 {"error":"Unauthorized","code":"auth.required"}`.
 
 ```text
 sig = base64url( HMAC-SHA256( key, "phlix-signed-url-v1\n" + resource + "\n" + exp ) )
+     # a profile-bound token appends "\n" + "pid=<profile id>" to the HMAC message
 ```
 
-- **`resource`** is the request path with the query string removed. For HLS/DASH it
-  is the **per-job directory prefix** (`/hls/{job}` or `/dash/{job}`), so a single
+- **`resource`** is the request path with the query string removed. For HLS/DASH and
+  the LiveTV DVR timeshift buffer it is the **per-job/per-session directory prefix**
+  (`/hls/{job}`, `/dash/{job}` or `/livetv/timeshift/{session}`), so a single
   signature on the master-playlist URL authorizes every variant playlist, segment
-  and sidecar subtitle under that job. For every other route it is the exact path.
+  and sidecar subtitle under that job. For every other route it is the exact path —
+  including the artwork surface `GET /api/v1/artwork/{id}`, where the `?size=`
+  descriptor is **not** signature material: one signed poster URL is valid for every
+  size variant of that item (the item is bound, the variant is not).
 - **`exp`** is an absolute Unix expiry timestamp. Verification rejects an expired
   token, a malformed/missing `exp`/`sig`, and any tampering (constant-time compare).
-- Only the path is signed — never the runtime query params (a photo's `w`/`h`/`fit`,
-  an audiobook's `chapter`/`offset`), so a client may vary those freely.
+- The HMAC input is the canonical path **plus, when the token is profile-bound, the
+  profile id** — never the runtime query params (a photo's `w`/`h`/`fit`, an
+  audiobook's `chapter`/`offset`, an artwork's `size`), so a client may vary those
+  freely.
+- **`pid` (profile binding)** — a token minted for a profile appends a
+  `pid=<profile id>` line to the signed message and carries `&pid=…` in the URL.
+  A profile-bound token verifies only when the same `pid` is presented: replaying it
+  under another profile, or with `pid` stripped, changes the HMAC input and fails.
+  Tokens minted without a profile are byte-identical to the pre-profile scheme, so
+  older URLs keep verifying. Accepted `pid` values are restricted to
+  `[A-Za-z0-9-]{1,64}`, so the parameter can never smuggle a newline into the
+  message.
 - **`key`** comes from [`PHLIX_SIGNED_URL_SECRET`](/reference/env-vars); when unset
   it is derived from `JWT_SECRET` via a domain-separated HMAC, so a signed-URL token
   can never be replayed as — or brute-forced against — a JWT, and vice-versa.

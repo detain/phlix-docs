@@ -111,7 +111,7 @@ After install, click **Configure** next to any plugin to open its per-plugin set
 
 **Symptom:** Plugin listener never fires even after enable.
 
-**Cause:** Some plugins (`transcoder-hook`, `ui-theme`) register hooks only at server boot, not on enable.
+**Cause:** Some plugins (`transcoder-hook`) register hooks only at server boot, not on enable.
 
 **Fix:** Restart phlix-server:
 
@@ -120,6 +120,10 @@ systemctl restart phlix-server
 # or, in the foreground, stop (Ctrl+C) and restart:
 php start.php start
 ```
+
+::: tip ui-theme plugins are not restart-gated
+Enabling a `ui-theme` plugin registers its themes with the live theme registry — no restart needed. A newly enabled theme appears in the gallery on the next page load; pick it in **Settings → Appearance**. See [Appearance and Themes](../advanced/appearance.md).
+:::
 
 ---
 

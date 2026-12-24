@@ -67,7 +67,7 @@ These values are the `FfmpegRunner` constants that drive generation:
 |-----------|-------|
 | Thumbnail size | 160×90 pixels |
 | Tiles per row (columns) | 6 |
-| Row width | 960 px (6 × 160) |
+| Row thumbnail span | 960 px (6 × 160); composed sheet 969 px wide (margin 2, padding 1) |
 | Default thumbnail count | 60 (a 6×10 grid) |
 | Grid margin / padding | 2 px / 1 px |
 | Format | JPEG sprite sheet |
@@ -101,7 +101,10 @@ Each pass writes into the item's trickplay directory:
 
 The `generation` token is stamped identically into `sprite.gen`, every
 timeline entry and the BIF; an artefact set whose tokens disagree is treated
-as incomplete and the pass publishes nothing.
+as incomplete. That check is a read-side signal for the backfill, not a
+publish gate: the trickplay byte routes do not consult it and serve whichever
+of the files exist, so a torn set is served until the next regeneration
+replaces it.
 
 ### Sprite Sheet Layout
 
@@ -179,18 +182,22 @@ Press the **chapters button** (or `C` key) to open the chapter list overlay:
 
 ### Marker Structure
 
-Detected candidates carry a confidence score alongside the segment bounds:
+Detected candidates are stored in the item's metadata under
+`intro_candidate` / `outro_candidate`, each carrying the segment bounds, the
+episode fingerprint and a confidence score 0–100:
 
 ```json
 {
-  "intro": {
-    "start": 0,
-    "end": 90,
+  "intro_candidate": {
+    "start_seconds": 0,
+    "end_seconds": 90,
+    "fingerprint": "AQADkMay…",
     "confidence": 95
   },
-  "outro": {
-    "start": 3540,
-    "end": 3600,
+  "outro_candidate": {
+    "start_seconds": 3540,
+    "end_seconds": 3600,
+    "fingerprint": "AQADkMay…",
     "confidence": 88
   }
 }
@@ -204,7 +211,7 @@ bounds: `skip_intro_start` / `skip_intro_end` / `skip_outro_start` /
 
 | Source | Used for | How |
 |--------|----------|-----|
-| Comskip EDL | Commercials in live/recorded TV | `ComskipRunner` executes Comskip; `ComskipEdlParser` reads the EDL (`start end category type`, type `3` = commercial), ignoring segments shorter than the configured minimum (default 30 s) |
+| Comskip EDL | Commercials in live/recorded TV | `ComskipRunner` executes Comskip; `ComskipEdlParser` reads the EDL (three tab-separated columns, `start end type`, type `3` = commercial), ignoring segments shorter than the parser's minimum-length parameter (default 30 s) |
 | Embedded chapters | Chapter navigation | The ffprobe pass described in [Chapter Extraction](#chapter-extraction) |
 | Fingerprint clustering | Intro/outro segments | Per-episode audio fingerprints (`fpcalc` binary, or the Chromaprint library via FFI) are grouped by `FingerprintClusterer`; matching clusters across episodes yield intro/outro candidates with a confidence score |
 
@@ -222,18 +229,17 @@ detector worker and promoted to the formal marker columns per item
 
 ### Skip Button Behavior
 
-The player shows **Skip Intro** or **Skip Outro** when:
-
-1. Playback position is within the marker's skip range
-2. The user hasn't already skipped this segment
+The player shows **Skip Intro** or **Skip Outro** when the playback position
+is within the marker's skip range (`[start, end)`). The button is stateless —
+it keeps no "already skipped" memory, emits the absolute target time and the
+player owns the seek.
 
 ### Button Actions
 
 | Button | Action | State |
 |--------|--------|-------|
 | Skip Intro | Seek to `skip_intro_end` | Shown during intro |
-| Skip Outro | Seek past `skip_outro_end` | Shown during outro |
-| Skip | Mark as "skipped", seek | User preference |
+| Skip Outro | Seek to `skip_outro_end` | Shown during outro |
 
 ## Player Integration
 
@@ -261,7 +267,9 @@ Chapter support on mobile uses the same API with platform-specific UI:
 
 ### Chapter JSON Storage
 
-Chapters are persisted in the item's `chapters_json` column in this shape:
+The `chapters_json` column holds a bare JSON array of chapter objects
+(`start` / `end` in seconds; `title` omitted when null). The media API
+returns them wrapped in a `chapters` key:
 
 ```json
 {

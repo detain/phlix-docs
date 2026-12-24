@@ -252,11 +252,11 @@ See [`docs/hub/requests.md`](../hub/requests.md) for the full media-request work
 
 | Variable                     | Default       | Description |
 | ---------------------------- | ------------- | ----------- |
-| `PHLIX_PORT_FORWARD_AUTO`    | `1`          | When truthy (`1`, `true`, `yes`, `on`) enables automatic port forwarding via UPnP-IGD on startup. See `Phlix\Network\PortForwardService` and `config/port-forward.php`. |
+| `PHLIX_PORT_FORWARD_AUTO`    | `0`          | When truthy (`1`, `true`, `yes`, `on`) enables automatic port forwarding via UPnP-IGD on startup. **Ships off (default-deny)**: a fresh install never asks the LAN router to publish the port — exposure is an explicit opt-in. See `Phlix\Network\PortForwardService` and `config/port-forward.php`. |
 | `PHLIX_EXTERNAL_PORT`        | `32400`      | Port to use for automatic port forwarding. Both external and internal ports use this value by default. See `Phlix\Network\PortForwardService` and `config/port-forward.php`. |
 | `PHLIX_EXTERNAL_HTTP_PORT`   | `8080`       | External HTTP port for the web portal when accessed remotely. See `config/port-forward.php`. |
 | `PHLIX_EXTERNAL_HTTPS_PORT`  | `8443`       | External HTTPS port for the web portal when accessed remotely. See `config/port-forward.php`. |
-| `PHLIX_UPNP_ENABLED`          | `1`          | When truthy enables UPnP-IGD port mapping attempts. When falsy, only STUN-based external IP detection is used. See `Phlix\Network\UpnpIgdClient` and `config/port-forward.php`. |
+| `PHLIX_UPNP_ENABLED`          | `0`          | When truthy enables UPnP-IGD port mapping attempts. **Ships off**: when falsy (the default), only STUN-based external IP detection is used, and NAT-PMP alone does not need this switch. See `Phlix\Network\UpnpIgdClient` and `config/port-forward.php`. |
 | `PHLIX_STUN_SERVER`          | `stun.l.google.com` | STUN server hostname for discovering the server's public IP address. See `Phlix\Network\StunClient` and `config/port-forward.php`. |
 | `PHLIX_STUN_PORT`            | `19302`       | STUN server port. See `Phlix\Network\StunClient` and `config/port-forward.php`. |
 

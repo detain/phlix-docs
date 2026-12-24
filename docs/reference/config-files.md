@@ -41,7 +41,7 @@ Core server and worker settings.
 ```php
 'process' => [
     'reloadable' => true,   // SIGHUP reloads worker without full restart
-    'reuse_port' => true,   // Enables SO_REUSEPORT for better multi-process throughput
+    'reuse_port' => false,  // Ships FALSE: opt in knowingly — true switches every deploy to SO_REUSEPORT (per-worker sockets; reload degrades to restart under it)
 ],
 ```
 

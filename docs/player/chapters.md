@@ -183,20 +183,23 @@ Press the **chapters button** (or `C` key) to open the chapter list overlay:
 ### Marker Structure
 
 Detected candidates are stored in the item's metadata under
-`intro_candidate` / `outro_candidate`, each carrying the segment bounds, the
-episode fingerprint and a confidence score 0–100:
+`intro_candidate` / `outro_candidate`, each carrying the cluster's
+representative fingerprint (one value written to every episode of the show —
+not a per-episode fingerprint) and a confidence score 0–100. The bounds are
+the detection window, not the segment's position in the episode: the
+clusterer stores `0` to its configured max duration (180 s by default):
 
 ```json
 {
   "intro_candidate": {
     "start_seconds": 0,
-    "end_seconds": 90,
+    "end_seconds": 180,
     "fingerprint": "AQADkMay…",
     "confidence": 95
   },
   "outro_candidate": {
-    "start_seconds": 3540,
-    "end_seconds": 3600,
+    "start_seconds": 0,
+    "end_seconds": 180,
     "fingerprint": "AQADkMay…",
     "confidence": 88
   }
@@ -211,7 +214,7 @@ bounds: `skip_intro_start` / `skip_intro_end` / `skip_outro_start` /
 
 | Source | Used for | How |
 |--------|----------|-----|
-| Comskip EDL | Commercials in live/recorded TV | `ComskipRunner` executes Comskip; `ComskipEdlParser` reads the EDL (three tab-separated columns, `start end type`, type `3` = commercial), ignoring segments shorter than the parser's minimum-length parameter (default 30 s) |
+| Comskip EDL | Commercials in live/recorded TV | `ComskipRunner` executes Comskip; `ComskipEdlParser` reads the EDL (three tab-separated columns, `start end type`, type `3` = commercial; all types are kept as chapters — the type only labels the chapter title), ignoring segments shorter than the parser's minimum-length parameter (default 30 s) |
 | Embedded chapters | Chapter navigation | The ffprobe pass described in [Chapter Extraction](#chapter-extraction) |
 | Fingerprint clustering | Intro/outro segments | Per-episode audio fingerprints (`fpcalc` binary, or the Chromaprint library via FFI) are grouped by `FingerprintClusterer`; matching clusters across episodes yield intro/outro candidates with a confidence score |
 

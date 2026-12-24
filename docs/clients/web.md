@@ -264,6 +264,7 @@ Using the Hub is the recommended way to access your server remotely, because the
 
 ## Next Steps
 
+- [Casting](./casting.md) — send what you are watching to a Chromecast, AirPlay, Roku or DLNA device
 - [Mobile app](./mobile.md) — iOS and Android
 - [Windows client](./windows.md) — desktop app with system tray and media key support
 - [First run](../first-run.md) — create the first account (it becomes the administrator) on the login page

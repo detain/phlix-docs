@@ -52,3 +52,8 @@ The app inherits schema-driven settings from the server. Local preferences (wind
 
 - SmartScreen warnings may appear on first run if code signing is not configured (W4.10)
 - Auto-update requires signing certificates (W4.9 blocked on W4.10)
+
+## Next Steps
+
+- [Casting](./casting.md) — the cast button in the portal player the app hosts
+- [Web portal](./web.md) — the same player in any browser

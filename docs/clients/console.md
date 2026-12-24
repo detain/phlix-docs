@@ -180,6 +180,7 @@ If posters appear as text characters instead of images:
 
 ## Next Steps
 
+- [Casting](./casting.md) — what the `C` key can reach, and why a device may not appear
 - [Windows client](./windows) — native desktop app with system tray
 - [Samsung Tizen](./tizen) — Smart TV app
 - [Mobile](./mobile) — iOS & Android streaming

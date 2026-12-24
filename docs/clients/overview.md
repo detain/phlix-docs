@@ -20,6 +20,10 @@ Phlix is available on a wide range of platforms — from living-room TVs to phon
 | [Samsung Tizen](./tizen) | Smart TV app | For Samsung Smart TVs |
 | [Console](./console) | Terminal TUI | Full-window terminal client |
 
+## Casting
+
+Every app that plays video can hand the current item to a device on your network — Chromecast, AirPlay, Roku or DLNA. See [Casting to Your TV](./casting.md) for which families each app offers and why a device you can see may still refuse to play.
+
 ## Skip Button
 
 Phlix supports the [Skip Button protocol](../developers/skip-button-integration-brief) for hands-free navigation during intros and recaps.

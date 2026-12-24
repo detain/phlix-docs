@@ -83,6 +83,7 @@ To switch servers later, sign out and back in (the picker returns). To go back t
 
 ## Next Steps
 
+- [Casting](./casting.md) — your Roku box as a cast target from another Phlix app
 - [Tizen](./tizen.md) — Samsung Smart TV app
 - [Windows client](./windows.md) — desktop client with additional features
 - [First run](../first-run.md) — create the first account (it becomes the administrator) via a browser

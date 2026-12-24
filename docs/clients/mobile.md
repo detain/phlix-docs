@@ -90,6 +90,7 @@ Over `http://` your login and tokens cross the wire in cleartext, so never use t
 
 ## Next Steps
 
+- [Casting](./casting.md) — send what you are watching to a Chromecast, AirPlay, Roku or DLNA device
 - [Web portal](./web.md) — access from any browser without installing software
 - [Roku](./roku.md) — living room streaming on Roku devices
 - [Tizen](./tizen.md) — Samsung Smart TV app

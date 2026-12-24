@@ -363,6 +363,7 @@ export default defineConfig({
             { text: 'Roku Channel', link: '/clients/roku' },
             { text: 'Windows App', link: '/clients/windows' },
             { text: 'Web Portal', link: '/clients/web' },
+            { text: 'Casting', link: '/clients/casting' },
             { text: 'DLNA / Play To', link: '/clients/dlna' },
             { text: 'Console', link: '/clients/console' },
           ]

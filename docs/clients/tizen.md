@@ -88,6 +88,7 @@ For automated or kiosk-style deployments, you can embed the server URL at build 
 
 ## Next Steps
 
+- [Casting](./casting.md) — cast from the web portal player the Tizen app embeds
 - [Roku](./roku.md) — alternative living room streaming platform
 - [Windows client](./windows.md) — desktop app with system tray and media key support
 - [Live TV](../advanced/live-tv.md) — watch live television through the Phlix app

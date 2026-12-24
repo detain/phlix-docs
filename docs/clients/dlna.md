@@ -33,6 +33,7 @@ curl -s -H "Authorization: Bearer $TOKEN" \
 
 ## See Also
 
+- [Casting](./casting.md) — sending an item from a Phlix app *to* a DLNA renderer (Play To)
 - [DLNA Server](../advanced/dlna.md) — complete DLNA server documentation
 - [Privacy & Security](../privacy-security.md) — DLNA port 1900/UDP security considerations
 - [First Run](../first-run.md) — initial server setup

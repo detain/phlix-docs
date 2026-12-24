@@ -96,9 +96,17 @@ async function mountTheme(): Promise<Harness> {
   const activeLink = fakeEl()
   const staleMarked = fakeEl({ attrs: { 'aria-current': 'page' } })
   const overflowTable = fakeEl({ scrollWidth: 900, clientWidth: 500 })
+  // Seeded to OVERFLOW on purpose: a wrapped table whose box is smaller than
+  // its content is the only shape that pins both halves of the theme's
+  // .table-scroll branch — the strip of the stale tabindex AND the `continue`
+  // that keeps the overflow heuristic from re-adding one. With a zero-size
+  // box the plain non-overflow arm would remove the attribute anyway, so the
+  // "never re-added" claim would be unfalsifiable (r1 minor).
   const wrappedTable = fakeEl({
     attrs: { tabindex: '0' },
     closest: fakeEl(), // answers .closest('.table-scroll')
+    scrollWidth: 900,
+    clientWidth: 500,
   })
   const plainTable = fakeEl({ scrollWidth: 500, clientWidth: 500 })
   const requestedSelectors: string[] = []

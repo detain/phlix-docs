@@ -13,6 +13,14 @@ name: Docs
 # landing-parity tests in npm test (tests/nav-census.test.ts,
 # tests/landing-parity.test.ts). External links are therefore accepted as
 # rot-tolerant: reviewed when a reader reports one, never polled by CI.
+# One carve-out recorded explicitly: the eight first-party hub.phlix.app
+# references (docs/hub/*.md and the /hub/ sidebar link in
+# docs/.vitepress/config.ts) point at THIS estate's own hosted Hub, so their
+# availability is ours to fix — but they are accepted under the same decision,
+# not polled: nothing in this repo's CI or the hub repo's checks probes the
+# live host, and an outage would surface as a reader report like any other
+# rot. If that changes, the scheduled-job branch of the acceptance replaces
+# this sentence.
 on:
   push:
     branches: [master]

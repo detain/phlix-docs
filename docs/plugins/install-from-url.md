@@ -72,7 +72,7 @@ curl -sS -X DELETE https://phlix.example.com/api/v1/admin/plugins/my-plugin \
 Try the install flow on a fresh server using the reference plugin:
 
 ```text
-https://raw.githubusercontent.com/detain/phlix-plugin-example/main/plugin.json
+https://raw.githubusercontent.com/detain/phlix-plugin-example/master/plugin.json
 ```
 
 Steps: paste → Install → toggle Enable → confirm in the plugins table. The reference plugin (`phlix-plugin-example`) is a minimal `metadata-provider` that returns `{"title": "Hello, World"}` for a known fixture path — safe to install on any environment.

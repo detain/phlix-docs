@@ -612,7 +612,7 @@ With the plugin admin UI from A.5 enabled, paste this URL into
 **Admin → Plugins → Install from URL** and click **Install**:
 
 ```text
-https://raw.githubusercontent.com/detain/phlix-plugin-example/main/plugin.json
+https://raw.githubusercontent.com/detain/phlix-plugin-example/master/plugin.json
 ```
 
 Or via the JSON API:
@@ -623,7 +623,7 @@ TOKEN="…your admin bearer token…"
 curl -sS -X POST https://phlix.example.com/api/v1/admin/plugins/install \
      -H "Authorization: Bearer $TOKEN" \
      -H "Content-Type: application/json" \
-     -d '{"url": "https://raw.githubusercontent.com/detain/phlix-plugin-example/main/plugin.json"}'
+     -d '{"url": "https://raw.githubusercontent.com/detain/phlix-plugin-example/master/plugin.json"}'
 ```
 
 After install, flip the toggle for `phlix-plugin-example` in the

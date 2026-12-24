@@ -142,7 +142,7 @@ curl -sS -X POST https://media.example.com/api/v1/admin/auth-providers/github/co
   -H "Authorization: Bearer $ADMIN_TOKEN" \
   -H 'Content-Type: application/json' \
   -d '{"client_id":"Iv1.abc123","client_secret":"…","scopes":"read:user user:email"}'
-# → {"message":"Settings saved successfully","configured":true}
+# → {"message":"Settings updated","configured":true}
 
 # 2. Bring it live (no restart needed).
 curl -sS -X POST https://media.example.com/api/v1/admin/auth-providers/github/enable \

@@ -1519,14 +1519,14 @@ Install a plugin from a `plugin.json` manifest URL.
 
 ---
 
-### DELETE /api/v1/admin/plugins/`{id}`
+### DELETE /api/v1/admin/plugins/`{name}`
 
 Uninstall a plugin by name.
 
 **Auth:** Required (admin Bearer token)
 
 **Parameters:**
-- `id` (path) — Plugin name
+- `name` (path) — Plugin name
 
 **Response 204:** Plugin removed
 

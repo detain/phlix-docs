@@ -31,10 +31,15 @@ Core server and worker settings.
 ```php
 'worker' => [
     'count'        => 'auto',          // 'auto' = CPU core count; integer for fixed count
-    'stdout_file'  => '/var/phlix/logs/stdout.log',  // Workerman process stdout
     'pid_file'     => '/var/run/phlix/pid',          // PID file path
 ],
 ```
+
+There is deliberately **no** `stdout_file` key (`config/server.php`, R14-06 note):
+Workerman's stdout capture stays unset so the systemd unit and the container
+runtime can route raw process stdout to the journal — redirecting it into a repo
+file would mute both. Application-level logs go through Monolog (see
+`PHLIX_LOG_STDOUT` / `PHLIX_LOG_LEVEL` in [env vars](env-vars.md)).
 
 ### Process
 
@@ -286,13 +291,20 @@ Hub pairing, heartbeat, and public hostname configuration.
 'heartbeat_interval' => (int)(getenv('PHLIX_HUB_HEARTBEAT_INTERVAL') ?: 60),  // Seconds (30–3600)
 'enrollment_token_ttl' => 7 * 86400,                               // 7 days
 'jwks_cache_ttl'     => 900,                                       // 15 minutes
-'key_path'           => __DIR__ . '/hub-server-key.pem',            // Server identity key (Ed25519)
+'key_path'           => EnvConfig::nullableText('PHLIX_HUB_KEY_PATH'),  // Server identity key (Ed25519); null = resolution chain
 'config_dir'         => __DIR__,
 'subdomain_auto_claim' => (bool)(getenv('PHLIX_SUBDOMAIN_AUTO_CLAIM') ?: true),
 'tls_enabled'        => $tlsEnabled,                                // Derived from PHLIX_TLS_ENABLED env
 'domain'             => $domain ?: 'phlix.media',                   // Base domain for *.phlix.media subdomains
 'public_url'         => /* derived */ '',                           // Advertised public hostname during pairing
 ```
+
+`key_path` is env-sourced: `PHLIX_HUB_KEY_PATH` (see [env vars](env-vars.md)).
+When unset — the shipped default since SH-019, which removed every default key
+from the git tree — `Phlix\Hub\Ed25519KeyManager::resolveKeyPath()` resolves the
+path: a pre-existing **legacy** `config/hub-server-key.pem` (compat probe so
+installs paired before SH-019 keep their identity) first, then the default
+`var/hub-server-key.pem`. Provision the key with the generator; do not commit one.
 
 `hub-server-key.pem` may be either the app's native
 `-----BEGIN ED25519 PRIVATE KEY-----` format or a standard PKCS#8 Ed25519 key

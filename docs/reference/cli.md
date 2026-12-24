@@ -460,7 +460,10 @@ Heartbeat loop has been started in the background.
 
 **Behavior:**
 
-1. Generates (or loads existing) Ed25519 keypair from `config/hub-server-key.pem`.
+1. Resolves the Ed25519 keypair path via `Phlix\Hub\Ed25519KeyManager::resolveKeyPath()`
+   — `PHLIX_HUB_KEY_PATH` (the `hub.key_path` config seam) first, then a pre-existing
+   legacy `config/hub-server-key.pem`, then the default `var/hub-server-key.pem` —
+   and generates the keypair there if none exists yet.
 2. Sends a claim request to `POST <hub-url>/api/v1/server-claims/new`.
 3. Displays the returned claim code for the operator to enter on the Hub's web portal.
 4. Polls `GET <hub-url>/api/v1/server-claims/{claimId}` every 2 seconds.

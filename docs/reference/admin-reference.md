@@ -99,7 +99,6 @@ return [
     ],
     'worker' => [
         'count' => 'auto',       // 'auto' = CPU core count, or integer
-        'stdout_file' => __DIR__ . '/../.logs/stdout.log',
         'pid_file' => '/var/run/phlix/pid',
     ],
     'process' => [
@@ -113,7 +112,9 @@ return [
 - `server.port` — default `8096`. There is no environment-variable override; edit
   this value (or install with `scripts/install.sh --http-port PORT`) and restart.
 - `worker.count` — Workerman process count. `auto` = CPU core count.
-- `worker.stdout_file` — Workerman master process stdout/stderr redirect.
+- There is no `worker.stdout_file` key (R14-06): Workerman's stdout capture stays
+  unset so the systemd unit / container runtime routes raw process stdout to the
+  journal. Application logs go through Monolog (`PHLIX_LOG_STDOUT`).
 
 ### config/database.php
 
@@ -199,7 +200,7 @@ return [
     'heartbeat_interval' => (int)(getenv('PHLIX_HUB_HEARTBEAT_INTERVAL') ?: 60),
     'enrollment_token_ttl' => 7 * 86400,
     'jwks_cache_ttl' => 900,
-    'key_path' => __DIR__ . '/hub-server-key.pem',
+    'key_path' => EnvConfig::nullableText('PHLIX_HUB_KEY_PATH'),  // null = resolution chain: legacy config/hub-server-key.pem, else var/hub-server-key.pem
     'subdomain_auto_claim' => (bool)(getenv('PHLIX_SUBDOMAIN_AUTO_CLAIM') ?: true),
     'tls_enabled' => (bool)(getenv('PHLIX_TLS_ENABLED') ?: true),
     'domain' => getenv('PHLIX_DOMAIN') ?: 'phlix.media',
@@ -212,7 +213,7 @@ return [
 
 ### Other config files
 
-- `config/backups.php` — backup destination, retention, and schedule.
+- `config/backup.php` — backup destination, retention, and schedule.
 - `config/relay.php` — relay tunnel WSS URL, ping interval/timeout.
 - `config/port-forward.php` — UPnP/IGD discovery settings, STUN server/port.
 - `config/hwaccel_profiles.php` — per-quality-tier CRF (`23`/`28`) and codec (`libx264`/`libx265`).

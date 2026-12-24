@@ -237,7 +237,7 @@ See [`docs/hub/requests.md`](../hub/requests.md) for the full media-request work
 | ------------------------------ | ---------------------------------- | ----------- |
 | `PHLIX_RELAY_ENABLED`          | `0`                                | When truthy (`1`, `true`, `yes`, `on`) enables the persistent relay tunnel to the Hub. **A stored enrollment auto-enables the tunnel on its own** — once the server is paired with a Hub, the presence of that enrollment is sufficient and this var is not needed (see `RelayConfig::withAutoEnable()`); set it truthy to force the tunnel on without waiting on enrollment. An operator kill-switch (`PHLIX_RELAY_DISABLED` / the persisted `relay-control.json` flag) still wins. See `Phlix\Hub\RelayConfig` and `config/relay.php`. |
 | `PHLIX_RELAY_DISABLED`         | _unset_ (not disabled)             | Operator kill-switch. When truthy (`1`, `true`, `yes`, `on`) the relay-tunnel fork **does not start the tunnel at all** — it overrides a stored enrollment's auto-enable. Read by `Phlix\Hub\RelayTunnelBoot` (via `EnvConfig::boolValue`, E-04 grammar: unset/empty/junk answer not-disabled, values trimmed and case-folded); the persisted twin is the `relay-control.json` flag written by the admin Disable control, and either lever suppresses the boot. When suppressed the fork writes an honest "disabled" state to `relay-tunnel.state.json`, so `/api/v1/health/relay` and the admin relay status report "down, because you disabled it". Takes effect on the next (graceful) reload. See `Phlix\Hub\RelayTunnelBoot` and `Phlix\Hub\RelayStateStore`. |
-| `PHLIX_RELAY_HUB_URL`          | `wss://hub.example.com/api/v1/servers/{id}/relay` | WebSocket URL of the Hub relay endpoint. `{id}` is replaced with the server's UUID from enrollment. See `Phlix\Hub\RelayConsumer` and `config/relay.php`. |
+| `PHLIX_RELAY_HUB_URL`          | `''` (empty)                   | Legacy hub relay endpoint template (config key `relay.hub_wss_url`). The multiplexed tunnel does **not** connect here: the URL is normally derived from the enrollment's `hub_base_url` (`RelayConfig::withAutoEnable()`); this value is used only to derive the hub **host** when no explicit `PHLIX_RELAY_HUB_WS_URL` is set. `{id}` is replaced with the server's UUID from enrollment. See `Phlix\Hub\RelayConfig` and `config/relay.php`. |
 | `PHLIX_RELAY_HUB_WS_URL`       | _empty_ (derived from enrollment)  | Explicit hub server-tunnel WS endpoint (config key `relay.hub_relay_ws_url`). **Highest-precedence override** — when empty the URL is derived from the enrollment's `hub_base_url` at start time. The transport keys off the scheme: a `ws://` URL is plaintext, a `wss://` URL is TLS. If you set a `wss://` URL here, also set `PHLIX_RELAY_TLS=1` so the cert/verify vars apply. See `Phlix\Hub\RelayConfig` and `config/relay.php`. |
 | `PHLIX_RELAY_TLS`              | `false`                            | When truthy (`1`, `true`, `yes`, `on`) the *derived* relay scheme becomes `wss://` and the tunnel connects with TLS. **Default is `false` (plaintext `ws://`)**, mirroring the Hub's `HUB_RELAY_TLS` default — the Hub relay listener (`:8802`) is plaintext unless `HUB_RELAY_TLS=true` is set on the Hub. A TLS relay deploy requires **both** `PHLIX_RELAY_TLS=1` here **and** `HUB_RELAY_TLS=true` on the Hub. Independent of the server's public HTTP TLS. Config key `relay.relay_tls`. See `Phlix\Hub\RelayConfig` and `config/relay.php`. |
 | `PHLIX_RELAY_TLS_VERIFY`       | `true`                             | Whether to verify the Hub's presented relay TLS certificate. Default is secure (on). Set to `0`/`false` to accept a self-signed hub relay cert (`verify_peer=false` + `allow_self_signed=true`, mirroring the Hub's permissive relay server context). Production should use a CA-signed cert and leave verification on. Config key `relay.relay_tls_verify`. See `Phlix\Hub\RelayConfig` and `config/relay.php`. |
@@ -261,12 +261,15 @@ See [`docs/hub/requests.md`](../hub/requests.md) for the full media-request work
 | `PHLIX_STUN_SERVER`          | `stun.l.google.com` | STUN server hostname for discovering the server's public IP address. See `Phlix\Network\StunClient` and `config/port-forward.php`. |
 | `PHLIX_STUN_PORT`            | `19302`       | STUN server port. See `Phlix\Network\StunClient` and `config/port-forward.php`. |
 
-::: warning The port-forwarding default does not match the port the server listens on
-`PHLIX_EXTERNAL_PORT` defaults to `32400` and is used as **both** the external and
-the internal port of the UPnP/NAT-PMP mapping — the router is told to forward
-WAN `32400` to `<server-lan-ip>:32400`. phlix-server listens on **`8096`**
-(`config/server.php` `server.port`), so with both defaults left alone the mapping
-points at a port nothing is bound to and direct remote access will not work.
+::: warning Port forwarding is opt-in — and its default port does not match the server's
+Automatic port forwarding **ships off** (`PHLIX_PORT_FORWARD_AUTO=0`,
+`PHLIX_UPNP_ENABLED=0`): a fresh install never asks the router to publish a port.
+When you **do** opt in, note that `PHLIX_EXTERNAL_PORT` defaults to `32400` and is
+used as **both** the external and the internal port of the UPnP/NAT-PMP mapping —
+the router is told to forward WAN `32400` to `<server-lan-ip>:32400`.
+phlix-server listens on **`8096`** (`config/server.php` `server.port`), so with
+both defaults left alone the mapping points at a port nothing is bound to and
+direct remote access will not work.
 
 Set `PHLIX_EXTERNAL_PORT` to the port the server actually listens on:
 

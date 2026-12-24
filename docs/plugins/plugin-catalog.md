@@ -268,19 +268,10 @@ your own risk.
 
 ## Plugin Types
 
-| Type | Description |
-|------|-------------|
-| `metadata-provider` | Provides movie/TV show metadata (TMDB, TVDB, etc.) |
-| `auth-provider` | External authentication (OIDC, LDAP, SAML, passkeys) |
-| `scrobbler` | Scrobbles watched content to third-party services |
-| `transcoder` | Alternative transcoding pipelines |
-| `storage` | Cloud storage backends |
-| `ui-theme` | Web portal visual themes |
-| `dlna` | DLNA/Digital Media Server features |
-| `syncplay` | SyncPlay replacement for synchronized viewing |
-| `livetv` | Live TV / DVR functionality |
-| `analytics` | Usage analytics and reporting |
-| `admin-plugin` | Admin UI enhancements |
+The valid `type` values are the eleven cases of the
+`Phlix\Shared\Plugin\ManifestType` enum, documented with their meanings in
+[manifest.md](./manifest.md#plugin-types-type-enum) — that table is the
+single source of truth for plugin types, so it is not duplicated here.
 
 ## Plugin Manifest Reference
 

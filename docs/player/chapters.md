@@ -11,30 +11,49 @@ Phlix supports video chapters, trickplay thumbnails, chapter markers in the play
 
 ### Supported Formats
 
-Chapters are extracted from multiple container formats:
+Chapters are read from the container's chapter metadata with **ffprobe**. The same command works for every supported container — FFmpeg reads MKV, MP4 (including `chpl`-atom chapters) and WebM chapter tracks natively:
 
 | Container | Method | Notes |
 |------------|--------|-------|
-| MKV | mkvmerge | Binary chapter atoms |
-| MP4/M4A/M4B | mp4 chpl atom | Native MP4 chapter support |
-| WebM | Matroska spec | WebM containers |
+| MKV | `ffprobe -show_chapters` | Matroska chapter atoms |
+| MP4/M4A/M4B | `ffprobe -show_chapters` | Native MP4 chapter support (`chpl` atom) |
+| WebM | `ffprobe -show_chapters` | WebM containers |
 
-### Extraction Tools
+### The Extraction Command
 
-#### mkvmerge (MKV)
-
-```bash
-mkvmerge --identify video.mkv
-mkvextract tracks video.mkv 0:chapters.xml
-```
-
-#### chromaprint (Audio Fingerprinting)
-
-For files without embedded chapters, chromaprint can detect chapter boundaries based on audio fingerprints:
+`ChapterMarkerService` (server-side) runs one deadline-wrapped probe per file:
 
 ```bash
-chromaprint --verbose --file video.mkv fingerprint.txt
+timeout -k 2 10 ffprobe -v quiet -print_format json -show_chapters video.mkv
 ```
+
+The `timeout -k` wrapper gives the probe a 10-second deadline with a 2-second
+SIGTERM-to-SIGKILL grace — the same budget as the format probe in
+`FfmpegRunner::probe()` — so a wedged ffprobe can never park a worker.
+
+The JSON `chapters` array is parsed into marker objects, each carrying:
+
+| Field | Meaning |
+|-------|---------|
+| `start_seconds` | Chapter start time in seconds |
+| `end_seconds` | Chapter end time in seconds |
+| `title` | Chapter title (`null` when the chapter is untitled) |
+
+When ffprobe returns no chapters (or the file cannot be probed), extraction
+yields an empty list — a file simply has no chapters, and no error surfaces.
+
+### Storage
+
+Extracted chapters are persisted per item in the `media_items.chapters_json`
+column. Clients read them back through the media API; see
+[Chapter JSON Storage](#chapter-json-storage) below.
+
+::: warning Not shipped: mkvmerge / mkvextract
+Earlier drafts of this page described chapter extraction via the
+`mkvmerge --identify` / `mkvextract` CLI tools. Phlix does **not** shell out to
+mkvtoolnix — all container chapter reads go through the single ffprobe command
+above.
+:::
 
 ## Trickplay Sprite Sheet Generation
 
@@ -42,27 +61,55 @@ Trickplay provides visual scrubbing previews in the player timeline.
 
 ### Specifications
 
+These values are the `FfmpegRunner` constants that drive generation:
+
 | Parameter | Value |
 |-----------|-------|
-| Thumbnail size | 360×90 pixels |
-| Tiles per row | 10 |
-| JPEG quality | 80% |
+| Thumbnail size | 160×90 pixels |
+| Tiles per row (columns) | 6 |
+| Row width | 960 px (6 × 160) |
+| Default thumbnail count | 60 (a 6×10 grid) |
+| Grid margin / padding | 2 px / 1 px |
 | Format | JPEG sprite sheet |
+
+The thumbnail count must be a whole number of grid rows (a multiple of 6);
+other counts are refused so a sheet is never published with black cells.
 
 ### Generation Pipeline
 
-1. **Extract frame** at each tick interval
-2. **Resize** to 360×90 pixels
-3. **Compress** as JPEG at quality 80
-4. **Composite** into sprite sheet (10 tiles × N rows)
+1. **Probe** the item duration and derive the sampling interval
+   (`duration / count`).
+2. **Sample** one frame per interval, at the interval **midpoint**
+   (`(i + 0.5) × interval`).
+3. **Scale** each frame to 160×90.
+4. **Tile** into a 6-column sheet (`tile` filter, 2 px margin, 1 px padding)
+   and write a single JPEG.
+
+The sprite pass shares one decode with the Roku BIF branch when both are
+requested (the `fps` sampler sits after the decoder, so frames cannot be
+skipped before sampling).
+
+### Artefacts
+
+Each pass writes into the item's trickplay directory:
+
+| File | Contents |
+|------|----------|
+| `sprite.jpg` | The tiled JPEG sheet |
+| `timeline.json` | One entry per thumbnail: `time` (the sampled instant, seconds), `x`/`y` (pixel offset within the sheet), `generation` |
+| `sprite.gen` | The pass's generation token |
+
+The `generation` token is stamped identically into `sprite.gen`, every
+timeline entry and the BIF; an artefact set whose tokens disagree is treated
+as incomplete and the pass publishes nothing.
 
 ### Sprite Sheet Layout
 
 ```text
-[row 0: ticks 0-9]   (3600×90)
-[row 1: ticks 10-19] (3600×90)
+[row 0: thumbs 0-5]   (960×90)
+[row 1: thumbs 6-11]  (960×90)
 ...
-[row N: remaining]    (3600×90)
+[row N: remaining]    (960×90)
 ```
 
 ### API Usage
@@ -71,7 +118,8 @@ Trickplay provides visual scrubbing previews in the player timeline.
 GET /api/v1/media/{id}/trickplay
 ```
 
-Returns sprite sheet URL and metadata.
+Returns the sprite sheet URL and timeline metadata. Sprite and timeline bytes
+are served under the `/trickplay/{itemId}/` routes.
 
 ## Chapter Markers in Player Timeline
 
@@ -88,7 +136,8 @@ Chapter markers appear as **clickable dots** on the player timeline:
 
 1. **Hover** — Tooltip shows chapter title and start time
 2. **Click** — Seek to chapter start position
-3. **Scrub indicator** — Current position shown relative to chapters
+3. **Scrub indicator** — Current position shown relative to chapters, using
+   the trickplay timeline to pick the thumbnail for the hovered time
 
 ### Timeline Integration
 
@@ -130,6 +179,8 @@ Press the **chapters button** (or `C` key) to open the chapter list overlay:
 
 ### Marker Structure
 
+Detected candidates carry a confidence score alongside the segment bounds:
+
 ```json
 {
   "intro": {
@@ -145,29 +196,43 @@ Press the **chapters button** (or `C` key) to open the chapter list overlay:
 }
 ```
 
+The player-facing skip spec (`SkipButtonSpec`) exposes only the resolved
+bounds: `skip_intro_start` / `skip_intro_end` / `skip_outro_start` /
+`skip_outro_end`, each `null` when that segment was not detected.
+
 ### Detection Sources
 
-| Source | Priority | Format |
-|--------|----------|--------|
-| EDL (Comskip) | 1 | `start end 3` (commercial type) |
-| Embedded chapters | 2 | Container-specific |
-| Audio fingerprint | 3 | chromaprint analysis |
-| ML detection | 4 | Intro/outro model |
+| Source | Used for | How |
+|--------|----------|-----|
+| Comskip EDL | Commercials in live/recorded TV | `ComskipRunner` executes Comskip; `ComskipEdlParser` reads the EDL (`start end category type`, type `3` = commercial), ignoring segments shorter than the configured minimum (default 30 s) |
+| Embedded chapters | Chapter navigation | The ffprobe pass described in [Chapter Extraction](#chapter-extraction) |
+| Fingerprint clustering | Intro/outro segments | Per-episode audio fingerprints (`fpcalc` binary, or the Chromaprint library via FFI) are grouped by `FingerprintClusterer`; matching clusters across episodes yield intro/outro candidates with a confidence score |
+
+Candidates are stored in `media_items.metadata_json` by the background
+detector worker and promoted to the formal marker columns per item
+(`promoteCandidates`) or per show (`promoteShowMarkers`).
+
+::: warning Not shipped
+- **ML model detection** — intro/outro detection is fingerprint clustering,
+  not a machine-learning model. No model inference runs in Phlix.
+- **A "Confidence >= 70%" display gate** — candidate confidence is stored,
+  but the server applies no 70% threshold to showing skip buttons; a button
+  appears whenever the marker bounds are present.
+:::
 
 ### Skip Button Behavior
 
-The player shows **Skip Intro** or **Skip Outro** buttons when:
+The player shows **Skip Intro** or **Skip Outro** when:
 
-1. Position is within the skip range
-2. User hasn't already skipped this segment
-3. Confidence >= 70%
+1. Playback position is within the marker's skip range
+2. The user hasn't already skipped this segment
 
 ### Button Actions
 
 | Button | Action | State |
 |--------|--------|-------|
-| Skip Intro | Seek to `intro.end` | Shown during intro |
-| Skip Outro | Seek to end - 5s | Shown during outro |
+| Skip Intro | Seek to `skip_intro_end` | Shown during intro |
+| Skip Outro | Seek past `skip_outro_end` | Shown during outro |
 | Skip | Mark as "skipped", seek | User preference |
 
 ## Player Integration
@@ -196,6 +261,8 @@ Chapter support on mobile uses the same API with platform-specific UI:
 
 ### Chapter JSON Storage
 
+Chapters are persisted in the item's `chapters_json` column in this shape:
+
 ```json
 {
   "chapters": [
@@ -217,4 +284,4 @@ Chapter support on mobile uses the same API with platform-specific UI:
 
 - [Comskip / Live](/developers/comskip-live) — Commercial detection
 - [Chromaprint](/developers/chromaprint) — Audio fingerprinting
-- [Intro/Outro Detection](/developers/intro-outro-detection) — ML-based marker detection
+- [Intro/Outro Detection](/developers/intro-outro-detection) — Fingerprint-cluster marker detection

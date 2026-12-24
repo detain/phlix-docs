@@ -33,16 +33,29 @@ What a profile has of its own:
   Maya's half-watched show doesn't follow Sam to the bedroom.
 - **A content-rating cap** — set from Admin → Users → Profiles (see below).
 - **Optional bedtime windows, tag blocks, and stream limits** — on the Parental Controls
-  page, whose tabs are *Schedules*, *Tags*, and *Stream Limits*. (It's currently a
-  direct-URL page, not a menu item — the linked guide tells you how to open it.) See
-  [Parental & Session Controls](advanced/parental-controls.md).
+  page, whose tabs are *Schedules*, *Tags*, and *Stream Limits*. (The account menu
+  carries a **Parental Controls** entry, but it's **admin-only** today — a non-admin
+  needs an admin to open the page for their profile; the linked guide covers the
+  details.) See [Parental & Session Controls](advanced/parental-controls.md).
 
 What a profile does **not** have: its own password. Profiles sit inside one account;
 anyone who can open the app can tap any profile. There is a PIN you can set per profile
-(Admin → Users, 4 or 6 digits), but be honest with yourself about what it does today:
-**no shipping app actually asks for the PIN when switching profiles.** The PIN is stored
-and can be verified by the API, yet the web, mobile, Roku, Tizen and console clients
-never prompt for it. Treat it as a placeholder for future enforcement, not a lock.
+(Admin → Users, 4 or 6 digits), and whether an app asks for it when switching profiles
+depends on the client:
+
+| Client | Asks for the PIN on profile switch? |
+|---|---|
+| **Web** | Yes — switching to another profile opens a PIN prompt first; a profile with no PIN set passes straight through. |
+| **Mobile** | Yes — profiles shown as *PIN protected* open a PIN sheet that the server verifies before the switch runs. |
+| **Roku** | Yes — every switch to another profile is pre-gated by a server-verified PIN prompt. |
+| **Tizen TV / Windows** | Yes — they run the same shared web UI, so the web prompt applies there too. |
+| **Console (TUI)** | No — it manages profiles and their PINs from the admin side only; it has no profile-switch ceremony to gate. |
+
+One honest caveat: the prompt is a **UX gate, not a lock**. The server stores the PIN
+and verifies it on request (`POST /profiles/{id}/pin/verify`), but its switch endpoint
+does not itself require the PIN — so the prompt keeps a household member out of a
+profile through the apps, not someone willing to call the API directly. Treat it as a
+speed bump, not a security boundary.
 
 ::: tip Deleting
 Every account keeps at least one profile — the last one cannot be deleted. Deleting any

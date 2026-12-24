@@ -86,12 +86,16 @@ Phlix uses **Levenshtein distance** for fuzzy title matching to handle typos and
 
 ### Example Matches
 
+<div class="table-scroll" role="region" aria-label="Fuzzy title matching examples" tabindex="0">
+
 | Query | Title | Distance | Match |
 |--------|-------|----------|-------|
-| `taron` | "Tarzan" | 2 | ✅ |
-| `batmann` | "Batman" | 2 | ✅ |
-| `x-men 92` | "X-Men '92" | 3 | ✅ |
-| `star trek ds9` | "Star Trek: Deep Space Nine" | 5 | ❌ |
+| `taron` | "Tarzan" | 2 | ✅ Yes |
+| `batmann` | "Batman" | 2 | ✅ Yes |
+| `x-men 92` | "X-Men '92" | 3 | ✅ Yes |
+| `star trek ds9` | "Star Trek: Deep Space Nine" | 5 | ❌ No |
+
+</div>
 
 ### API Usage
 

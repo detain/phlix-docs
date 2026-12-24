@@ -11,7 +11,7 @@ import './style.css'
 
 /**
  * Accessibility enhancements applied to the rendered DOM (phlix-docs-059,
- * -060, -090). The default theme expresses these states only as classes or
+ * -060, -065, -090). The default theme expresses these states only as classes or
  * brand colour, which Safari/VoiceOver users and keyboard users cannot use:
  *
  * - the skip link targets #VPContent, a plain non-focusable div (WCAG 2.4.1);
@@ -85,9 +85,20 @@ function announceCurrentPageLinks(): void {
  * becomes focusable (tabindex="0") so the keyboard can scroll it; the
  * :focus-visible ring lives in style.css. Tables that stop overflowing (for
  * example after a window resize to a wider viewport) lose the tabindex.
+ * phlix-docs-065: a table wrapped in a static .table-scroll region is not the
+ * scroll box — its wrapper is, and the wrapper already carries
+ * role="region" + aria-label + tabindex="0" from the markdown source. The
+ * inner table is stripped of tabindex (VitePress emits tabindex="0" on the
+ * rendered table itself) so the region is exactly one tab stop, not two.
  */
 function makeScrollableTablesFocusable(): void {
   for (const table of document.querySelectorAll('.vp-doc table')) {
+    if (table.closest('.table-scroll')) {
+      if (table.hasAttribute('tabindex')) {
+        table.removeAttribute('tabindex')
+      }
+      continue
+    }
     const overflowing = table.scrollWidth > table.clientWidth
     if (overflowing && table.getAttribute('tabindex') !== '0') {
       table.setAttribute('tabindex', '0')

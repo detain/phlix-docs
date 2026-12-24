@@ -183,7 +183,7 @@ missing extension fail the build rather than the runtime
 So there were two independent reasons a photo scan produced no EXIF, and it matters
 which one applied:
 
-| | |
+| Scenario | What actually happens |
 |---|---|
 | **Why no EXIF is extracted** | The harvester is not called. This is the operative reason, and it is unchanged by S314. |
 | **What would have happened if it *were* called, pre-S314** | An immediate fatal `Error: Call to undefined function exif_read_data()` on the first JPEG. |

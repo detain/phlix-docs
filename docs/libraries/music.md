@@ -151,12 +151,16 @@ the files and re-parents them; it fetches nothing from any provider.
 The two actions differ in exactly one thing — **which files get opened** — and for
 a music library that difference is everything.
 
-| | **Scan** | **Rescan** |
+<div class="table-scroll" role="region" aria-label="Scan versus rescan comparison" tabindex="0">
+
+| Aspect | **Scan** | **Rescan** |
 |---|---|---|
 | Files opened | Usually only those whose `(mtime, size)` changed since the last scan — but see [when the skip does not fire](#when-a-plain-scan-still-opens-every-file) | **Every** file, always |
 | Repairs a track filed under the wrong album/artist after a retag | ❌ Not reliably | ✅ Yes |
 | Deletes items | No | No — it prunes **only** items whose source file is gone |
 | Cost on a large library | Usually minutes | Hours (see below) |
+
+</div>
 
 ### Rescan
 

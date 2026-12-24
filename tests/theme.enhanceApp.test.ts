@@ -17,6 +17,11 @@ const themePath = join(__dirname, '../docs/.vitepress/theme/index.ts')
 const stylePath = join(__dirname, '../docs/.vitepress/theme/style.css')
 const indexPath = join(__dirname, '../docs/index.md')
 const wsPlanPath = join(__dirname, '../docs/dev/relay/ws-multiplexer-plan.md')
+const librariesPath = join(__dirname, '../docs/libraries.md')
+const photosPath = join(__dirname, '../docs/libraries/photos.md')
+const booksPath = join(__dirname, '../docs/libraries/books.md')
+const musicPath = join(__dirname, '../docs/libraries/music.md')
+const deviceSessionsPath = join(__dirname, '../docs/advanced/device-sessions.md')
 // Pictographs, misc symbols/arrows, and variation selectors — the ranges
 // the decorative home-page icons and warning-markup emoji were drawn from.
 const EMOJI_RE = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/u
@@ -149,5 +154,68 @@ describe('Accessibility Enhancements (phlix-docs-059/060/090/091)', () => {
     expect(content).not.toMatch(/\*\*[\u{26A0}]/u)
     expect(content).toContain('::: warning Design conflict')
     expect(content).toContain('::: warning Server-side coordination required')
+  })
+})
+
+describe('Accessibility low cluster (phlix-docs-065)', () => {
+  it('text-3 gains AA-compliant overrides on the repo background surfaces', () => {
+    const content = readFileSync(stylePath, 'utf-8')
+    // The default #929295/#6a6a71 measured 3.10:1 light / 3.53:1 dark on the
+    // repo backgrounds; both overrides must hold >= 4.5:1 on every surface
+    // text-3 renders on (ratios pinned in the style.css comments).
+    expect(content).toContain('--vp-c-text-3: #6e6e73')
+    expect(content).toContain('--vp-c-text-3: #8e8e95')
+  })
+
+  it('the mount pass leaves statically wrapped tables to their region div', () => {
+    const content = readFileSync(themePath, 'utf-8')
+    // phlix-docs-065: .table-scroll wrappers carry role/aria-label/tabindex
+    // in the source, so the inner table must not also be focusable — the
+    // region is one tab stop. VitePress renders tabindex="0" on the table
+    // itself, so the pass strips it rather than merely skipping.
+    expect(content).toContain("table.closest('.table-scroll')")
+    expect(content).toMatch(/closest\('\.table-scroll'\)\)\s*\{[\s\S]*?table\.removeAttribute\('tabindex'\)/)
+  })
+
+  it('the style sheet defines the static table-scroll region', () => {
+    const content = readFileSync(stylePath, 'utf-8')
+    expect(content).toContain('.vp-doc .table-scroll {')
+    expect(content).toContain('overflow-x: auto;')
+    expect(content).toContain('.vp-doc .table-scroll:focus-visible')
+  })
+
+  it('status emoji columns carry text labels, never bare glyphs', () => {
+    const content = readFileSync(librariesPath, 'utf-8')
+    // A cell that is only an emoji announces nothing to a screen reader and
+    // conveys meaning by color alone (WCAG 1.1.1 / 1.4.1).
+    expect(content).not.toMatch(/\|\s*[\u{2705}\u{274C}]\s*\|/u)
+    expect(content).toContain('✅ Yes')
+    expect(content).toContain('❌ No')
+  })
+
+  it('the fuzzy-match example table is a static scroll region', () => {
+    const content = readFileSync(librariesPath, 'utf-8')
+    expect(content).toContain('<div class="table-scroll" role="region" aria-label="Fuzzy title matching examples" tabindex="0">')
+  })
+
+  it('no comparison table ships an all-empty header row', () => {
+    for (const path of [photosPath, booksPath]) {
+      const content = readFileSync(path, 'utf-8')
+      // A `| | |` header row gives every data cell no column name to read
+      // back; these two-column scenario tables now name both columns.
+      expect(content).not.toMatch(/^\|[\t ]*\|[\t ]*\|$/m)
+      expect(content).toContain('| Scenario | What actually happens |')
+    }
+  })
+
+  it('the wide comparison tables name their row-header column and wrap statically', () => {
+    const music = readFileSync(musicPath, 'utf-8')
+    expect(music).not.toMatch(/^\|[\t ]*\|\*\*/m)
+    expect(music).toContain('| Aspect | **Scan** | **Rescan** |')
+    expect(music).toContain('<div class="table-scroll" role="region" aria-label="Scan versus rescan comparison" tabindex="0">')
+    const sessions = readFileSync(deviceSessionsPath, 'utf-8')
+    expect(sessions).not.toMatch(/^\|[\t ]*\|Login session/m)
+    expect(sessions).toContain('| Aspect | Login session (this page) | Playback session |')
+    expect(sessions).toContain('<div class="table-scroll" role="region" aria-label="Login session versus playback session comparison" tabindex="0">')
   })
 })

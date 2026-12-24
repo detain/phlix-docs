@@ -204,7 +204,7 @@ missing extension fail the build rather than the runtime
 
 Two independent reasons, and it matters which one applies:
 
-| | |
+| Scenario | What actually happens |
 |---|---|
 | **Why no PDF metadata is extracted** | `harvestPdf()` is not called. This is the operative reason, and S314 does not change it. |
 | **What would have happened if it *were* called, pre-S314** | An immediate fatal `Error: Call to undefined function exif_read_data()` on the first PDF. |

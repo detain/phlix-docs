@@ -53,6 +53,22 @@
   --vp-c-bg-mute: #21262d;
 }
 
+/* Accessibility (phlix-docs-065): the default theme's text-3 stop (#929295
+   light / #6a6a71 dark) colors the external-link icon, code-block language
+   labels and line numbers, sidebar group carets and the search placeholder —
+   measured 3.10:1 on #ffffff and 3.53:1 on #0d1117, below the 4.5:1 AA floor.
+   These overrides restore AA on every surface text-3 actually renders on in
+   this repo (page bg, --vp-c-bg-alt #f6f6f7/#161618 for code blocks, sidebar
+   and inputs, plus the bg-soft/bg-mute tones) while keeping the
+   text-1 > text-2 > text-3 ramp order intact. */
+:root {
+  --vp-c-text-3: #6e6e73; /* 5.07:1 on #ffffff, 4.70:1 on #f6f6f7, 4.56:1 on #f1f3f5 */
+}
+
+.dark {
+  --vp-c-text-3: #8e8e95; /* 5.82:1 on #0d1117, 5.55:1 on #161618, 4.68:1 on #21262d */
+}
+
 .VPDoc .content-container {
   max-width: 900px;
 }
@@ -74,6 +90,28 @@
    tabindex="0"; this is the visible keyboard-focus ring on that scroll box
    (negative offset keeps the ring inside the content column). */
 .vp-doc table[tabindex="0"]:focus-visible {
+  outline: 2px solid var(--vp-c-brand-1);
+  outline-offset: -2px;
+}
+
+/* Accessibility (phlix-docs-065): the wide comparison tables in the docs
+   sources are wrapped in a .table-scroll div that carries role="region",
+   aria-label and tabindex="0" statically in the markdown, so the region is
+   announced and keyboard-reachable before any script mounts. The wrapper is
+   the scroll box: the inner table grows to its content width instead of
+   scrolling itself, and the theme's mount pass leaves those tables alone. */
+.vp-doc .table-scroll {
+  overflow-x: auto;
+}
+
+.vp-doc .table-scroll > table {
+  overflow: visible;
+  width: max-content;
+  min-width: 100%;
+  max-width: none;
+}
+
+.vp-doc .table-scroll:focus-visible {
   outline: 2px solid var(--vp-c-brand-1);
   outline-offset: -2px;
 }

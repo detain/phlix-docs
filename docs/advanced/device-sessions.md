@@ -41,11 +41,15 @@ Signed-in apps hold a short-lived access token and refresh it in the background.
 
 Phlix uses the word for two unrelated things:
 
-| | Login session (this page) | Playback session |
+<div class="table-scroll" role="region" aria-label="Login session versus playback session comparison" tabindex="0">
+
+| Aspect | Login session (this page) | Playback session |
 |---|---|---|
 | What it is | A signed-in device (a login family) | A device currently playing or remote-controllable |
 | Where you see it | Settings → Sessions | Now-playing / remote control |
 | API | `GET /api/v1/auth/sessions`, `DELETE /api/v1/auth/sessions/{id}` | `GET /api/v1/me/sessions`, `DELETE /api/v1/sessions/{id}` |
 | Ending it | Device must sign in again | Stops that playback |
+
+</div>
 
 Signing out a login does not stop a stream by itself, and ending a playback session does not sign the device out. See the [API reference](../reference/api.md#login-session-endpoints) and the [glossary](../glossary.md).

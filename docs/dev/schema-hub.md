@@ -157,7 +157,7 @@ erDiagram
 
 **Migration:** `001_users.sql`
 
-The authoritative directory of hub accounts. Hub login (B.7) reads
+The authoritative directory of hub accounts. Hub signup and login read
 from here; everything else (servers, sharing, webhooks) hangs off the
 user row.
 
@@ -173,8 +173,8 @@ user row.
 **Indexes:** primary `id`; unique `uk_users_username`; unique
 `uk_users_email`.
 
-**Read/write by:** signup, login, refresh, password reset
-(B.7), the dashboard "me" page.
+**Read/write by:** signup, login, refresh, password reset,
+the dashboard "me" page.
 
 ### `servers`
 
@@ -208,8 +208,8 @@ library or media data here — only what's needed for relay
 
 **Foreign keys:** `fk_servers_user` → `users.id` ON DELETE CASCADE.
 
-**Read/write by:** `POST /api/v1/server-claims` (C.3),
-`POST /api/v1/servers/{id}/heartbeat` (C.3), the dashboard server
+**Read/write by:** `POST /api/v1/server-claims`,
+`POST /api/v1/servers/{id}/heartbeat`, the dashboard server
 list.
 
 ### `server_claims`
@@ -237,8 +237,8 @@ the claim to a row in `servers`.
 **Indexes:** primary `id`; unique `uk_server_claims_code`;
 `ix_server_claims_status_expires` (for the GC cron).
 
-**Read/write by:** `POST /api/v1/server-claims` (C.3),
-`POST /api/v1/server-claims/{code}/pair` (C.3), expiration GC.
+**Read/write by:** `POST /api/v1/server-claims`,
+`POST /api/v1/server-claims/{code}/pair`, expiration GC.
 
 ### `server_heartbeats`
 
@@ -271,7 +271,7 @@ Recent heartbeats from each server. Used to power the dashboard's
 **Retention:** keep last-N per server (cron pruning lands later);
 treat any older row as discardable.
 
-**Read/write by:** `POST /api/v1/servers/{id}/heartbeat` (C.3),
+**Read/write by:** `POST /api/v1/servers/{id}/heartbeat`,
 dashboard analytics.
 
 ### `shared_libraries`
@@ -299,7 +299,7 @@ unique `uk_shared_libraries (server_id, library_id, grantee_user_id)`;
 **Foreign keys:** three CASCADE FKs (owner, grantee, server).
 
 **Read/write by:** `POST /api/v1/users/{id}/shared`,
-`DELETE /api/v1/shared-libraries/{id}` (C.9), the dashboard's
+`DELETE /api/v1/shared-libraries/{id}`, the dashboard's
 "shared with me" list.
 
 ### `relay_sessions`
@@ -333,7 +333,7 @@ finalise it on disconnect.
 **Foreign keys:** `fk_relay_sessions_server` →
 `servers.id` ON DELETE CASCADE.
 
-**Read/write by:** `/api/v1/servers/{id}/relay` (C.6),
+**Read/write by:** `/api/v1/servers/{id}/relay`,
 dashboard bandwidth analytics.
 
 ### `webhooks`
@@ -350,8 +350,7 @@ event alias fires. Event aliases are the `phlix.*` strings from
 - `target_url` `VARCHAR(512)`.
 - `secret` `VARCHAR(255)` — HMAC signing secret, optional.
 - `event_aliases_json` `TEXT` — JSON array of `phlix.*` aliases.
-- `template_json` `TEXT` — handlebars body template (added in
-  L.1).
+- `template_json` `TEXT` — handlebars body template.
 - `enabled` `TINYINT(1)`.
 - `created_at`, `updated_at`, `last_delivery_at` `DATETIME`.
 - `last_delivery_status` `VARCHAR(16)` — `"ok"`, `"4xx"`,
@@ -362,7 +361,7 @@ event alias fires. Event aliases are the `phlix.*` strings from
 **Foreign keys:** `fk_webhooks_user` → `users.id` ON DELETE
 CASCADE.
 
-**Read/write by:** `/api/v1/webhooks/*` (L.1+), the webhook
+**Read/write by:** `/api/v1/webhooks/*`, the webhook
 dispatcher worker.
 
 ## Migration runner

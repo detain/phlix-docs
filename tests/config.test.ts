@@ -474,10 +474,13 @@ describe('VitePress Configuration', () => {
     const base: string = configModule.default.base
     const roster: Record<string, string> = configModule.MOVED_SLUG_REDIRECTS
     // Roster size is the churn census from git (vanished tracked .md paths
-    // minus docs/old, paired 1:1 with the rename records, 2026-12-10):
+    // minus docs/old, paired 1:1 with the rename records, 2026-12-10;
+    // re-derived 2026-12-24 with --no-renames, which counts both urls of the
+    // 2026-11-06 /clients → /developers relocation, +S-docs-013's retirement
+    // of the brief page +S-docs-001's unstubbed live-relay retirement):
     // adding or retiring a moved slug must edit this number and the roster
     // together — the deliberation is the point.
-    expect(Object.keys(roster).length).toBe(7)
+    expect(Object.keys(roster).length).toBe(9)
     for (const [oldPath, newPath] of Object.entries(roster)) {
       const stubFile = join(__dirname, '../docs/public', `${oldPath}.html`)
       expect(existsSync(stubFile), `missing redirect stub for ${oldPath}`).toBe(true)

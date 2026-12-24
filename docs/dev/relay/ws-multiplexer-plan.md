@@ -41,7 +41,7 @@ Failing to account for this would produce a hub that is incompatible
 with the existing server-side relay implementation.
 :::
 
-### C.6 HTTP-proxy-over-WS (existing, shipping)
+### HTTP-proxy-over-WS (existing, shipping)
 
 - **Source:** `phlix-docs/docs/dev/relay-protocol.md` + server-side
   `RelayMessageFramer` in `phlix-server/src/Hub/RelayMessageFramer.php`
@@ -71,7 +71,7 @@ with the existing server-side relay implementation.
 ### Decision
 
 The **multiplexed WS relay** (architecture-hub.md) is the target. The
-C.6 HTTP-proxy design is the existing ship, but it is being replaced.
+The HTTP-proxy design is the existing ship, but it is being replaced.
 Both sides must be updated together — coordination with the
 `detain/phlix-server` repo is required for any change that affects the
 wire format or message types.
@@ -357,7 +357,7 @@ updated `src/Hub/RelaySessionManager.php`, `tests/Unit/Relay/TunnelTest.php`
 
 ::: warning Server-side coordination required
 `phlix-server/src/Hub/RelayMessageFramer.php`
-currently implements the C.6 binary format. The server must be updated in
+currently implements the HTTP-proxy binary format. The server must be updated in
 parallel to use the new frame types (0x01–0x08) in Phase 2. Specifically:
 `RelayMessageFramer` constants need new values (or a new `RelayMultiplexer`
 class), and `RelayConsumer` needs to send the JSON HELLO before entering
@@ -562,7 +562,7 @@ phlix-shared and phlix-server changes for Phase 0 land first.
 
 | File | Change needed |
 |------|--------------|
-| `src/Hub/RelayMessageFramer.php` | Implement `RelayWireCodec`; use shared `RelayFrameType` constants; remove old C.6 type constants |
+| `src/Hub/RelayMessageFramer.php` | Implement `RelayWireCodec`; use shared `RelayFrameType` constants; remove the old HTTP-proxy type constants |
 | `src/Hub/RelayConsumer.php` | Send JSON HELLO immediately after WS upgrade; enter binary mode; handle `CLIENT_CONNECT` / `CLIENT_DISCONNECT` frames |
 | `composer.json` | Add `detain/phlix-shared:^0.3` constraint |
 
@@ -570,7 +570,7 @@ phlix-shared and phlix-server changes for Phase 0 land first.
 
 | File | Note |
 |------|------|
-| `docs/dev/relay-protocol.md` (phlix-docs) | Documents C.6 HTTP-proxy design; add a clearly-labeled section for the multiplexed design |
+| `docs/dev/relay-protocol.md` (phlix-docs) | Documents the HTTP-proxy design; add a clearly-labeled section for the multiplexed design |
 | `docs/hub-admin/relay-tuning.md` | Stub — populate with heartbeat interval, idle timeout, bandwidth limit settings |
 | `docs/hub/remote-access.md` | Update to reference both relay designs |
 
@@ -578,10 +578,10 @@ phlix-shared and phlix-server changes for Phase 0 land first.
 
 ## Notes
 
-- 2026-05-24: Plan authored per Section 9 of `phlix_update.md`.
+- 2026-05-24: Plan authored.
   Primary references:
   - `docs/dev/architecture-hub.md` ("Relay tunnel design") — target design
-  - `phlix-docs/docs/dev/relay-protocol.md` — C.6 HTTP-proxy design (current ship)
+  - `phlix-docs/docs/dev/relay-protocol.md` — HTTP-proxy design (current ship)
   - `phlix-server/src/Hub/RelayMessageFramer.php` — existing binary framing
   - `phlix-server/src/Hub/RelayConsumer.php` — existing server-side relay client
   - `src/Hub/RelaySessionManager.php` — hub-side session tracking

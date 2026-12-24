@@ -6,8 +6,8 @@ description: The specification for establishing trust between a self-hosted phli
 # Pairing Protocol Specification
 
 **Version:** 1.0  
-**Status:** Design (Phase C.1)  
-**Audience:** Developers implementing Phase C (server↔hub pairing)
+**Status:** Implemented — claim, pair and heartbeat endpoints ship in phlix-hub (hub `1d1def4c`); the server side lives in `Phlix\Hub\HubClient`  
+**Audience:** Developers implementing server↔hub pairing
 
 ---
 
@@ -678,7 +678,7 @@ All pairing protocol errors use this envelope:
 
 ### Relay Security
 
-- The relay tunnel (Phase C.6) uses the existing enrollment JWT to
+- The relay tunnel uses the existing enrollment JWT to
   authenticate the server connection
 - Each relayed request carries a separate per-request token (not the
   enrollment JWT directly)
@@ -688,19 +688,28 @@ All pairing protocol errors use this envelope:
 
 ## 12. Database Schema (Hub-Side)
 
-See `plans/expansion/c.3-hub-registry.md` §3 for full schema details.
+See [Hub database schema](/dev/schema-hub) for full schema details.
 
 ---
 
 ## 13. Cross-Reference
 
-- **Step C.2** implements `Phlix\Hub\HubClient` on the server side
-- **Step C.3** implements the Hub registry endpoints on the Hub side
-- **Step C.4** implements the "My Servers" dashboard using registry data
-- **Step C.5** implements delegated auth (hub JWKS + user-session JWTs)
-- **Step C.6** implements the relay tunnel
-- **Step C.7** implements UPnP + port-forward helper
-- **Step C.8** implements public hostname claim
-- **Step C.9** implements shared libraries
+Where each piece of this protocol lives in the code:
+
+- **Server side:** `Phlix\Hub\HubClient` (server `076a70db`) — Ed25519
+  keypair, claim + heartbeat flows
+- **Hub side:** server-claim and registry endpoints (hub `1d1def4c`)
+- **"My Servers" dashboard:** built on the registry data (hub `024bffe2`)
+- **Delegated auth:** hub JWKS + user-session JWT validation
+  (server `4576b798`)
+- **Relay tunnel:** WebSocket reverse proxy (server `ba9cdbd9`)
+- **UPnP + port-forward helper:** UPnP-IGD, STUN, NAT-PMP (server `8a9a6ed7`)
+- **Public hostname claim:** `SubdomainClient` on the server
+  (server `876065c1`); subdomain allocation, TLS certs and
+  `RelayRouter` on the hub (hub `19d05b7b`)
+- **Shared libraries:** hub library sharing for friends/family
+  (hub `17b93177`); heartbeat carries library info from the server
+  (server `3f06a1a5`)
 - **phlix-shared** provides: `ClaimRequest`, `ClaimResponse`,
-  `ServerInfoDto`, `HeartbeatDto` DTOs shipped in B.3 v0.2.0
+  `ServerInfoDto`, `HeartbeatDto` DTOs (shipped in v0.2.0,
+  phlix-shared `faf78bd`)

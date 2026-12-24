@@ -76,4 +76,4 @@ The `markers` object appears inside the `playback_info` response from `GET /api/
 
 ## Version
 
-Introduced in version 0.12.0 (Phase F, Step F.4).
+Introduced in version 0.12.0.

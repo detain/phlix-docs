@@ -13,11 +13,11 @@ If you are writing a plugin (not extending the host), the document
 you want is [`docs/plugins/developer-guide.md`](../plugins/developer-guide.md).
 
 The contracts described here are stable enough to be relied on by
-plugin authors. Step B.1 hoisted the most important ones
-(`LifecycleInterface`, `ManifestType`, the manifest value object, and
-`EventNameMap`) into the separate `detain/phlix-shared` package, where
-they ship today, so plugins can depend on the contracts without
-dragging in the whole server. The old `Phlix\Plugins\…` FQCNs remain on
+plugin authors. The `detain/phlix-shared` v0.2.0 release (phlix-shared
+`faf78bd`) hoisted the most important ones (`LifecycleInterface`,
+`ManifestType`, the manifest value object, and `EventNameMap`) into that
+separate package, where they ship today, so plugins can depend on the
+contracts without dragging in the whole server. The old `Phlix\Plugins\…` FQCNs remain on
 the server as deprecated aliases — see [§4](#_4-phlix-shared-migration).
 
 ---
@@ -28,7 +28,7 @@ This page is the **server-internals reference** for plugin SDK authors and phlix
 
 If you are **writing a plugin**, start with [`docs/plugins/developer-guide.md`](../plugins/developer-guide.md) instead. That guide is the author-facing getting-started view; this doc explains how the host implements it.
 
-**What N.26 added:** complete `plugin.json` manifest field table, numbered lifecycle walkthrough (install → enable → disable → uninstall), PSR-14 hook reference table, end-to-end sample plugin walkthrough with code, and three canonical failure scenarios with fixes.
+**What this reference adds:** complete `plugin.json` manifest field table, numbered lifecycle walkthrough (install → enable → disable → uninstall), PSR-14 hook reference table, end-to-end sample plugin walkthrough with code, and three canonical failure scenarios with fixes.
 
 ---
 
@@ -244,7 +244,8 @@ multi-file edit** and every site needs to be touched in the same PR.
 6. **Add a fixture** under `tests/Fixtures/Plugins/valid-<type>.json`
    so the manifest validator tests cover the new type at least once.
 7. **Wire the dispatch path** in the relevant subsystem. The
-   canonical pattern (once Phase C / D / E start landing it) is:
+   canonical pattern for a subsystem that has not yet shipped its own
+   typed registry is:
 
    ```php
    // Inside the subsystem that owns the type.
@@ -363,9 +364,9 @@ construction is a fatal `Error`); plugins that try will crash hard.
 If a plugin needs to influence behavior (block playback, rewrite a
 download URL, …), the right pattern is a **separate command-side API
 on the relevant service**, exposed through the container — not a
-mutable event payload. Phase A intentionally does not ship any
-mutating extension points; they will be designed per-subsystem as
-those subsystems gain plugin slots.
+mutable event payload. The plugin SDK ships no mutating extension
+points today; they will be designed per-subsystem as those subsystems
+gain plugin slots.
 
 ### PSR-14 hook reference
 
@@ -423,7 +424,7 @@ Composer package. Plugins can now require:
 
 rather than vendoring the entire phlix-server tree.
 
-### What moved to `phlix-shared` in B.3
+### What moved to `phlix-shared` in v0.2.0
 
 - `Phlix\Plugins\Contract\LifecycleInterface`
   → `Phlix\Shared\Plugin\LifecycleInterface`
@@ -458,7 +459,7 @@ See `src/Plugins/AliasCompatShim.php` for the alias registrations and
 
 ### Backwards compatibility
 
-The B.1 migration has shipped: the contracts live in
+The `phlix-shared` migration has shipped: the contracts live in
 `detain/phlix-shared`, and the old FQCNs under
 `Phlix\Plugins\Contract\…` and `Phlix\Common\Events\…` continue to
 work today as **`class_alias()`-style aliases** to the new

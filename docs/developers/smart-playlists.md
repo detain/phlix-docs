@@ -226,10 +226,10 @@ final class LibraryUpdated
 }
 ```
 
-## Collections (Phase H.2 — shipped)
+## Collections
 
-H.2 introduced collections that can combine smart playlists and manual selections —
-this has since shipped (see [Collections](/developers/collections) for the ownership
+Collections combine smart playlists and manual selections and have
+shipped (see [Collections](/developers/collections) for the ownership
 law). A `SmartPlaylistChanged` event for collection synchronization is still future
 work.
 

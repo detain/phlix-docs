@@ -51,7 +51,8 @@ or future plugins may append their own to the list passed to `create()`.
 
 `Workerman\MySQL\Connection` is bound to a factory that calls
 `ConnectionPool::init()` / `ConnectionPool::getConnection('mysql')` on first
-resolve. The static pool is still in place — A.1 wraps it so the connection
+resolve. The static pool is still in place — the container introduction
+(server `98052276`) wraps it so the connection
 can be injected as a typed constructor parameter; a follow-up step replaces
 the static entirely.
 
@@ -120,15 +121,15 @@ services from the container instead.
 
 ## Dependencies → `detain/phlix-shared`
 
-Since 0.11.0 (Step B.3), `phlix-server` depends on the
+Since 0.11.0 (phlix-shared `faf78bd`), `phlix-server` depends on the
 [`detain/phlix-shared`](https://github.com/detain/phlix-shared) Composer
 package for its framework-neutral pieces:
 
 - `Phlix\Shared\Plugin\{LifecycleInterface, Manifest, ManifestType, ManifestValidationError, EventNameMap}`
 - `Phlix\Shared\Events\*` — the 12 PSR-14 event DTOs.
 - `Phlix\Shared\Auth\JwtClaims` — value object capturing the Phlix JWT shape.
-- `Phlix\Shared\Hub\*` — placeholder DTOs for the Hub claim/heartbeat
-  protocol (Phase C).
+- `Phlix\Shared\Hub\*` — DTOs for the Hub claim/heartbeat protocol
+  (`ClaimRequest`, `ClaimResponse`, `ServerInfoDto`, `HeartbeatDto`).
 - `Phlix\Shared\Arr\*` — Sonarr / Radarr / Prowlarr / Bazarr API clients
   (exception to the zero-I/O policy). Full developer guide →
   [`arr-clients.md`](arr-clients.md).
@@ -150,7 +151,7 @@ They are removed in 0.12.0.
 - `src/Common/Container/Providers/` — all default providers
 - `docs/reference/env-vars.md` — environment variables that influence the
   container (`PHLIX_CONTAINER_COMPILE`, `JWT_SECRET`)
-- `plans/expansion/a.1-di-container.md` — the plan that introduced the
+- server `98052276` — the change that introduced the
   container
 - [`detain/phlix-shared`](https://github.com/detain/phlix-shared) —
   the shared Composer package consumed since 0.11.0.
@@ -171,7 +172,7 @@ Every `Phlix\*` namespace, its key classes, and the role each plays:
 | `Phlix\Media\Streaming\*` | `HlsStreamer`, `QualitySelector`, `StreamManager` | HLS master/variant `.m3u8` packaging, quality profiles (generic / mobile-low / mobile-high / web / tv-4k), stream selection (direct-play vs transcode) |
 | `Phlix\Media\Transcoding\*` | `FfmpegRunner`, `EncodingHelper`, `TranscodeManager` | FFmpeg probe / transcode / thumbnail, CRF 23/28, libx264 / libx265, hardware acceleration |
 | `Phlix\Session\*` | `SessionManager`, `PlaybackController`, `SyncPlay\*` | Device sessions, continue-watched (marks complete at 95 %), SyncPlay NTP-style time-sync (`OFFSET_SAMPLE_COUNT=5`, weighted-mean offset) |
-| `Phlix\Hub\*` | `HubClient`, `RelayConsumer` | Hub claim protocol and relay heartbeat (Phase C) |
+| `Phlix\Hub\*` | `HubClient`, `RelayConsumer` | Hub claim protocol and relay heartbeat |
 | `Phlix\Plugins\*` | `Loader`, `PluginManager`, `PluginLoader` | Plugin manifest loading, lifecycle management (install / enable / disable / uninstall) |
 | `Phlix\LiveTv\*` | `ChannelManager`, `GuideManager`, `Recorder` | Live TV channels, EPG, DVR recording |
 | `Phlix\Dlna\*` | `ContentDirectory`, `AvTransport`, `DlnaServer` | DLNA/DMS ContentDirectory and AVTransport services |
@@ -182,18 +183,16 @@ Every `Phlix\*` namespace, its key classes, and the role each plays:
 
 ## PSR-14 event map
 
-All dispatched PSR-14 events, their payload shapes, and the step that introduced them:
+All dispatched PSR-14 events, their payload shapes, and the commit that introduced them:
 
 | Event name | Payload | Introduced |
 |------------|---------|------------|
-| `phlix.playback.started` | `{media_id, user_id, profile_id, position_ticks}` | A.2 |
-| `phlix.playback.stopped` | `{media_id, user_id, position_ticks, completed}` | A.2 |
-| `phlix.library.scanned` | `{library_id, item_count, duration}` | A.2 |
-| `phlix.user.created` | `{user_id, email}` | A.2 |
-| `phlix.scrobble.*` | `{media_id, user_id, scrobbler_type}` | A.2 |
-| `phlix.webhook.*` | `{event_type, payload}` | A.2 |
+| `phlix.playback.started` | `{media_id, user_id, profile_id, position_ticks}` | server `a3fd48cd` |
+| `phlix.playback.stopped` | `{media_id, user_id, position_ticks, completed}` | server `a3fd48cd` |
+| `phlix.library.scanned` | `{library_id, item_count, duration}` | server `a3fd48cd` |
+| `phlix.user.created` | `{user_id, email}` | server `a3fd48cd` |
 
-> Wildcard patterns (`phlix.scrobble.*`, `phlix.webhook.*`) match all sub-events. Listeners use `EventDispatcher::getListeners($eventName)` with the wildcard to receive all variants. All payloads are `readonly` DTOs — plugins must not mutate them.
+> All payloads are `readonly` DTOs — plugins must not mutate them.
 
 Full twelve-event catalog → [`docs/dev/event-reference.md`](event-reference.md).
 

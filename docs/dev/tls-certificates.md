@@ -96,7 +96,7 @@ to that bind form is in flight in those repos — see the
 The intended design for automated certificate provisioning:
 
 ### Flow (Not Implemented)
-1. Server enrolls with hub (C.3)
+1. Server enrolls with hub
 2. Server claims subdomain via `POST /api/v1/servers/{id}/subdomain`
 3. **FUTURE:** Hub provisions Let's Encrypt certificate via ACME DNS-01 challenge
 4. Hub returns certificate paths in the response

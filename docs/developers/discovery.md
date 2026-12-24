@@ -173,7 +173,7 @@ $discoveryServer->stop();
 
 ### Device Registry
 
-Discovered devices are stored in `Dlna\DeviceRegistry` for use by other Phase J components (AVTransport, etc.).
+Discovered devices are stored in `Dlna\DeviceRegistry` for use by other DLNA components (AVTransport, etc.).
 
 ## Socket Options
 

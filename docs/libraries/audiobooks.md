@@ -66,7 +66,7 @@ The Wheel of Time - Book 01 - The Eye of the World.m4b
 The Wheel of Time - Book 02 - The Great Hunt.m4b
 ```
 
-The scanner does not currently support multi-file series detection (G.6 handles single-file M4B).
+The scanner does not currently support multi-file series detection; only single-file M4B audiobooks are recognised.
 
 ## Player Controls
 

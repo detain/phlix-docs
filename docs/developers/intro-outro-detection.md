@@ -79,7 +79,7 @@ The worker uses a file-based queue in `/tmp/phlix_marker_jobs/`:
    b. FingerprintClusterer groups similar fingerprints
    c. MarkerCandidateRepository stores candidates in metadata_json
    d. Lock file is removed (job complete)
-4. F.3 API consumes marker candidates from metadata_json
+4. The marker API consumes marker candidates from metadata_json
 ```
 
 ## Output Format

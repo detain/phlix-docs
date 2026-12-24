@@ -6,14 +6,14 @@ description: The typed PSR-14 events the Phlix server publishes and how plugins 
 # Event reference
 
 The Phlix server publishes a small, typed set of PSR-14 events. Plugins
-subscribe to these by class FQCN (or by their manifest alias once the
-Phase A.4 plugin loader lands) and react to playback, library scans, and
+subscribe to these by class FQCN (or by their manifest alias — the
+plugin loader resolves each alias through `EventNameMap::fromAlias()`)
+and react to playback, library scans, and
 auth lifecycle.
 
-This is the **canonical catalog**. The doc-generator tool added in a
-later phase reads it; reviewers cross-check it against every class under
-`src/Common/Events/`. Add a row here whenever a new event class is added
-to the codebase.
+This is the **canonical catalog**; reviewers cross-check it against
+every class under `src/Common/Events/`. Add a row here whenever a new
+event class is added to the codebase.
 
 ## How dispatch works
 
@@ -77,8 +77,8 @@ construction) inherited from `Phlix\Shared\Events\AbstractEvent`.
 ::: info Note on manifest aliases
 PSR-14 dispatch in Phlix is keyed by
 event class FQCN — string topics are not used internally. The
-"manifest alias" column documents the string identifier that Phase
-A.4's plugin loader will map to the FQCN when a plugin manifest
+"manifest alias" column documents the string identifier that the
+plugin loader maps to the FQCN when a plugin manifest
 declares `"events": ["phlix.playback.started"]`. Application code
 outside plugin manifests should always use the FQCN form.
 :::

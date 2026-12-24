@@ -66,7 +66,7 @@ const SITE_HOSTNAME = 'https://detain.github.io/phlix-docs/'
  * STATIC files under `docs/public/`, not build-time generation.
  * transformHead/transformPageData only run for pages the build renders, and
  * an old slug renders nothing; a buildEnd generator would hand-roll a second
- * head pipeline for seven static files. public/ ships verbatim, needs no
+ * head pipeline for nine static files. public/ ships verbatim, needs no
  * build coupling, and is naturally absent from the sitemap (sitemap items
  * come from the content-page scan). Stubs carry robots noindex — the
  * redirect-stub posture already ratified for markdown stubs in
@@ -74,13 +74,18 @@ const SITE_HOSTNAME = 'https://detain.github.io/phlix-docs/'
  *
  * Roster provenance: re-derived at this tip from git — every `.md` path ever
  * tracked, minus every currently-tracked path, minus `docs/old/**`
- * (gitignored scratch that was never published). That census is EXACTLY the
- * seven vanished slugs below, and it pairs one-to-one with the
+ * (gitignored scratch that was never published). Run the add-census with
+ * `--no-renames` so a relocation (e.g. the 2026-11-06 /clients → /developers
+ * move) counts BOTH urls it ever served. That census is EXACTLY the
+ * nine vanished slugs below, and it pairs one-to-one with the
  * `git log --diff-filter=R` rename records, so no invented legacy url rides
  * along. (The step body pointed at a churn list in an old config.ts docblock
  * at :9-16; that text was superseded by the sidebar-grouping comment during
  * the streaming-restructure and no longer exists — this census replaced it as
- * the authority rather than trusting the stale pointer.)
+ * the authority rather than trusting the stale pointer. The count was seven
+ * until S-docs-013 retired the skip-button brief page (its /developers/ url
+ * stubbed here) and the census re-check caught that S-docs-001's live-relay
+ * retirement had left its url unstubbed too — that gap is closed here.)
  *
  * Keys and values are site-root-relative, WITHOUT the base and WITHOUT the
  * `.html` suffix (cleanUrls is false, so live urls do carry it — each stub
@@ -91,6 +96,8 @@ const SITE_HOSTNAME = 'https://detain.github.io/phlix-docs/'
 export const MOVED_SLUG_REDIRECTS: Record<string, string> = {
   'advanced/adding-people': 'adding-people',
   'clients/skip-button-integration-brief': 'reference/skip-button-protocol',
+  'developers/live-relay': 'developers',
+  'developers/skip-button-integration-brief': 'reference/skip-button-protocol',
   'hub/relay/frame-decoder': 'dev/relay/frame-decoder',
   'hub/relay/idle-reaper': 'dev/relay/idle-reaper',
   'hub/relay/tunnel': 'dev/relay/tunnel',
@@ -104,8 +111,9 @@ export const MOVED_SLUG_REDIRECTS: Record<string, string> = {
  * tell crawlers to skip it). VitePress's sitemap generator lists every
  * RENDERED content page, so a markdown stub like /dlna would ride into
  * sitemap.xml while its own <head> says noindex — the self-contradicting SEO
- * posture phlix-docs-044 convicted (S-docs-53's seven public/ stubs sidestep
- * it structurally: they are never content pages). This set closes that loop
+ * posture phlix-docs-044 convicted (S-docs-53's public/ stubs — now nine,
+ * see the roster above — sidestep it structurally: they are never content
+ * pages). This set closes that loop
  * for content-page stubs and `sitemap.transformItems` drops them.
  *
  * The scan mirrors the generator's own url derivation (index.md collapses to

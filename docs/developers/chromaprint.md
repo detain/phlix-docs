@@ -7,7 +7,7 @@ description: Audio fingerprinting via libchromaprint and AcoustID for episode gr
 
 ## Overview
 
-ChromaPrint (via libchromaprint/acoustid) provides audio fingerprinting capabilities for the Phlix media server. This enables episode grouping and skip-intro/outro detection in Phase F.
+ChromaPrint (via libchromaprint/acoustid) provides audio fingerprinting capabilities for the Phlix media server. This enables episode grouping and skip-intro/outro detection, shipped in 0.12.0.
 
 ## Implementation Architecture
 
@@ -49,7 +49,7 @@ return [
 
 ### Config Keys
 
-- `enabled`: Enable/disable fingerprinting (future F.2 use)
+- `enabled`: Enable/disable fingerprinting (reserved for the clustering job below; not read by any shipped code path)
 - `fpcalc_path`: Path to fpcalc binary for shelled mode
 - `use_ffi_first`: Whether to try FFI before shelled (always true, reserved)
 - `fingerprint_audio_seconds`: Seconds of audio to fingerprint (default: 120 = 2 min)
@@ -120,14 +120,13 @@ The shelled implementation:
 
 ## How Fingerprints Feed Into Intro/Outro Detection
 
-In Phase F.2, fingerprints will be used to:
+Fingerprints are used to:
 1. Cluster episodes of the same show by similarity
 2. Group episodes shot with same equipment/studio
 3. Identify recurring intro/outro segments across episodes
 
 The 120-second default captures enough audio for clustering without processing entire files.
 
-## Future Phases
-
-- **F.2**: Background job to fingerprint all episodes, cluster by similarity
-- **F.3**: Detect intro/outro segments using fingerprint clusters
+The clustering worker and the marker API that consumes its candidates
+shipped in 0.12.0 (server `21377c91`, `615a7d51`). See
+[intro-outro-detection.md](intro-outro-detection.md).

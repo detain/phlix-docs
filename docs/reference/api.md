@@ -1135,7 +1135,7 @@ sibling below).
 - Clients should show "Skip Outro" button when position is between `skip_outro_start` and `skip_outro_end`
 - Clicking a skip button should seek to the corresponding `_end` position
 - Marker fields are `null` when no marker is detected
-- Introduced in Step F.4 (v0.12.0)
+- Introduced in v0.12.0 (server `43dd88eb`)
 - **Legacy sibling:** the web portal's `GET /api/v1/media/{id}/playback`
   (`WebPortalRouter::getPlaybackInfo()`) still answers the older wrapped shape —
   `{ "playback_info": { id, name, type, media_sources: [ { id, container, path,
@@ -1816,7 +1816,7 @@ Returns markers for all episodes of a show.
 
 **Notes:**
 - Episodes are enumerated via `parent_id` relationship
-- Introduced in Step F.3 (v0.12.0)
+- Introduced in v0.12.0 (server `615a7d51`)
 
 ---
 

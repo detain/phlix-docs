@@ -24,9 +24,11 @@ Everything below is set per profile on the **Parental Controls** page. Two hones
 about it: the account menu does link to the page, but the **Parental Controls** arm is
 **admin-only** — it appears for admin accounts and opens the admin's active profile at
 `/app/parental?profile=<id>`. And that screen speaks only the admin API, so managing
-controls through the app today means being an admin. (The server also exposes
-owner-scoped endpoints — by policy a profile's owner may manage its own controls — but
-no shipped client screen uses them yet.) The `<id>` is the profile's internal
+controls through the web app today means being an admin. (The server also exposes
+owner-scoped endpoints — by policy a profile's owner may manage its own controls.
+No /app SPA screen surfaces them, but the shipped mobile and console clients do:
+each has its own Parental Controls screen that manages a profile's schedules,
+tags and stream limits through those endpoints.) The `<id>` is the profile's internal
 identifier, a UUID: it rides in the address bar when you arrive from the menu, and you
 can otherwise read it from the server's API or the database.
 
@@ -151,7 +153,7 @@ It's important to go in with clear eyes — these controls are useful speed bump
 fortress:
 
 - **The bedtime window doesn't cut off a stream mid-play.** New playback is denied the
-  moment the window closes — including direct playback of a file (the stream URL path
+  moment the window opens — including direct playback of a file (the stream URL path
   most in-app "play" buttons use for compatible files), which is served on a fast path
   that now runs the schedule check itself. But a video already streaming when the window
   begins keeps playing until it ends: there is no mid-stream teardown. The honest limit
@@ -184,4 +186,4 @@ fortress:
 | Direct-play fast path | `GET /media/{id}/stream` is served before the router, so the global schedule middleware never runs there — but the fast path applies the profile's window itself (`PreRouterFastPaths::accessScheduleDenial()`), as it does for artwork and avatar bytes. Auth, stream-limit (session-auth only; signed URLs skip it) and the rating cap (`404`) run inline. A stream already playing is not torn down when a window opens — that is the known limit. |
 | Tag filtering | Row filter inside `ItemRepository` (`query`, `findById`, `findByIds`); driven by `profile_tags.tag` — free-text `VARCHAR(100)`, matched exactly against `metadata.tags`. `allowed`-typed rows apply a subtractive filter. Depends on a profile id being present on the request context, which only the access-schedule middleware sets — so it is inert on non-router paths. Continue Watching / Next Up / Search never pass through it (rating gate only). |
 | Stream cap | `profile_stream_limits.max_concurrent_streams`, written via `PUT /api/v1/profiles/{id}/stream-limits`; unset profiles fall back to `access.default_concurrent_streams` (default **1**, clamped 1–100). Enforced on the `/hls/`, `/dash/`, `/livetv/*` router group and inline on direct play; skipped when no session/device id resolves or for signed URLs. 429 `{"error":"StreamLimitExceeded","denial_type":"stream_limit_exceeded",…}` (flat, no active list); `GET /api/v1/profiles/{id}/active-streams` → `{active_streams,count}`. Sessions are reclaimed on a 60-second heartbeat timeout (30 s heartbeat interval) — there is no stream-end signal. A request with NO device identifier at all (no `X-Device-ID` header and no User-Agent) passes through uncounted; a missing session id does not — it falls into a synthetic (profile, device) bucket (M-3). A user with no resolvable profile is refused with a named `profile_not_found` 403, not skipped. Signed URLs skip the cap entirely (the signature is the control). `max_total_bandwidth_kbps` is stored and echoed but never enforced. |
-| Who may manage a profile's controls | `ProfileAccessPolicy::canManageProfile()` — own profile or server admin. The shipped Parental Controls screen calls only admin routes (`/api/v1/admin/users…`, `/api/v1/admin/profiles…`, behind `AdminMiddleware`); the owner-scope `/api/v1/profiles/{id}/…` endpoints exist but no client surfaces them yet. |
+| Who may manage a profile's controls | `ProfileAccessPolicy::canManageProfile()` — own profile or server admin. The shipped /app SPA Parental Controls screen calls only admin routes (`/api/v1/admin/users…`, `/api/v1/admin/profiles…`, behind `AdminMiddleware`); the owner-scope `/api/v1/profiles/{id}/…` endpoints are surfaced by the mobile client (`src/screens/ParentalControlsScreen.tsx` via `src/api/ParentalControlsManager.ts`) and the console client (`src/Screen/ParentalControlsScreen.php` via `src/Api/Admin/AdminParentalClient.php`), not by the web SPA. |
